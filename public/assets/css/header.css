@@ -162,9 +162,9 @@ para marcar cual es el que está activo*/
 
 /*==============================================*/
 
-/* En tablet y celular la navegación se reduce a Inventario, que es la
-   sección que se usa desde el tablet. */
-@media (max-width: 1024px) {
+/* En tablet (también en horizontal, hasta 1366 px) y celular la navegación
+   se reduce a Inventario, que es la sección que se usa desde el tablet. */
+@media (max-width: 1366px) {
   #navbar li:not(.nav-inventario) {
     display: none;
   }

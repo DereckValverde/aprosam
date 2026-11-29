@@ -162,6 +162,24 @@ para marcar cual es el que está activo*/
 
 /*==============================================*/
 
+/* En tablet y celular la navegación se reduce a Inventario, que es la
+   sección que se usa desde el tablet. */
+@media (max-width: 1024px) {
+  #navbar li:not(.nav-inventario) {
+    display: none;
+  }
+
+  #navbar ul {
+    width: auto;
+    gap: 4px;
+    padding: 3px 6px;
+  }
+
+  #navbar a {
+    white-space: nowrap;
+  }
+}
+
 /* Header en pantallas angostas: la navegación deja de
 ser absoluta para que no se monte sobre el logo ni el menú */
 @media (max-width: 560px) {

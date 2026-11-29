@@ -722,14 +722,14 @@ function renderProductos() {
 
       return `
         <tr data-id="${escaparHTML(producto.idProducto)}">
-            <td><span class="nombre-producto">${escaparHTML(producto.nombre_producto)}</span></td>
-            <td class="centrado">
+            <td data-label="Producto"><span class="nombre-producto">${escaparHTML(producto.nombre_producto)}</span></td>
+            <td class="centrado" data-label="Categoría">
                 <span class="etiqueta-categoria" style="color: ${color.texto};">
                     ${escaparHTML(producto.nombre_categoria)}
                 </span>
             </td>
-            <td class="centrado">${escaparHTML(producto.nombre_distribuidora)}</td>
-            <td class="centrado">
+            <td class="centrado" data-label="Proveedor">${escaparHTML(producto.nombre_distribuidora)}</td>
+            <td class="centrado" data-label="Existencias actuales">
                 <div class="control-stock">
                     <button type="button" class="btn-ajustar-stock" data-delta="-1" title="Restar 1" ${stock <= 0 ? "disabled" : ""}>−</button>
                     <input
@@ -747,8 +747,8 @@ function renderProductos() {
                     <button type="button" class="btn-ajustar-stock" data-delta="1" title="Sumar 1">+</button>
                 </div>
             </td>
-            <td class="centrado">${Number(producto.stock_ideal)}</td>
-            <td class="centrado">
+            <td class="centrado" data-label="Existencias ideales">${Number(producto.stock_ideal)}</td>
+            <td class="centrado" data-label="Acciones">
                 <div class="celda-acciones">
                     <button type="button" class="btn-editar-producto" title="Editar producto">
                         <i class="bi bi-pencil"></i>

@@ -1,0 +1,19 @@
+<link rel="manifest" href="<?= BASE_URL ?>public/manifest.json">
+<link rel="apple-touch-icon" href="<?= BASE_URL ?>public/assets/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#2c4d79">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="APROSAM">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker
+        .register("<?= BASE_URL ?>sw.js")
+        .catch(function () {
+          /* La app sigue funcionando sin service worker. */
+        });
+    });
+  }
+</script>

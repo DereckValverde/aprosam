@@ -13,7 +13,7 @@
                 <a class="inter-normal <?= $paginaActual === 'medicamentos' ? 'boton-activo' : '' ?>" href="<?= BASE_URL . 'medicamentos' ?>">Medicamentos</a>
 
             </li>
-            <li>
+            <li class="nav-inventario">
                 <a class="inter-normal <?= $paginaActual === 'inventario' ? 'boton-activo' : '' ?>" href="<?= BASE_URL . 'inventario' ?>">Inventario</a>
 
             </li>

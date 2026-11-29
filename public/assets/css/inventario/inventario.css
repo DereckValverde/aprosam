@@ -222,10 +222,11 @@
 
 /* Ajustes para pantallas angostas: las barras se apilan
 en lugar de desbordar horizontalmente */
-@media (max-width: 640px) {
+@media screen and (max-width: 640px) {
   #inventarioHeader {
     flex-wrap: wrap;
     gap: 10px;
+    margin: 10px 12px;
   }
 
   #dropdowns {
@@ -233,7 +234,8 @@ en lugar de desbordar horizontalmente */
     justify-content: flex-start;
   }
 
-  #dropdowns select {
+  #dropdowns select,
+  #dropdowns #distribuidoraDiario {
     flex: 1 1 0;
     min-width: 0;
   }
@@ -250,37 +252,72 @@ en lugar de desbordar horizontalmente */
   .barra-filtros-inventario {
     flex-direction: column;
     align-items: stretch;
-    gap: 12px;
+    gap: 10px;
+    padding: 12px;
   }
 
   .filtros-categorias {
-    flex-wrap: wrap;
-    justify-content: flex-start;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
+    width: 100%;
+  }
+
+  .filtros-categorias button {
+    width: 100%;
+    padding: 9px 8px;
+    touch-action: manipulation;
   }
 
   .btn-generar-diario {
     width: 100%;
+    min-height: 40px;
   }
 
   .header-lista-produtos {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 14px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
   }
 
   .header-lista-produtos > div {
-    justify-content: flex-start;
-    gap: 12px;
+    display: block;
   }
 
-  .lista-funcionalidades {
-    flex-wrap: wrap;
+  .header-lista-produtos > .titulo-lista {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .titulo-lista p {
+    font-size: 16px;
+  }
+
+  .titulo-lista span {
+    padding: 4px 8px;
+    white-space: nowrap;
+  }
+
+  .header-lista-produtos > .lista-funcionalidades {
+    display: contents;
+  }
+
+  .lista-funcionalidades .btn-agregar-producto {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 9px 10px;
+    touch-action: manipulation;
   }
 
   .barra-busqueda-inventario {
-    flex: 1 1 100%;
+    grid-column: 1 / -1;
+    grid-row: 2;
     width: 100%;
+    flex: none;
   }
 }
 
@@ -625,9 +662,146 @@ en lugar de desbordar horizontalmente */
   }
 }
 
-@media (max-width: 640px) {
+/* En celular cada producto es una tarjeta compacta: nombre y categoría
+   en la primera fila, proveedor debajo y stock/acciones al final. */
+@media screen and (max-width: 640px) {
+  .contenedor-tabla-productos {
+    max-height: none;
+    margin: 0 12px 20px;
+    overflow: visible;
+  }
+
+  .tabla-productos,
+  .tabla-productos tbody,
+  .tabla-productos tr,
+  .tabla-productos td {
+    display: block;
+  }
+
   .tabla-productos {
-    min-width: 720px;
+    min-width: 0;
+    font-size: 13px;
+  }
+
+  .tabla-productos thead {
+    display: none;
+  }
+
+  .tabla-productos tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 12px 14px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .tabla-productos tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .tabla-productos tbody td {
+    min-width: 0;
+    padding: 0;
+    border: none;
+    text-align: left !important;
+  }
+
+  .tabla-productos tbody td:nth-child(1) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .tabla-productos tbody td:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right !important;
+  }
+
+  .tabla-productos tbody td:nth-child(3) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    color: #64748b;
+    font-size: 12px;
+  }
+
+  .tabla-productos tbody td:nth-child(4) {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .tabla-productos tbody td:nth-child(5) {
+    grid-column: 2;
+    grid-row: 3;
+    text-align: right !important;
+  }
+
+  .tabla-productos tbody td:nth-child(6) {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 2px;
+  }
+
+  .tabla-productos tbody td::before {
+    content: attr(data-label);
+    margin-right: 6px;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .tabla-productos tbody td:nth-child(1)::before,
+  .tabla-productos tbody td:nth-child(2)::before,
+  .tabla-productos tbody td:nth-child(6)::before,
+  .fila-vacia td::before {
+    display: none;
+  }
+
+  .nombre-producto {
+    color: #1f2937;
+    font-size: 15px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .etiqueta-categoria {
+    font-size: 10px;
+  }
+
+  .control-stock {
+    justify-content: flex-start;
+    gap: 6px;
+  }
+
+  .btn-ajustar-stock {
+    width: 36px;
+    height: 36px;
+    font-size: 15px;
+  }
+
+  .stock-editable {
+    width: 58px;
+    height: 36px;
+    font-size: 15px;
+  }
+
+  .celda-acciones {
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .celda-acciones button {
+    width: 36px;
+    height: 36px;
+    touch-action: manipulation;
+  }
+
+  .fila-vacia td {
+    display: block;
+    padding: 32px 14px !important;
+    text-align: center !important;
   }
 
   .form-row-producto {
@@ -934,13 +1108,94 @@ en lugar de desbordar horizontalmente */
   }
 }
 
-@media (max-width: 640px) {
+@media screen and (max-width: 640px) {
+  #inventarioHeader,
+  .barra-filtros-inventario,
+  .header-lista-produtos {
+    margin-right: 12px;
+    margin-left: 12px;
+  }
+
+  #inventarioHeader,
+  .barra-filtros-inventario {
+    margin-top: 12px;
+    margin-bottom: 12px;
+  }
+
+  #inventarioHeader h1 {
+    font-size: 1.5rem;
+  }
+
+  .barra-filtros-inventario,
+  .header-lista-produtos {
+    margin-top: 10px;
+    margin-bottom: 10px;
+  }
+
+  /* Evita el doble toque de zoom y el auto-zoom de iOS al enfocar campos,
+     sin quitar el zoom intencional que necesitan algunas personas. */
+  button,
+  select,
+  input,
+  textarea,
+  a {
+    touch-action: manipulation;
+  }
+
+  #dropdowns select,
+  .barra-busqueda-inventario input,
+  .stock-editable,
+  .form-group-producto input,
+  .form-group-producto select {
+    font-size: 16px;
+  }
+
   .contenedor-tabla-productos.sin-distribuidora {
     min-height: calc(100vh - 330px);
   }
 
+  .modal-overlay-producto-crear,
+  .modal-overlay-producto-editar,
+  .modal-overlay-producto-eliminar,
+  .modal-overlay-diario {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .form-container-producto {
+    max-width: 100%;
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
+    padding: 20px;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    border-radius: 16px 16px 0 0;
+  }
+
+  .modal-buttons-producto {
+    flex-direction: column-reverse;
+  }
+
+  .modal-buttons-producto button {
+    width: 100%;
+  }
+
   .modal-diario {
     max-width: 100%;
+  }
+
+  .modal-diario .modal-header-producto {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+
+  .marca-diario {
+    font-size: 18px;
+  }
+
+  #tituloListaDiario {
+    margin-left: 0;
+    font-size: 13px;
   }
 
   .contenedor-lista-diario {
@@ -948,22 +1203,48 @@ en lugar de desbordar horizontalmente */
     padding: 0 12px 8px;
   }
 
+  .encabezado-columnas-diario,
+  .fila-producto-diario {
+    grid-template-columns: minmax(0, 1fr) 72px;
+    column-gap: 8px;
+  }
+
   .encabezado-columnas-diario {
     margin: 0 -12px;
     padding: 10px 12px 8px;
   }
 
-  .control-stock {
+  .fila-producto-diario {
+    font-size: 14px;
+  }
+
+  .tabla-productos .control-stock {
     gap: 6px;
   }
 
-  .btn-ajustar-stock {
+  .tabla-productos .btn-ajustar-stock {
+    width: 36px;
+    height: 36px;
+    font-size: 15px;
+  }
+
+  .tabla-productos .stock-editable {
+    width: 58px;
+    height: 36px;
+    font-size: 16px;
+  }
+
+  .contenedor-lista-diario .control-stock {
+    gap: 6px;
+  }
+
+  .contenedor-lista-diario .btn-ajustar-stock {
     width: 40px;
     height: 40px;
     font-size: 16px;
   }
 
-  .stock-editable {
+  .contenedor-lista-diario .stock-editable {
     width: 64px;
     height: 40px;
     font-size: 16px;

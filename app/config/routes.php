@@ -36,8 +36,11 @@ $router->post('productos/actualizar-stock', ['InventarioController', 'apiActuali
 //Inventario: Eliminar un producto
 $router->post('productos/eliminar', ['InventarioController', 'apiEliminarProducto']);
 
-//Configuraciones: Crear una categoría
-$router->post('categoria/crear', ['InventarioController', 'apiCrearCategoria']);
+//Medicamentos: Obtener usuarios
+$router->get('usuarios', ['UsuariosController', 'apiObtenerUsuarios']) <
+
+    //Configuraciones: Crear una categoría
+    $router->post('categoria/crear', ['InventarioController', 'apiCrearCategoria']);
 
 //Configuraciones: Crear una colaboradora
 $router->post('colaboradora/crear', ['ColaboradorasController', 'apiCrearColaboradora']);

@@ -2,12 +2,44 @@
    Referencias al DOM
    ========================================================= */
 const dropdown = document.getElementById("dropdown");
+const btnAniadirMedicamento = document.getElementById("btnAniadirMedicamento");
+
 /* =========================================================
    Punto de entrada
    ========================================================= */
 function init() {
+  registrarEventos();
   inicializarCamposFecha();
   cargarDropdownColaboradoras();
+}
+
+/* =========================================================
+   Registro de eventos
+   ========================================================= */
+function registrarEventos() {
+  btnAniadirMedicamento.addEventListener("click", manejarAnadirMedicamento);
+}
+
+/* =========================================================
+   Acciones
+   ========================================================= */
+function manejarAnadirMedicamento() {
+  //tomar valores de inputs
+  const nombre = document.getElementById("nombreMedicamento").value.trim();
+  const fechaIngreso = document.getElementById("fechaIngresoMedicamento").value;
+  const fechaVencimiento = document.getElementById(
+    "fechaVencimientoMedicamento",
+  ).value;
+  const lote = document.getElementById("loteMedicamento").value.trim();
+
+  if (!nombre || !fechaIngreso || !fechaVencimiento || !lote) {
+    //mensaje de faltan campos por rellenar
+    console.log("Faltan campos por rellenar");
+
+    return;
+  } else {
+    console.log("Medicamento añadido");
+  }
 }
 
 /* =========================================================

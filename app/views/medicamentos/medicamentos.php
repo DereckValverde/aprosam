@@ -131,19 +131,19 @@
                             </tr>
                             <tr class="fila-agregar-medicamento">
                                 <td>
-                                    <input type="text" class="input-tabla-medicamento" placeholder="Nombre del medicamento" aria-label="Nombre del medicamento">
+                                    <input type="text" id="nombreMedicamento" class="input-tabla-medicamento" placeholder="Nombre del medicamento" aria-label="Nombre del medicamento">
                                 </td>
                                 <td>
-                                    <input type="text" class="input-tabla-medicamento input-fecha-medicamento" placeholder="Fecha de ingreso" aria-label="Fecha de ingreso">
+                                    <input type="text" id="fechaIngresoMedicamento" class="input-tabla-medicamento input-fecha-medicamento" placeholder="Fecha de ingreso" aria-label="Fecha de ingreso">
                                 </td>
                                 <td>
-                                    <input type="text" class="input-tabla-medicamento input-fecha-medicamento" placeholder="Fecha de vencimiento" aria-label="Fecha de vencimiento">
+                                    <input type="text" id="fechaVencimientoMedicamento" class="input-tabla-medicamento input-fecha-medicamento" placeholder="Fecha de vencimiento" aria-label="Fecha de vencimiento">
                                 </td>
                                 <td>
-                                    <input type="text" class="input-tabla-medicamento" placeholder="Lote" aria-label="Lote">
+                                    <input type="text" id="loteMedicamento" class="input-tabla-medicamento" placeholder="Lote" aria-label="Lote">
                                 </td>
                                 <td class="celda-acciones-medicamento">
-                                    <button type="button" class="btn-agregar-fila-medicamento" aria-label="Agregar medicamento" title="Agregar medicamento">
+                                    <button type="button" id="btnAniadirMedicamento" class="btn-agregar-fila-medicamento" aria-label="Agregar medicamento" title="Agregar medicamento">
                                         <i class="bi bi-plus-lg" aria-hidden="true"></i>
                                         <span>Añadir</span>
                                     </button>

@@ -357,6 +357,151 @@ body {
   border-bottom: none;
 }
 
+.tabla-medicamentos .col-acciones,
+.tabla-medicamentos td.celda-acciones-medicamento {
+  width: 120px;
+  text-align: center;
+}
+
+.celda-acciones-medicamento {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.btn-accion-medicamento {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: #64748b;
+  background-color: transparent;
+  border: 1px solid #dbe2ea;
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.btn-accion-medicamento:hover {
+  color: #2c4d79;
+  background-color: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.btn-accion-medicamento + .btn-accion-medicamento {
+  margin-left: 8px;
+}
+
+.btn-accion-medicamento.btn-eliminar-medicamento:hover {
+  color: #dc2626;
+  background-color: #fef2f2;
+  border-color: #fecaca;
+}
+
+/* Selector de fecha (Flatpickr) */
+.flatpickr-acciones {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 0 10px;
+}
+
+.btn-flatpickr-accion {
+  padding: 3px 8px;
+  color: #475569;
+  font-family: inherit;
+  font-size: 0.75rem;
+  background-color: transparent;
+  border: 1px solid #dbe2ea;
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.btn-flatpickr-accion:hover {
+  background-color: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.btn-flatpickr-hoy {
+  color: #3769ce;
+  border-color: #c7d7f5;
+}
+
+.btn-flatpickr-hoy:hover {
+  color: #2f5fbf;
+  background-color: #f4f7fd;
+  border-color: #3769ce;
+}
+
+/* Fila para agregar medicamento */
+.fila-agregar-medicamento td {
+  background-color: #ffffff;
+}
+
+.input-tabla-medicamento {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 0 4px;
+  color: #374151;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  text-align: center;
+  background-color: transparent;
+  border: none;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.input-tabla-medicamento::placeholder {
+  color: #9ca3af;
+}
+
+.input-tabla-medicamento:hover {
+  border-bottom-color: #d1d5db;
+}
+
+.input-tabla-medicamento:focus {
+  border-bottom-color: #3769ce;
+  box-shadow: none;
+}
+
+.btn-agregar-fila-medicamento {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 10px;
+  color: #15803d;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.btn-agregar-fila-medicamento:hover {
+  color: #166534;
+  background-color: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
 .mensaje-vacio td {
   text-align: center;
   padding: 20px;
@@ -377,6 +522,10 @@ body {
   }
 
   .dropdown-colaboradoras select {
+    font-size: 16px;
+  }
+
+  .input-tabla-medicamento {
     font-size: 16px;
   }
 }

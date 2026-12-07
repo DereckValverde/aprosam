@@ -1,0 +1,382 @@
+﻿* {
+  padding: 0;
+  margin: 0;
+}
+
+body {
+  background-color: #f7f8fa;
+}
+
+/* Encabezado de la página */
+.medicamentos-header {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: space-between;
+  align-items: center;
+  margin: 20px 15px;
+  user-select: none;
+}
+
+.medicamentos-header h1 {
+  color: #111827;
+  font-size: 1.875rem;
+}
+
+#btnGuardarFichaMedica {
+  position: relative;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  width: 160px;
+  height: 35px;
+  padding: 0 8px;
+  overflow: hidden;
+  color: #047857;
+  background-color: #ffffff;
+  border: 1px solid #047857;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: color 0.35s ease;
+}
+
+#btnGuardarFichaMedica span {
+  position: relative;
+  z-index: 2;
+}
+
+#btnGuardarFichaMedica::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #0e6b32;
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s ease;
+}
+
+#btnGuardarFichaMedica:hover {
+  color: #ffffff;
+}
+
+#btnGuardarFichaMedica:hover::after {
+  transform: scaleX(1);
+}
+
+/* Layout principal */
+.caja-principal {
+  /* border: 1px solid red; */
+
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  height: 100vh;
+  margin: 20px 15px;
+}
+
+/* Panel de usuarios */
+.seccion-usuarios {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 14px;
+  background-color: #ffffff;
+}
+
+.titulo-seccion-usuarios {
+  margin: 40px 20px;
+  font-size: 1.1rem;
+}
+
+/* Buscador de usuarios */
+.buscador-usuarios {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% - 28px);
+  max-width: 520px;
+  height: 42px;
+  margin: 24px 0 28px;
+  padding: 0 14px;
+  background-color: #ffffff;
+  border: 1px solid #dbe2ea;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  cursor: text;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.buscador-usuarios:hover {
+  border-color: #c3cedb;
+}
+
+.buscador-usuarios:focus-within {
+  border-color: #3769ce;
+  box-shadow: 0 0 0 3px rgba(55, 105, 206, 0.12);
+}
+
+.buscador-usuarios i {
+  flex-shrink: 0;
+  color: #64748b;
+  font-size: 0.95rem;
+  line-height: 1;
+  transition: color 0.2s ease;
+}
+
+.buscador-usuarios:focus-within i {
+  color: #3769ce;
+}
+
+.buscador-usuarios input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  color: #1f2937;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.buscador-usuarios input::placeholder {
+  color: #94a3b8;
+}
+
+.buscador-usuarios input[type="search"]::-webkit-search-decoration,
+.buscador-usuarios input[type="search"]::-webkit-search-cancel-button,
+.buscador-usuarios input[type="search"]::-webkit-search-results-button,
+.buscador-usuarios input[type="search"]::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Lista de usuarios */
+.lista-usuarios {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  justify-content: center;
+  gap: 22px;
+}
+
+.caja-usuario {
+  display: flex;
+  justify-content: start;
+  align-items: center;
+  padding: 4px 8px;
+  width: 90%;
+  gap: 12px;
+  border: 1px solid #bae6fd;
+  border-radius: 8px;
+  transition: ease 0.35s;
+}
+
+.caja-usuario:hover {
+  cursor: pointer;
+  background-color: #bae5fd33;
+}
+
+.caja-usuario img {
+  border: 1px solid #ffffffbd;
+  border-radius: 8px;
+  width: 35px;
+  height: 35px;
+}
+
+.nombreCompleto {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.nombre {
+  font-size: 15px;
+  color: #27332b;
+}
+
+.apellidos {
+  font-size: 13px;
+  color: #8a948d;
+}
+
+/* Ficha médica */
+.seccion-ficha-medica {
+  margin-left: 20px;
+  grid-column: 2/7;
+  background-color: #ffffff;
+  border-radius: 14px;
+}
+
+.ficha-medica-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+  border-radius: 14px 14px 0 0;
+  background-color: #f8fafc;
+}
+
+/* Información del usuario seleccionado */
+.header-info-usuario {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.header-info-usuario img {
+  width: 55px;
+  height: 55px;
+  object-fit: cover;
+  border: 1px solid #dbe2ea;
+  border-radius: 12px;
+}
+
+.header-nombre-usuario {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+.nombre-usuario {
+  color: #1f2937;
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+.pill-ficha-medica {
+  display: inline-block;
+  width: fit-content;
+  padding: 2px 8px;
+  background-color: #eef2f7;
+  color: #64748b;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+}
+
+/* Selector de encargada */
+.dropdown-colaboradoras {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dropdown-colaboradoras span {
+  color: #6b7280;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.dropdown-colaboradoras select {
+  height: 25px;
+  padding: 0 30px 0 10px;
+  color: #374151;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m2 5 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.dropdown-colaboradoras select:hover {
+  border-color: #9ca3af;
+}
+
+.dropdown-colaboradoras select:focus {
+  border-color: #3769ce;
+  box-shadow: 0 0 0 3px rgba(55, 105, 206, 0.12);
+}
+
+/* Tabla de medicamentos */
+.caja-tabla {
+  width: 100%;
+  padding: 20px;
+  overflow-x: auto;
+}
+
+.tabla-medicamentos {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.tabla-medicamentos th,
+.tabla-medicamentos td {
+  padding: 14px 16px;
+  text-align: center;
+  vertical-align: middle;
+  font-size: 0.875rem;
+}
+
+.tabla-medicamentos th {
+  color: #64748b;
+  font-weight: 500;
+  background-color: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.tabla-medicamentos th:first-child {
+  border-top-left-radius: 8px;
+}
+
+.tabla-medicamentos th:last-child {
+  border-top-right-radius: 8px;
+}
+
+.tabla-medicamentos td {
+  color: #374151;
+  border-bottom: 1px solid #eef2f6;
+}
+
+.tabla-medicamentos tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+.tabla-medicamentos tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.mensaje-vacio td {
+  text-align: center;
+  padding: 20px;
+  color: #94a3b8;
+  font-size: 0.9rem;
+  border-bottom: none;
+}
+
+@media (max-width: 640px) {
+  .buscador-usuarios {
+    height: 46px;
+    margin: 16px 0 20px;
+    padding: 0 12px;
+  }
+
+  .buscador-usuarios input {
+    font-size: 16px;
+  }
+
+  .dropdown-colaboradoras select {
+    font-size: 16px;
+  }
+}

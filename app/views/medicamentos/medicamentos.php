@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="<?= BASE_URL . 'public/assets/css/header.css' ?>"> <!-- hoja de estilos del header -->
     <link rel="stylesheet" href="<?= BASE_URL . 'public/assets/bootstrap-icons/bootstrap-icons.min.css' ?>"> <!-- Iconos de bootstrap -->
     <link rel="stylesheet" href="<?= BASE_URL . 'public/assets/css/main.css' ?>"> <!-- Font Inter -->
+    <link rel="stylesheet" href="<?= BASE_URL . 'public/assets/css/medicamentos/medicamentos.css' ?>">
     <title>Medicamentos</title>
 </head>
 
@@ -19,8 +20,123 @@
     require_once LAYOUT_PATH . 'header.php';
     ?>
 
-    <main style="padding: 20px 15px;">
-        <h1 class="inter-semibold">Página de Medicamentos</h1>
+    <main>
+        <header class="medicamentos-header">
+            <h1 class="inter-semibold">Control de Medicamentos</h1>
+
+
+            <button id="btnGuardarFichaMedica">
+                <span>Guardar ficha médica</span>
+            </button>
+
+        </header>
+
+        <div class="caja-principal">
+
+            <section class="seccion-usuarios">
+
+                <span class="titulo-seccion-usuarios inter-semibold">Lista de usuarios</span>
+
+                <hr width="90%">
+
+                <label class="buscador-usuarios" for="buscarUsuario">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <input
+                        type="search"
+                        id="buscarUsuario"
+                        name="buscarUsuario"
+                        class="inter-normal"
+                        placeholder="Buscar nombre o apellidos"
+                        aria-label="Buscar usuario por nombre o apellidos"
+                        autocomplete="off"
+                        spellcheck="false">
+                </label>
+
+
+                <div class="lista-usuarios">
+                    <!-- usuarios inyectados desde JS -->
+
+                    <!-- ejemplo de como se vería un usuario -->
+                    <div class="caja-usuario">
+                        <img src="<?= BASE_URL . 'public/assets/images/logo.jpg' ?>" alt="imagen de usuario">
+
+                        <div class="nombreCompleto">
+                            <span class="nombre">Sara</span>
+                            <span class="apellidos">García López</span>
+                        </div>
+                    </div>
+
+                    <!-- ejemplo de como se vería un usuario -->
+                    <div class="caja-usuario">
+                        <img src="<?= BASE_URL . 'public/assets/images/logo.jpg' ?>" alt="imagen de usuario" width="40px" height="40px">
+
+                        <div class="nombreCompleto">
+                            <span class="nombre">Sara</span>
+                            <span class="apellidos">García López</span>
+                        </div>
+                    </div>
+
+                    <!-- ejemplo de como se vería un usuario -->
+                    <div class="caja-usuario">
+                        <img src="<?= BASE_URL . 'public/assets/images/logo.jpg' ?>" alt="imagen de usuario" width="40px" height="40px">
+
+                        <div class="nombreCompleto">
+                            <span class="nombre">Sara</span>
+                            <span class="apellidos">García López</span>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <section class="seccion-ficha-medica">
+                <header class="ficha-medica-header">
+
+                    <div class="header-info-usuario">
+                        <img src="<?= BASE_URL . 'public/assets/images/logo.jpg' ?>" alt="imagen de usuario">
+
+                        <div class="header-nombre-usuario">
+                            <span class="pill-ficha-medica inter-semibold">Ficha médica</span>
+                            <span class="nombre-usuario inter-semibold">Sofía Lopez Rodriguez</span>
+                        </div>
+                    </div>
+
+                    <div class="dropdown-colaboradoras">
+                        <span>Encargada: </span>
+                        <select name="" id="">
+                            <!-- Los valores se inyectan desde js -->
+
+                            <option value="" selected disabled style="font-weight: bold; background-color: #bbbbbb; color: #ffffff;"> </option>
+                            <option value="">Karla</option>
+                            <option value="">Xinia</option>
+                            <option value="">Sandra</option>
+                            <option value="">Katherine</option>
+                            <option value="">Romaneth</option>
+                        </select>
+                    </div>
+
+                </header>
+
+                <div class="caja-tabla">
+                    <table class="tabla-medicamentos">
+                        <thead>
+                            <tr>
+                                <th>Nombre del medicamento</th>
+                                <th>Fecha de ingreso</th>
+                                <th>Fecha de vencimiento</th>
+                                <th>Lote</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="mensaje-vacio">
+                                <td colspan="4">No hay medicamentos registrados</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
     </main>
 
 </body>

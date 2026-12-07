@@ -103,16 +103,12 @@
 
                     <div class="dropdown-colaboradoras">
                         <span>Encargada: </span>
-                        <select name="" id="">
+                        <select name="dropdown" id="dropdown">
                             <!-- Los valores se inyectan desde js -->
-
                             <option value="" selected disabled style="font-weight: bold; background-color: #bbbbbb; color: #ffffff;"> </option>
-                            <option value="">Karla</option>
-                            <option value="">Xinia</option>
-                            <option value="">Sandra</option>
-                            <option value="">Katherine</option>
-                            <option value="">Romaneth</option>
                         </select>
+
+
                     </div>
 
                 </header>
@@ -141,6 +137,9 @@
 
 </body>
 
-<script src="<?= BASE_URL . 'public/assets/js/main.js' ?>"></script>
+<script>
+    const BASE_URL = "<?= BASE_URL ?>";
+</script>
+<script src="<?= BASE_URL . 'public/assets/js/medicamentos/medicamentos.js' ?>"></script>
 
 </html>

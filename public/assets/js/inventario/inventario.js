@@ -1322,7 +1322,7 @@ function construirPdfInventario(datos) {
   const contentWidth = pageWidth - marginX * 2;
   const colCantidadWidth = 30;
   const colProductoWidth = contentWidth - colCantidadWidth;
-  const rowHeight = 8.2;
+  const rowHeight = 9.6;
   let y = marginTop;
 
   function dibujarEncabezadoDocumento() {
@@ -1333,19 +1333,19 @@ function construirPdfInventario(datos) {
 
     // APROSAM (izquierda) y Lista Diario [mes año] (derecha) en la misma línea horizontal
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(14);
+    doc.setFontSize(15);
     doc.setTextColor(30, 41, 59);
     doc.text("APROSAM", marginX, y);
 
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(13);
+    doc.setFontSize(14);
     doc.setTextColor(30, 41, 59);
     doc.text(tituloDerecha, pageWidth - marginX, y, { align: "right" });
 
     if (datos.distribuidora) {
       y += 5.5;
       doc.setFont("helvetica", "normal");
-      doc.setFontSize(9);
+      doc.setFontSize(9.5);
       doc.setTextColor(100, 116, 139);
       doc.text(`Proveedor: ${datos.distribuidora}`, pageWidth - marginX, y, {
         align: "right",
@@ -1364,16 +1364,16 @@ function construirPdfInventario(datos) {
     doc.setFillColor(248, 250, 252);
     doc.setDrawColor(226, 232, 240);
     doc.setLineWidth(0.25);
-    doc.rect(marginX, y, contentWidth, 8.5, "FD");
+    doc.rect(marginX, y, contentWidth, 9.2, "FD");
 
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(9.5);
+    doc.setFontSize(10.5);
     doc.setTextColor(71, 85, 105);
-    doc.text("Producto", marginX + 4, y + 5.6);
+    doc.text("Producto", marginX + 4, y + 6.1);
     doc.text(
       "A pedir",
       marginX + colProductoWidth + colCantidadWidth / 2,
-      y + 5.6,
+      y + 6.1,
       { align: "center" },
     );
 
@@ -1381,10 +1381,10 @@ function construirPdfInventario(datos) {
       marginX + colProductoWidth,
       y,
       marginX + colProductoWidth,
-      y + 8.5,
+      y + 9.2,
     );
 
-    y += 11.5;
+    y += 12;
   }
 
   function asegurarEspacio(alto = rowHeight) {
@@ -1400,17 +1400,17 @@ function construirPdfInventario(datos) {
 
   if (!datos.grupos.length) {
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(10.5);
+    doc.setFontSize(11);
     doc.setTextColor(100, 116, 139);
     doc.text("No hay productos pendientes por pedir.", marginX + 2, y + 6);
   }
 
   datos.grupos.forEach((grupo, indiceGrupo) => {
     if (indiceGrupo > 0) {
-      y += 5.5;
+      y += 6;
     }
 
-    const altoHeaderCategoria = 8.5;
+    const altoHeaderCategoria = 9.5;
     // Evitar que un título de categoría quede huérfano al final de una página
     asegurarEspacio(altoHeaderCategoria + rowHeight + 2);
 
@@ -1422,18 +1422,18 @@ function construirPdfInventario(datos) {
     doc.rect(marginX, y, contentWidth, altoHeaderCategoria, "F");
 
     doc.setFillColor(colorTexto[0], colorTexto[1], colorTexto[2]);
-    doc.rect(marginX, y, 1.5, altoHeaderCategoria, "F");
+    doc.rect(marginX, y, 1.6, altoHeaderCategoria, "F");
 
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(10);
+    doc.setFontSize(12);
     doc.setTextColor(colorTexto[0], colorTexto[1], colorTexto[2]);
-    doc.text(grupo.nombre, marginX + 4.5, y + 5.7);
+    doc.text(grupo.nombre, marginX + 4.5, y + 6.5);
 
     const cantidadItems = grupo.productos.length;
     const etiquetaItems = `${cantidadItems} ${cantidadItems === 1 ? "producto" : "productos"}`;
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(8.5);
-    doc.text(etiquetaItems, pageWidth - marginX - 3.5, y + 5.6, {
+    doc.setFontSize(9);
+    doc.text(etiquetaItems, pageWidth - marginX - 3.5, y + 6.3, {
       align: "right",
     });
 
@@ -1446,8 +1446,11 @@ function construirPdfInventario(datos) {
 
     grupo.productos.forEach((producto, indiceProducto) => {
       const nombre = String(producto.nombre_producto ?? "");
-      const lineasNombre = doc.splitTextToSize(nombre, colProductoWidth - 8);
-      const altoFila = Math.max(rowHeight, lineasNombre.length * 4.8 + 3.4);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(12);
+      const lineasNombre = doc.splitTextToSize(nombre, colProductoWidth - 9);
+      const altoFila = Math.max(rowHeight, lineasNombre.length * 5.6 + 4);
 
       asegurarEspacio(altoFila + 1);
 
@@ -1458,17 +1461,17 @@ function construirPdfInventario(datos) {
       }
 
       doc.setFont("helvetica", "normal");
-      doc.setFontSize(9.8);
-      doc.setTextColor(51, 65, 85);
-      doc.text(lineasNombre, marginX + 4.5, y + 5.3);
+      doc.setFontSize(12);
+      doc.setTextColor(30, 41, 59);
+      doc.text(lineasNombre, marginX + 4.5, y + 6.4);
 
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(10);
+      doc.setFontSize(12);
       doc.setTextColor(15, 23, 42);
       doc.text(
         String(producto.pedir),
         marginX + colProductoWidth + colCantidadWidth / 2,
-        y + 5.3,
+        y + 6.4,
         { align: "center" },
       );
 

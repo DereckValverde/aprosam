@@ -1364,16 +1364,16 @@ function construirPdfInventario(datos) {
     doc.setFillColor(248, 250, 252);
     doc.setDrawColor(226, 232, 240);
     doc.setLineWidth(0.25);
-    doc.rect(marginX, y, contentWidth, 9.2, "FD");
+    doc.rect(marginX, y, contentWidth, 9.6, "FD");
 
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(10.5);
-    doc.setTextColor(71, 85, 105);
-    doc.text("Producto", marginX + 4, y + 6.1);
+    doc.setFontSize(11.5);
+    doc.setTextColor(30, 41, 59);
+    doc.text("Producto", marginX + 4, y + 6.4);
     doc.text(
       "A pedir",
       marginX + colProductoWidth + colCantidadWidth / 2,
-      y + 6.1,
+      y + 6.4,
       { align: "center" },
     );
 
@@ -1381,10 +1381,10 @@ function construirPdfInventario(datos) {
       marginX + colProductoWidth,
       y,
       marginX + colProductoWidth,
-      y + 9.2,
+      y + 9.6,
     );
 
-    y += 12;
+    y += 12.2;
   }
 
   function asegurarEspacio(alto = rowHeight) {
@@ -1410,7 +1410,7 @@ function construirPdfInventario(datos) {
       y += 6;
     }
 
-    const altoHeaderCategoria = 9.5;
+    const altoHeaderCategoria = 8;
     // Evitar que un título de categoría quede huérfano al final de una página
     asegurarEspacio(altoHeaderCategoria + rowHeight + 2);
 
@@ -1422,18 +1422,18 @@ function construirPdfInventario(datos) {
     doc.rect(marginX, y, contentWidth, altoHeaderCategoria, "F");
 
     doc.setFillColor(colorTexto[0], colorTexto[1], colorTexto[2]);
-    doc.rect(marginX, y, 1.6, altoHeaderCategoria, "F");
+    doc.rect(marginX, y, 1.4, altoHeaderCategoria, "F");
 
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(12);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
     doc.setTextColor(colorTexto[0], colorTexto[1], colorTexto[2]);
-    doc.text(grupo.nombre, marginX + 4.5, y + 6.5);
+    doc.text(grupo.nombre, marginX + 4.5, y + 5.4);
 
     const cantidadItems = grupo.productos.length;
     const etiquetaItems = `${cantidadItems} ${cantidadItems === 1 ? "producto" : "productos"}`;
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(9);
-    doc.text(etiquetaItems, pageWidth - marginX - 3.5, y + 6.3, {
+    doc.setFontSize(8.5);
+    doc.text(etiquetaItems, pageWidth - marginX - 3.5, y + 5.3, {
       align: "right",
     });
 

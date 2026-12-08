@@ -17,6 +17,10 @@ $router->get('distribuidoras', ['InventarioController', 'apiObtenerDistribuidora
 
 //Rutas para el módulo de Medicamento
 $router->get('medicamentos', ['MedicamentosController', 'index']);
+$router->get('medicamentos/usuario', ['MedicamentosController', 'apiObtenerPorUsuario']);
+$router->post('medicamentos/crear', ['MedicamentosController', 'apiCrearMedicamento']);
+$router->post('medicamentos/actualizar', ['MedicamentosController', 'apiActualizarMedicamento']);
+$router->post('medicamentos/eliminar', ['MedicamentosController', 'apiEliminarMedicamento']);
 
 //Rutas para el módulo de configuraciones
 $router->get('configuraciones', ['ConfiguracionesController', 'index']);

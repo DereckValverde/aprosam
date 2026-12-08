@@ -4,13 +4,6 @@
 var usuarioSeleccionado = null;
 var medicamentosUsuario = [];
 
-/* TEMPORAL: medicamentos de ejemplo por usuario (UI) */
-var medicamentosPorUsuario = {
-  "1": ["Acetaminofén 500 mg", "Losartán 50 mg", "Metformina 850 mg"],
-  "2": ["Ibuprofeno 400 mg", "Omeprazol 20 mg"],
-  "3": ["Acetaminofén 500 mg", "Enalapril 10 mg"],
-};
-
 /* =========================================================
    Referencias al DOM
    ========================================================= */
@@ -24,9 +17,10 @@ const inputFechaVencimiento = document.getElementById("fechaVencimientoMedicamen
 const inputLote = document.getElementById("loteMedicamento");
 const sugerenciasMedicamento = document.getElementById("sugerenciasMedicamento");
 
-const btnGuardarMedicamento = document.getElementById("btnGuardarMedicamento");
 const btnAgregarALista = document.getElementById("btnAgregarALista");
 const listaMedicamentosMes = document.getElementById("listaMedicamentosMes");
+const estadoTablaMedicamentos = document.getElementById("estadoTablaMedicamentos");
+const cajaTablaMedicamentos = document.getElementById("cajaTablaMedicamentos");
 
 /* =========================================================
    Punto de entrada
@@ -36,17 +30,19 @@ function init() {
   inicializarCamposFecha();
   cargarDropdownColaboradoras();
   cargarListaUsuarios();
+  actualizarVisibilidadTabla();
 }
 
 /* =========================================================
    Registro de eventos
    ========================================================= */
 function registrarEventos() {
-  btnGuardarMedicamento.addEventListener("click", manejarGuardarMedicamento);
   btnAgregarALista.addEventListener("click", manejarAgregarALista);
 
   inputNombreMedicamento.addEventListener("input", manejarAutocompletadoMedicamento);
   inputNombreMedicamento.addEventListener("focus", manejarAutocompletadoMedicamento);
+
+  dropdown.addEventListener("change", actualizarVisibilidadTabla);
 
   document.addEventListener("click", (event) => {
     if (!event.target.closest(".contenedor-autocompletado")) {
@@ -61,7 +57,7 @@ function registrarEventos() {
    Handlers
    ========================================================= */
 function detectarUsuarioSeleccionado() {
-  listaUsuarios.addEventListener("click", (event) => {
+  listaUsuarios.addEventListener("click", async (event) => {
     const cajaUsuario = event.target.closest(".caja-usuario");
     if (!cajaUsuario) return;
 
@@ -77,53 +73,9 @@ function detectarUsuarioSeleccionado() {
     const apellidos = cajaUsuario.querySelector(".apellidos")?.textContent || "";
     nombreUsuario.textContent = `${nombre} ${apellidos}`.trim();
 
-    cargarMedicamentosUsuario();
-  });
-}
-
-function manejarGuardarMedicamento() {
-  if (!usuarioSeleccionado) {
-    mostrarMensaje("Selecciona un usuario antes de guardar un medicamento.");
-    return;
-  }
-
-  Swal.fire({
-    title: "Guardar medicamento",
-    text: "Escribe el nombre del medicamento para guardarlo en el perfil del usuario.",
-    input: "text",
-    inputLabel: "Nombre del medicamento",
-    inputPlaceholder: "Ej: Acetaminofén 500 mg",
-    showCancelButton: true,
-    confirmButtonText: "Guardar",
-    cancelButtonText: "Cancelar",
-    confirmButtonColor: "#3769ce",
-    inputValidator: (value) => {
-      if (!value || !value.trim()) {
-        return "Este campo es obligatorio.";
-      }
-
-      const yaExiste = medicamentosUsuario.some(
-        (medicamento) => medicamento.toLowerCase() === value.trim().toLowerCase()
-      );
-
-      if (yaExiste) {
-        return "Este medicamento ya está guardado para este usuario.";
-      }
-
-      return null;
-    },
-  }).then((result) => {
-    if (!result.isConfirmed) return;
-
-    const nombre = result.value.trim();
-    medicamentosUsuario.push(nombre);
-
-    if (!medicamentosPorUsuario[usuarioSeleccionado]) {
-      medicamentosPorUsuario[usuarioSeleccionado] = [];
-    }
-    medicamentosPorUsuario[usuarioSeleccionado].push(nombre);
-
-    mostrarMensaje("Medicamento guardado en el perfil del usuario.", "success");
+    reiniciarFichaMedicamentos();
+    await cargarMedicamentosUsuario();
+    actualizarVisibilidadTabla();
   });
 }
 
@@ -144,11 +96,20 @@ function manejarAgregarALista() {
   }
 
   const fila = document.createElement("tr");
+  fila.className = "fila-medicamento-lista";
   fila.innerHTML = `
-    <td>${escapeHtml(nombre)}</td>
-    <td>${escapeHtml(fechaIngreso)}</td>
-    <td>${escapeHtml(fechaVencimiento)}</td>
-    <td>${escapeHtml(lote)}</td>
+    <td>
+      <input type="text" class="input-tabla-medicamento input-celda-medicamento" value="${escapeAttr(nombre)}" aria-label="Nombre del medicamento">
+    </td>
+    <td>
+      <input type="text" class="input-tabla-medicamento input-celda-medicamento input-fecha-medicamento" value="${escapeAttr(fechaIngreso)}" placeholder="dd/mm/aaaa" aria-label="Fecha de ingreso">
+    </td>
+    <td>
+      <input type="text" class="input-tabla-medicamento input-celda-medicamento input-fecha-medicamento" value="${escapeAttr(fechaVencimiento)}" placeholder="dd/mm/aaaa" aria-label="Fecha de vencimiento">
+    </td>
+    <td>
+      <input type="text" class="input-tabla-medicamento input-celda-medicamento" value="${escapeAttr(lote)}" aria-label="Lote">
+    </td>
     <td class="celda-acciones-medicamento">
       <button type="button" class="btn-accion-medicamento btn-eliminar-medicamento" aria-label="Quitar de la lista" title="Quitar de la lista">
         <i class="bi bi-trash" aria-hidden="true"></i>
@@ -159,6 +120,8 @@ function manejarAgregarALista() {
   fila.querySelector(".btn-eliminar-medicamento").addEventListener("click", () => {
     fila.remove();
   });
+
+  inicializarFlatpickrEnFila(fila);
 
   const filaAgregar = listaMedicamentosMes.querySelector(".fila-agregar-medicamento");
   listaMedicamentosMes.insertBefore(fila, filaAgregar);
@@ -179,7 +142,7 @@ function manejarAutocompletadoMedicamento() {
   }
 
   const coincidencias = medicamentosUsuario.filter((medicamento) =>
-    medicamento.toLowerCase().includes(texto)
+    medicamento.nombre.toLowerCase().includes(texto)
   );
 
   renderizarSugerencias(coincidencias, texto);
@@ -258,10 +221,10 @@ function renderizarSugerencias(coincidencias, texto) {
     const item = document.createElement("button");
     item.type = "button";
     item.className = "sugerencia-medicamento";
-    item.textContent = medicamento;
+    item.textContent = medicamento.nombre;
     item.addEventListener("mousedown", (event) => {
       event.preventDefault();
-      inputNombreMedicamento.value = medicamento;
+      inputNombreMedicamento.value = medicamento.nombre;
       ocultarSugerenciasMedicamento();
     });
     sugerenciasMedicamento.appendChild(item);
@@ -288,12 +251,104 @@ function limpiarCamposMedicamento() {
   inputNombreMedicamento.focus();
 }
 
-function cargarMedicamentosUsuario() {
-  medicamentosUsuario = medicamentosPorUsuario[usuarioSeleccionado]
-    ? [...medicamentosPorUsuario[usuarioSeleccionado]]
-    : [];
+function reiniciarFichaMedicamentos() {
+  dropdown.value = "";
+  limpiarCamposMedicamentoSinFoco();
+
+  const filasAgregadas = listaMedicamentosMes.querySelectorAll("tr:not(.fila-agregar-medicamento)");
+  filasAgregadas.forEach((fila) => fila.remove());
+}
+
+function limpiarCamposMedicamentoSinFoco() {
+  inputNombreMedicamento.value = "";
+  inputFechaIngreso.value = "";
+  inputFechaVencimiento.value = "";
+  inputLote.value = "";
+
+  if (inputFechaIngreso._flatpickr) inputFechaIngreso._flatpickr.clear();
+  if (inputFechaVencimiento._flatpickr) inputFechaVencimiento._flatpickr.clear();
 
   ocultarSugerenciasMedicamento();
+}
+
+async function cargarMedicamentosUsuario() {
+  medicamentosUsuario = [];
+  ocultarSugerenciasMedicamento();
+
+  if (!usuarioSeleccionado) return;
+
+  try {
+    const response = await fetch(BASE_URL + `medicamentos/usuario/${usuarioSeleccionado}`);
+
+    if (!response.ok) {
+      throw new Error(`Error HTTP ${response.status}`);
+    }
+
+    const resultado = await response.json();
+
+    if (!resultado.success) {
+      throw new Error(resultado.message || "No se pudieron obtener los medicamentos.");
+    }
+
+    medicamentosUsuario = resultado.data || [];
+  } catch (error) {
+    console.error("Error al cargar medicamentos del usuario:", error);
+    medicamentosUsuario = [];
+  }
+}
+
+function actualizarVisibilidadTabla() {
+  const colaboradoraSeleccionada = dropdown.value && dropdown.value !== "";
+  const puedeMostrar = Boolean(usuarioSeleccionado) && colaboradoraSeleccionada;
+
+  estadoTablaMedicamentos.classList.toggle("oculto", puedeMostrar);
+  cajaTablaMedicamentos.classList.toggle("oculto", !puedeMostrar);
+
+  if (!puedeMostrar) {
+    ocultarSugerenciasMedicamento();
+  }
+}
+
+function inicializarFlatpickrEnFila(fila) {
+  if (typeof flatpickr === "undefined") return;
+
+  const opciones = {
+    locale: "es",
+    dateFormat: "d/m/Y",
+    allowInput: true,
+    onReady: function (selectedDates, dateStr, instance) {
+      const contenedor = document.createElement("div");
+      contenedor.className = "flatpickr-acciones";
+
+      const botonLimpiar = document.createElement("button");
+      botonLimpiar.type = "button";
+      botonLimpiar.className = "btn-flatpickr-accion";
+      botonLimpiar.textContent = "Limpiar";
+      botonLimpiar.addEventListener("click", function () {
+        instance.clear();
+        instance.close();
+      });
+
+      const botonHoy = document.createElement("button");
+      botonHoy.type = "button";
+      botonHoy.className = "btn-flatpickr-accion btn-flatpickr-hoy";
+      botonHoy.textContent = "Hoy";
+      botonHoy.addEventListener("click", function () {
+        instance.setDate(new Date(), true);
+        instance.close();
+      });
+
+      contenedor.appendChild(botonLimpiar);
+      contenedor.appendChild(botonHoy);
+      instance.calendarContainer.appendChild(contenedor);
+    },
+  };
+
+  fila.querySelectorAll(".input-fecha-medicamento").forEach((input) => {
+    if (!input._flatpickr) {
+      flatpickr(input, opciones);
+    }
+  });
 }
 
 function mostrarMensaje(texto, tipo = "warning") {
@@ -314,6 +369,14 @@ function escapeHtml(texto) {
   const div = document.createElement("div");
   div.textContent = texto;
   return div.innerHTML;
+}
+
+function escapeAttr(texto) {
+  return String(texto)
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
 /* =========================================================

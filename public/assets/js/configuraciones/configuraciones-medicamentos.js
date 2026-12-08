@@ -2,21 +2,10 @@
    Estado
    ========================================================= */
 let usuarios = [];
+let medicamentosUsuario = [];
 let usuarioSeleccionadoId = null;
 let medicamentoEditandoId = null;
 let resolverConfirmacionEliminar = null;
-
-/* TEMPORAL: medicamentos por usuario (UI, reemplazar por API) */
-let medicamentosPorUsuario = {
-  "1": [
-    { idMedicamento: 1, nombre: "Acetaminofén 500 mg" },
-    { idMedicamento: 2, nombre: "Losartán 50 mg" },
-  ],
-  "2": [
-    { idMedicamento: 3, nombre: "Ibuprofeno 400 mg" },
-  ],
-};
-let siguienteIdTemporal = 4;
 
 /* =========================================================
    Referencias al DOM
@@ -51,21 +40,25 @@ function init() {
 function registrarEventos() {
   btnAbrirModalCrearMedicamento.addEventListener("click", abrirModalCrearMedicamento);
 
-  selectUsuarioMedicamentos.addEventListener("change", (event) => {
+  selectUsuarioMedicamentos.addEventListener("change", async (event) => {
     usuarioSeleccionadoId = event.target.value;
-    renderizarMedicamentos();
+    await cargarMedicamentosUsuario();
   });
 
   listaMedicamentosConfig.addEventListener("click", manejarClicListaMedicamentos);
 
-  modalCrear.addEventListener("click", (event) => manejarClicCerrarModal(event, "modal-overlay-create", () => {
-    formCrearMedicamento.reset();
-  }));
+  modalCrear.addEventListener("click", (event) =>
+    manejarClicCerrarModal(event, "modal-overlay-create", () => {
+      formCrearMedicamento.reset();
+    })
+  );
 
-  modalEditar.addEventListener("click", (event) => manejarClicCerrarModal(event, "modal-overlay-edit", () => {
-    formEditarMedicamento.reset();
-    medicamentoEditandoId = null;
-  }));
+  modalEditar.addEventListener("click", (event) =>
+    manejarClicCerrarModal(event, "modal-overlay-edit", () => {
+      formEditarMedicamento.reset();
+      medicamentoEditandoId = null;
+    })
+  );
 
   modalEliminar.addEventListener("click", manejarClicModalEliminar);
 
@@ -128,7 +121,7 @@ function manejarClicModalEliminar(event) {
   }
 }
 
-function manejarSubmitCrear(event) {
+async function manejarSubmitCrear(event) {
   event.preventDefault();
 
   if (!usuarioSeleccionadoId) {
@@ -139,27 +132,37 @@ function manejarSubmitCrear(event) {
   const nombre = inputNombreMedicamentoCrear.value.trim();
   if (!nombre) return;
 
-  const medicamentos = obtenerMedicamentosDeUsuario(usuarioSeleccionadoId);
-  const yaExiste = medicamentos.some((m) => m.nombre.toLowerCase() === nombre.toLowerCase());
-
+  const yaExiste = medicamentosUsuario.some((m) => m.nombre.toLowerCase() === nombre.toLowerCase());
   if (yaExiste) {
     mostrarMensaje("Este medicamento ya está asignado a este usuario.");
     return;
   }
 
-  medicamentos.push({
-    idMedicamento: siguienteIdTemporal++,
-    nombre,
-  });
+  try {
+    const response = await fetch(BASE_URL + "medicamentos/crear", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        idUsuario: usuarioSeleccionadoId,
+        nombre,
+      }),
+    });
 
-  medicamentosPorUsuario[usuarioSeleccionadoId] = medicamentos;
+    const resultado = await response.json();
 
-  cerrarModal("modal-overlay-create", () => formCrearMedicamento.reset());
-  renderizarMedicamentos();
-  mostrarToast(`Se guardó "${nombre}" correctamente.`);
+    if (!response.ok || !resultado.success) {
+      throw new Error(resultado.message || "Error al guardar el medicamento.");
+    }
+
+    cerrarModal("modal-overlay-create", () => formCrearMedicamento.reset());
+    await cargarMedicamentosUsuario();
+    mostrarToast(`Se guardó "${nombre}" correctamente.`);
+  } catch (error) {
+    mostrarMensaje(error.message || "Error al guardar el medicamento.", "error");
+  }
 }
 
-function manejarSubmitEditar(event) {
+async function manejarSubmitEditar(event) {
   event.preventDefault();
 
   if (!usuarioSeleccionadoId || medicamentoEditandoId === null) return;
@@ -167,9 +170,8 @@ function manejarSubmitEditar(event) {
   const nombre = inputNombreMedicamentoEditar.value.trim();
   if (!nombre) return;
 
-  const medicamentos = obtenerMedicamentosDeUsuario(usuarioSeleccionadoId);
-  const yaExiste = medicamentos.some(
-    (m) => m.idMedicamento !== medicamentoEditandoId && m.nombre.toLowerCase() === nombre.toLowerCase()
+  const yaExiste = medicamentosUsuario.some(
+    (m) => Number(m.idMedicamento) !== Number(medicamentoEditandoId) && m.nombre.toLowerCase() === nombre.toLowerCase()
   );
 
   if (yaExiste) {
@@ -177,19 +179,32 @@ function manejarSubmitEditar(event) {
     return;
   }
 
-  const medicamento = medicamentos.find((m) => m.idMedicamento === medicamentoEditandoId);
-  if (!medicamento) return;
+  try {
+    const response = await fetch(BASE_URL + `medicamentos/actualizar/${medicamentoEditandoId}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        idUsuario: usuarioSeleccionadoId,
+        nombre,
+      }),
+    });
 
-  medicamento.nombre = nombre;
-  medicamentosPorUsuario[usuarioSeleccionadoId] = medicamentos;
+    const resultado = await response.json();
 
-  cerrarModal("modal-overlay-edit", () => {
-    formEditarMedicamento.reset();
-    medicamentoEditandoId = null;
-  });
+    if (!response.ok || !resultado.success) {
+      throw new Error(resultado.message || "Error al actualizar el medicamento.");
+    }
 
-  renderizarMedicamentos();
-  mostrarToast(`Se actualizó "${nombre}" correctamente.`);
+    cerrarModal("modal-overlay-edit", () => {
+      formEditarMedicamento.reset();
+      medicamentoEditandoId = null;
+    });
+
+    await cargarMedicamentosUsuario();
+    mostrarToast(`Se actualizó "${nombre}" correctamente.`);
+  } catch (error) {
+    mostrarMensaje(error.message || "Error al actualizar el medicamento.", "error");
+  }
 }
 
 /* =========================================================
@@ -208,8 +223,7 @@ function abrirModalCrearMedicamento() {
 }
 
 function abrirModalEditarMedicamento(idMedicamento) {
-  const medicamentos = obtenerMedicamentosDeUsuario(usuarioSeleccionadoId);
-  const medicamento = medicamentos.find((m) => m.idMedicamento === idMedicamento);
+  const medicamento = medicamentosUsuario.find((m) => Number(m.idMedicamento) === Number(idMedicamento));
   if (!medicamento) return;
 
   medicamentoEditandoId = idMedicamento;
@@ -220,8 +234,7 @@ function abrirModalEditarMedicamento(idMedicamento) {
 }
 
 async function confirmarEliminarMedicamento(idMedicamento) {
-  const medicamentos = obtenerMedicamentosDeUsuario(usuarioSeleccionadoId);
-  const medicamento = medicamentos.find((m) => m.idMedicamento === idMedicamento);
+  const medicamento = medicamentosUsuario.find((m) => Number(m.idMedicamento) === Number(idMedicamento));
   if (!medicamento) return;
 
   mensajeEliminarMedicamento.textContent = `¿Quiere eliminar "${medicamento.nombre}" de este usuario? Esta acción no se puede revertir.`;
@@ -233,10 +246,27 @@ async function confirmarEliminarMedicamento(idMedicamento) {
 
   if (!confirmado) return;
 
-  const actualizados = medicamentos.filter((m) => m.idMedicamento !== idMedicamento);
-  medicamentosPorUsuario[usuarioSeleccionadoId] = actualizados;
-  renderizarMedicamentos();
-  mostrarToast(`Se eliminó "${medicamento.nombre}".`);
+  try {
+    const response = await fetch(BASE_URL + "medicamentos/eliminar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        idUsuario: usuarioSeleccionadoId,
+        idMedicamento,
+      }),
+    });
+
+    const resultado = await response.json();
+
+    if (!response.ok || !resultado.success) {
+      throw new Error(resultado.message || "Error al eliminar el medicamento.");
+    }
+
+    await cargarMedicamentosUsuario();
+    mostrarToast(`Se eliminó "${medicamento.nombre}".`);
+  } catch (error) {
+    mostrarMensaje(error.message || "Error al eliminar el medicamento.", "error");
+  }
 }
 
 function cerrarModal(claseModal, alCerrar) {
@@ -276,7 +306,7 @@ async function cargarUsuarios() {
   }
 }
 
-function renderizarMedicamentos() {
+async function cargarMedicamentosUsuario() {
   listaMedicamentosConfig.innerHTML = "";
 
   if (!usuarioSeleccionadoId) {
@@ -285,15 +315,38 @@ function renderizarMedicamentos() {
     return;
   }
 
-  const medicamentos = obtenerMedicamentosDeUsuario(usuarioSeleccionadoId);
+  try {
+    const response = await fetch(BASE_URL + `medicamentos/usuario/${usuarioSeleccionadoId}`);
+    if (!response.ok) {
+      throw new Error(`Error HTTP: ${response.status}`);
+    }
 
-  if (medicamentos.length === 0) {
+    const resultado = await response.json();
+
+    if (!resultado.success) {
+      throw new Error(resultado.message || "No se pudieron obtener los medicamentos.");
+    }
+
+    medicamentosUsuario = resultado.data || [];
+    renderizarMedicamentos();
+  } catch (error) {
+    console.error("Error al cargar medicamentos:", error);
+    medicamentosUsuario = [];
+    listaMedicamentosConfig.innerHTML = '<p class="mensaje-lista-vacia">No se pudieron cargar los medicamentos.</p>';
+    actualizarContador(0);
+  }
+}
+
+function renderizarMedicamentos() {
+  listaMedicamentosConfig.innerHTML = "";
+
+  if (medicamentosUsuario.length === 0) {
     listaMedicamentosConfig.innerHTML = '<p class="mensaje-lista-vacia">Este usuario no tiene medicamentos asignados.</p>';
     actualizarContador(0);
     return;
   }
 
-  medicamentos.forEach((medicamento) => {
+  medicamentosUsuario.forEach((medicamento) => {
     const item = document.createElement("div");
     item.className = "medicamento-item";
     item.dataset.id = medicamento.idMedicamento;
@@ -321,7 +374,7 @@ function renderizarMedicamentos() {
     listaMedicamentosConfig.appendChild(item);
   });
 
-  actualizarContador(medicamentos.length);
+  actualizarContador(medicamentosUsuario.length);
 }
 
 function actualizarContador(cantidad) {
@@ -332,13 +385,6 @@ function actualizarContador(cantidad) {
 /* =========================================================
    Utilidades
    ========================================================= */
-function obtenerMedicamentosDeUsuario(idUsuario) {
-  if (!medicamentosPorUsuario[idUsuario]) {
-    medicamentosPorUsuario[idUsuario] = [];
-  }
-  return medicamentosPorUsuario[idUsuario];
-}
-
 function construirNombreUsuario(usuario) {
   return [usuario.nombre, usuario.apellido1, usuario.apellido2].filter(Boolean).join(" ").trim();
 }

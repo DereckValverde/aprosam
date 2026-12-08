@@ -68,16 +68,11 @@
 
                         <div class="header-nombre-usuario">
                             <span class="pill-ficha-medica inter-semibold">Ficha médica</span>
-                            <span class="nombre-usuario inter-semibold">Nombre de usuario</span>
+                            <span class="nombre-usuario inter-semibold"></span>
                         </div>
                     </div>
 
                     <div class="dropdown-colaboradoras">
-                        <button type="button" id="btnGuardarMedicamento" class="btn-guardar-medicamento">
-                            <i class="bi bi-bookmark-plus" aria-hidden="true"></i>
-                            <span>Guardar medicamento</span>
-                        </button>
-
                         <div class="grupo-encargada">
                             <span class="selector-encargada-label">Encargada:</span>
                             <select name="dropdown" id="dropdown">
@@ -89,7 +84,11 @@
 
                 </header>
 
-                <div class="caja-tabla">
+                <div class="estado-tabla-medicamentos" id="estadoTablaMedicamentos">
+                    <p>MEDICAMENTOS</p>
+                </div>
+
+                <div class="caja-tabla oculto" id="cajaTablaMedicamentos">
                     <table class="tabla-medicamentos">
                         <thead>
                             <tr>

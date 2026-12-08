@@ -73,13 +73,18 @@
                     </div>
 
                     <div class="dropdown-colaboradoras">
-                        <span>Encargada: </span>
-                        <select name="dropdown" id="dropdown">
-                            <!-- Los valores se inyectan desde js -->
-                            <option value="" selected disabled style="font-weight: bold; background-color: #bbbbbb; color: #ffffff;"> </option>
-                        </select>
+                        <button type="button" id="btnGuardarMedicamento" class="btn-guardar-medicamento">
+                            <i class="bi bi-bookmark-plus" aria-hidden="true"></i>
+                            <span>Guardar medicamento</span>
+                        </button>
 
-
+                        <div class="grupo-encargada">
+                            <span class="selector-encargada-label">Encargada:</span>
+                            <select name="dropdown" id="dropdown">
+                                <!-- Los valores se inyectan desde js -->
+                                <option value="" selected disabled style="font-weight: bold; background-color: #bbbbbb; color: #ffffff;"> </option>
+                            </select>
+                        </div>
                     </div>
 
                 </header>
@@ -95,13 +100,13 @@
                                 <th class="col-acciones">Acciones</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            <tr class="mensaje-vacio">
-                                <td colspan="5">No hay medicamentos registrados</td>
-                            </tr>
+                        <tbody id="listaMedicamentosMes">
                             <tr class="fila-agregar-medicamento">
-                                <td>
-                                    <input type="text" id="nombreMedicamento" class="input-tabla-medicamento" placeholder="Nombre del medicamento" aria-label="Nombre del medicamento">
+                                <td class="celda-nombre-medicamento">
+                                    <div class="contenedor-autocompletado">
+                                        <input type="text" id="nombreMedicamento" class="input-tabla-medicamento" placeholder="Nombre del medicamento" aria-label="Nombre del medicamento" autocomplete="off">
+                                        <div id="sugerenciasMedicamento" class="lista-sugerencias" aria-label="Sugerencias de medicamentos"></div>
+                                    </div>
                                 </td>
                                 <td>
                                     <input type="text" id="fechaIngresoMedicamento" class="input-tabla-medicamento input-fecha-medicamento" placeholder="Fecha de ingreso" aria-label="Fecha de ingreso">
@@ -113,7 +118,7 @@
                                     <input type="text" id="loteMedicamento" class="input-tabla-medicamento" placeholder="Lote" aria-label="Lote">
                                 </td>
                                 <td class="celda-acciones-medicamento">
-                                    <button type="button" id="btnAniadirMedicamento" class="btn-agregar-fila-medicamento" aria-label="Agregar medicamento" title="Agregar medicamento">
+                                    <button type="button" id="btnAgregarALista" class="btn-agregar-fila-medicamento" aria-label="Añadir a la lista del mes" title="Añadir a la lista del mes">
                                         <i class="bi bi-plus-lg" aria-hidden="true"></i>
                                         <span>Añadir</span>
                                     </button>
@@ -129,6 +134,7 @@
 
 </body>
 
+<script src="<?= BASE_URL ?>public/assets/js/sweetalert2.all.min.js"></script>
 <script>
     const BASE_URL = "<?= BASE_URL ?>";
 </script>

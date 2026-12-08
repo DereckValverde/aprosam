@@ -1505,55 +1505,6 @@ function construirPdfInventario(datos) {
   return doc.output("blob");
 }
 
-function puedeCompartirPdf() {
-  if (!navigator.canShare || typeof File === "undefined") return false;
-
-  try {
-    const archivoPrueba = new File(["test"], "test.pdf", { type: "application/pdf" });
-    return navigator.canShare({ files: [archivoPrueba] });
-  } catch (error) {
-    return false;
-  }
-}
-
-async function mostrarAccionPdf(titulo) {
-  const compartirDisponible = puedeCompartirPdf();
-
-  const opciones = {
-    title: titulo,
-    text: "Elige qué deseas hacer con el PDF.",
-    icon: "question",
-    iconColor: "#2E5DA1",
-    showCancelButton: true,
-    confirmButtonText: "Guardar",
-    cancelButtonText: "Cancelar",
-    buttonsStyling: false,
-    showCloseButton: true,
-    reverseButtons: true,
-    customClass: {
-      popup: "swal-pdf-modal",
-      title: "swal-pdf-titulo",
-      htmlContainer: "swal-pdf-texto",
-      confirmButton: "swal-pdf-btn swal-pdf-btn-guardar",
-      denyButton: "swal-pdf-btn swal-pdf-btn-compartir",
-      cancelButton: "swal-pdf-btn swal-pdf-btn-cancelar",
-      actions: "swal-pdf-acciones",
-    },
-  };
-
-  if (compartirDisponible) {
-    opciones.showDenyButton = true;
-    opciones.denyButtonText = "Compartir";
-    opciones.denyButtonColor = "#198754";
-  }
-
-  const resultado = await Swal.fire(opciones);
-
-  if (resultado.isConfirmed) return "guardar";
-  if (resultado.isDenied) return "compartir";
-  return null;
-}
-
 function descargarPdf(blob, nombreArchivo) {
   const url = URL.createObjectURL(blob);
   const enlace = document.createElement("a");

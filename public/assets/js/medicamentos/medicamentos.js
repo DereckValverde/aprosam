@@ -365,12 +365,6 @@ function mostrarMensaje(texto, tipo = "warning") {
   console.log(texto);
 }
 
-function escapeHtml(texto) {
-  const div = document.createElement("div");
-  div.textContent = texto;
-  return div.innerHTML;
-}
-
 function escapeAttr(texto) {
   return String(texto)
     .replace(/&/g, "&amp;")

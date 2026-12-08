@@ -277,10 +277,10 @@ function registrarEventosModales() {
     });
   }
 
-  if (modalDiario) {
-    modalDiario.addEventListener("click", (event) => {
+    if (modalDiario) {
+    modalDiario.addEventListener("click", async (event) => {
       if (event.target.closest(".btn-imprimir-diario")) {
-        window.print();
+        await compartirInventarioDiario();
         return;
       }
 
@@ -830,29 +830,25 @@ function abrirModalEditar(idProducto) {
   modal.style.display = "flex";
 }
 
-function abrirModalDiario() {
+function obtenerDatosDiario() {
   const selectMes = document.getElementById("mes");
   const selectAnio = document.getElementById("anio");
   const selectDistribuidora = document.getElementById("distribuidoraDiario");
 
   if (!selectMes?.value || !selectAnio?.value) {
     alertaDiarioSinFecha();
-    return;
+    return null;
   }
 
   if (!selectDistribuidora?.value) {
     alertaDiarioSinDistribuidora();
-    return;
+    return null;
   }
 
   const nombreMes = selectMes.options[selectMes.selectedIndex].text;
   const nombreDistribuidora =
     selectDistribuidora.options[selectDistribuidora.selectedIndex].text;
-  const titulo = document.getElementById("tituloListaDiario");
-  const lista = listaDiario;
-  const modal = modalDiario;
-
-  titulo.textContent = `Lista Diario ${nombreMes} ${selectAnio.value} — ${nombreDistribuidora}`;
+  const titulo = `Lista Diario ${nombreMes} ${selectAnio.value} - ${nombreDistribuidora}`;
 
   const planes = listaProductos
     .filter(
@@ -862,12 +858,8 @@ function abrirModalDiario() {
     )
     .slice()
     .sort((primero, segundo) => {
-      const prioridadPrimero = prioridadCategoriaDiario(
-        primero.nombre_categoria,
-      );
-      const prioridadSegundo = prioridadCategoriaDiario(
-        segundo.nombre_categoria,
-      );
+      const prioridadPrimero = prioridadCategoriaDiario(primero.nombre_categoria);
+      const prioridadSegundo = prioridadCategoriaDiario(segundo.nombre_categoria);
 
       if (prioridadPrimero !== prioridadSegundo) {
         return prioridadPrimero - prioridadSegundo;
@@ -899,25 +891,48 @@ function abrirModalDiario() {
     })
     .filter((producto) => producto.pedir > 0);
 
+  const grupos = [];
+  const mapa = new Map();
+
+  planes.forEach((producto) => {
+    const nombreCategoria = formatearNombreCategoria(producto.nombre_categoria);
+
+    if (!mapa.has(nombreCategoria)) {
+      const grupo = {
+        nombre: nombreCategoria,
+        color: colorCategoria(producto.nombre_categoria),
+        productos: [],
+      };
+      mapa.set(nombreCategoria, grupo);
+      grupos.push(grupo);
+    }
+
+    mapa.get(nombreCategoria).productos.push(producto);
+  });
+
+  return {
+    titulo,
+    mes: nombreMes,
+    anio: selectAnio.value,
+    distribuidora: nombreDistribuidora,
+    grupos,
+  };
+}
+
+function abrirModalDiario() {
+  const datos = obtenerDatosDiario();
+  if (!datos) return;
+
+  const titulo = document.getElementById("tituloListaDiario");
+  const lista = listaDiario;
+  const modal = modalDiario;
+
+  titulo.textContent = datos.titulo;
+
   if (lista) {
-    const grupos = new Map();
-
-    planes.forEach((producto) => {
-      const nombreCategoria = formatearNombreCategoria(
-        producto.nombre_categoria,
-      );
-
-      if (!grupos.has(nombreCategoria)) {
-        grupos.set(nombreCategoria, []);
-      }
-
-      grupos.get(nombreCategoria).push(producto);
-    });
-
-    const gruposHTML = [...grupos.entries()]
-      .map(([nombreCategoria, productos]) => {
-        const color = colorCategoria(productos[0].nombre_categoria);
-        const filas = productos
+    const gruposHTML = datos.grupos
+      .map((grupo) => {
+        const filas = grupo.productos
           .map(
             (producto) => `
               <div class="fila-producto-diario">
@@ -930,8 +945,8 @@ function abrirModalDiario() {
 
         return `
           <section class="grupo-categoria-diario">
-              <h3 class="titulo-categoria-diario" style="color: ${color.texto};">
-                  ${escaparHTML(nombreCategoria)}
+              <h3 class="titulo-categoria-diario" style="color: ${grupo.color.texto};">
+                  ${escaparHTML(grupo.nombre)}
               </h3>
               ${filas}
           </section>
@@ -1235,6 +1250,341 @@ function alertaErrorCargarInventario() {
     title: "Error",
     text: "No se pudo cargar el inventario.",
   });
+}
+
+/* =========================================================
+   Compartir / PDF
+   ========================================================= */
+function esDispositivoMovil() {
+  const uaMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  const iPadDesktop = navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent);
+  return uaMobile || iPadDesktop;
+}
+
+async function compartirInventarioDiario() {
+  const datos = obtenerDatosDiario();
+  if (!datos) return;
+
+  try {
+    const blob = construirPdfInventario(datos);
+    const nombreArchivo = `${datos.titulo}.pdf`.replace(/\s+/g, " ");
+
+    if (esDispositivoMovil()) {
+      await compartirPdf(blob, nombreArchivo, datos.titulo);
+    } else {
+      descargarPdf(blob, nombreArchivo);
+    }
+  } catch (error) {
+    console.error("No se pudo generar el PDF del inventario:", error);
+    Swal.fire({
+      toast: true,
+      position: "bottom",
+      icon: "error",
+      title: "No se pudo generar el PDF",
+      showConfirmButton: false,
+      timer: 3000,
+      timerProgressBar: true,
+    });
+  }
+}
+
+function hexARgb(hex, respaldo = [31, 41, 55]) {
+  const limpio = String(hex ?? "").replace("#", "").trim();
+  if (!/^[0-9a-fA-F]{6}$/.test(limpio)) {
+    return respaldo;
+  }
+
+  return [
+    parseInt(limpio.slice(0, 2), 16),
+    parseInt(limpio.slice(2, 4), 16),
+    parseInt(limpio.slice(4, 6), 16),
+  ];
+}
+
+function construirPdfInventario(datos) {
+  const jsPDF = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+  if (!jsPDF) {
+    throw new Error("jsPDF no está disponible.");
+  }
+
+  const doc = new jsPDF({
+    orientation: "portrait",
+    unit: "mm",
+    format: "a4",
+    compress: true,
+  });
+
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const marginX = 16;
+  const marginTop = 18;
+  const marginBottom = 18;
+  const contentWidth = pageWidth - marginX * 2;
+  const colCantidadWidth = 30;
+  const colProductoWidth = contentWidth - colCantidadWidth;
+  const rowHeight = 8.2;
+  let y = marginTop;
+
+  function dibujarEncabezadoDocumento() {
+    const tituloDerecha =
+      datos.mes && datos.anio
+        ? `Lista Diario ${datos.mes} ${datos.anio}`
+        : datos.titulo;
+
+    // APROSAM (izquierda) y Lista Diario [mes año] (derecha) en la misma línea horizontal
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(14);
+    doc.setTextColor(30, 41, 59);
+    doc.text("APROSAM", marginX, y);
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(13);
+    doc.setTextColor(30, 41, 59);
+    doc.text(tituloDerecha, pageWidth - marginX, y, { align: "right" });
+
+    if (datos.distribuidora) {
+      y += 5.5;
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9);
+      doc.setTextColor(100, 116, 139);
+      doc.text(`Proveedor: ${datos.distribuidora}`, pageWidth - marginX, y, {
+        align: "right",
+      });
+    }
+
+    // Línea divisoria minimalista
+    y += 4;
+    doc.setDrawColor(226, 232, 240);
+    doc.setLineWidth(0.35);
+    doc.line(marginX, y, pageWidth - marginX, y);
+    y += 6.5;
+  }
+
+  function dibujarEncabezadoTabla() {
+    doc.setFillColor(248, 250, 252);
+    doc.setDrawColor(226, 232, 240);
+    doc.setLineWidth(0.25);
+    doc.rect(marginX, y, contentWidth, 8.5, "FD");
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9.5);
+    doc.setTextColor(71, 85, 105);
+    doc.text("Producto", marginX + 4, y + 5.6);
+    doc.text(
+      "A pedir",
+      marginX + colProductoWidth + colCantidadWidth / 2,
+      y + 5.6,
+      { align: "center" },
+    );
+
+    doc.line(
+      marginX + colProductoWidth,
+      y,
+      marginX + colProductoWidth,
+      y + 8.5,
+    );
+
+    y += 11.5;
+  }
+
+  function asegurarEspacio(alto = rowHeight) {
+    if (y + alto > pageHeight - marginBottom) {
+      doc.addPage();
+      y = marginTop;
+      dibujarEncabezadoTabla();
+    }
+  }
+
+  dibujarEncabezadoDocumento();
+  dibujarEncabezadoTabla();
+
+  if (!datos.grupos.length) {
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10.5);
+    doc.setTextColor(100, 116, 139);
+    doc.text("No hay productos pendientes por pedir.", marginX + 2, y + 6);
+  }
+
+  datos.grupos.forEach((grupo, indiceGrupo) => {
+    if (indiceGrupo > 0) {
+      y += 5.5;
+    }
+
+    const altoHeaderCategoria = 8.5;
+    // Evitar que un título de categoría quede huérfano al final de una página
+    asegurarEspacio(altoHeaderCategoria + rowHeight + 2);
+
+    const colorFondo = hexARgb(grupo.color?.fondo, [241, 245, 249]);
+    const colorTexto = hexARgb(grupo.color?.texto, [30, 41, 59]);
+
+    // Banda minimalista de categoría con barra lateral de acento
+    doc.setFillColor(colorFondo[0], colorFondo[1], colorFondo[2]);
+    doc.rect(marginX, y, contentWidth, altoHeaderCategoria, "F");
+
+    doc.setFillColor(colorTexto[0], colorTexto[1], colorTexto[2]);
+    doc.rect(marginX, y, 1.5, altoHeaderCategoria, "F");
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10);
+    doc.setTextColor(colorTexto[0], colorTexto[1], colorTexto[2]);
+    doc.text(grupo.nombre, marginX + 4.5, y + 5.7);
+
+    const cantidadItems = grupo.productos.length;
+    const etiquetaItems = `${cantidadItems} ${cantidadItems === 1 ? "producto" : "productos"}`;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.5);
+    doc.text(etiquetaItems, pageWidth - marginX - 3.5, y + 5.6, {
+      align: "right",
+    });
+
+    y += altoHeaderCategoria;
+
+    // Línea inferior sutil en el color de la categoría
+    doc.setDrawColor(colorTexto[0], colorTexto[1], colorTexto[2]);
+    doc.setLineWidth(0.2);
+    doc.line(marginX, y, pageWidth - marginX, y);
+
+    grupo.productos.forEach((producto, indiceProducto) => {
+      const nombre = String(producto.nombre_producto ?? "");
+      const lineasNombre = doc.splitTextToSize(nombre, colProductoWidth - 8);
+      const altoFila = Math.max(rowHeight, lineasNombre.length * 4.8 + 3.4);
+
+      asegurarEspacio(altoFila + 1);
+
+      // Filas alternas muy sutiles para facilitar lectura horizontal
+      if (indiceProducto % 2 === 1) {
+        doc.setFillColor(250, 251, 252);
+        doc.rect(marginX, y, contentWidth, altoFila, "F");
+      }
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.8);
+      doc.setTextColor(51, 65, 85);
+      doc.text(lineasNombre, marginX + 4.5, y + 5.3);
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10);
+      doc.setTextColor(15, 23, 42);
+      doc.text(
+        String(producto.pedir),
+        marginX + colProductoWidth + colCantidadWidth / 2,
+        y + 5.3,
+        { align: "center" },
+      );
+
+      // Separador vertical discreto y línea inferior
+      doc.setDrawColor(235, 240, 245);
+      doc.setLineWidth(0.2);
+      doc.line(
+        marginX + colProductoWidth,
+        y,
+        marginX + colProductoWidth,
+        y + altoFila,
+      );
+      doc.line(marginX, y + altoFila, pageWidth - marginX, y + altoFila);
+
+      y += altoFila;
+    });
+  });
+
+  // Pie de página minimalista con numeración
+  const totalPaginas = doc.getNumberOfPages();
+  for (let pagina = 1; pagina <= totalPaginas; pagina++) {
+    doc.setPage(pagina);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    doc.setTextColor(148, 163, 184);
+    doc.text(
+      `Página ${pagina} de ${totalPaginas}`,
+      pageWidth - marginX,
+      pageHeight - 9,
+      { align: "right" },
+    );
+  }
+
+  return doc.output("blob");
+}
+
+function puedeCompartirPdf() {
+  if (!navigator.canShare || typeof File === "undefined") return false;
+
+  try {
+    const archivoPrueba = new File(["test"], "test.pdf", { type: "application/pdf" });
+    return navigator.canShare({ files: [archivoPrueba] });
+  } catch (error) {
+    return false;
+  }
+}
+
+async function mostrarAccionPdf(titulo) {
+  const compartirDisponible = puedeCompartirPdf();
+
+  const opciones = {
+    title: titulo,
+    text: "Elige qué deseas hacer con el PDF.",
+    icon: "question",
+    iconColor: "#2E5DA1",
+    showCancelButton: true,
+    confirmButtonText: "Guardar",
+    cancelButtonText: "Cancelar",
+    buttonsStyling: false,
+    showCloseButton: true,
+    reverseButtons: true,
+    customClass: {
+      popup: "swal-pdf-modal",
+      title: "swal-pdf-titulo",
+      htmlContainer: "swal-pdf-texto",
+      confirmButton: "swal-pdf-btn swal-pdf-btn-guardar",
+      denyButton: "swal-pdf-btn swal-pdf-btn-compartir",
+      cancelButton: "swal-pdf-btn swal-pdf-btn-cancelar",
+      actions: "swal-pdf-acciones",
+    },
+  };
+
+  if (compartirDisponible) {
+    opciones.showDenyButton = true;
+    opciones.denyButtonText = "Compartir";
+    opciones.denyButtonColor = "#198754";
+  }
+
+  const resultado = await Swal.fire(opciones);
+
+  if (resultado.isConfirmed) return "guardar";
+  if (resultado.isDenied) return "compartir";
+  return null;
+}
+
+function descargarPdf(blob, nombreArchivo) {
+  const url = URL.createObjectURL(blob);
+  const enlace = document.createElement("a");
+  enlace.href = url;
+  enlace.download = nombreArchivo;
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+  URL.revokeObjectURL(url);
+}
+
+async function compartirPdf(blob, nombreArchivo, titulo) {
+  const archivo = new File([blob], nombreArchivo, { type: "application/pdf" });
+
+  if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+    try {
+      await navigator.share({
+        files: [archivo],
+        title: titulo,
+        text: titulo,
+      });
+      return;
+    } catch (error) {
+      if (error && error.name === "AbortError") {
+        return;
+      }
+      console.warn("No se pudo compartir el PDF, se usará la descarga.", error);
+    }
+  }
+
+  descargarPdf(blob, nombreArchivo);
 }
 
 /* =========================================================

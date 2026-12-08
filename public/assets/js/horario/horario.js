@@ -333,24 +333,32 @@ function verificarSeleccionHorario() {
   actualizarHorario(mesSeleccionado, anioSeleccionado);
 }
 
+function esDispositivoMovil() {
+  const uaMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  const iPadDesktop = navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent);
+  return uaMobile || iPadDesktop;
+}
+
 async function imprimirHorario() {
-  const confirmado = await mostrarMensajeGuardarHorario();
+  const horarioVista = document.getElementById("horarioVista");
+  if (horarioVista.classList.contains("horarioVacio")) return;
 
-  if (confirmado) {
-    const horarioVista = document.getElementById("horarioVista");
+  const { hoja, zona } = crearContenedorImpresion(horarioVista);
 
-    if (horarioVista.classList.contains("horarioVacio")) return;
+  try {
+    const nombreArchivo = nombreArchivoHorario();
+    const blob = await html2pdf().set(opcionesPdf()).from(hoja).outputPdf("blob");
 
-    const { hoja, zona } = crearContenedorImpresion(horarioVista);
-
-    try {
-      await html2pdf().set(opcionesPdf()).from(hoja).save();
-    } catch (error) {
-      console.error("No se pudo generar el PDF del horario:", error);
-      mostrarAlertaPdfFallido();
-    } finally {
-      zona.remove();
+    if (esDispositivoMovil()) {
+      await compartirPdf(blob, nombreArchivo, "Horario APROSAM");
+    } else {
+      descargarPdf(blob, nombreArchivo);
     }
+  } catch (error) {
+    console.error("No se pudo generar el PDF del horario:", error);
+    mostrarAlertaPdfFallido();
+  } finally {
+    zona.remove();
   }
 }
 
@@ -514,6 +522,39 @@ const ANCHO_HOJA_IMPRESION = 800;
 const ALTO_HOJA_IMPRESION = 540;
 const ANCHO_CONTENIDO_IMPRESION = 1494;
 
+function descargarPdf(blob, nombreArchivo) {
+  const url = URL.createObjectURL(blob);
+  const enlace = document.createElement("a");
+  enlace.href = url;
+  enlace.download = nombreArchivo;
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+  URL.revokeObjectURL(url);
+}
+
+async function compartirPdf(blob, nombreArchivo, titulo) {
+  const archivo = new File([blob], nombreArchivo, { type: "application/pdf" });
+
+  if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+    try {
+      await navigator.share({
+        files: [archivo],
+        title: titulo,
+        text: titulo,
+      });
+      return;
+    } catch (error) {
+      if (error && error.name === "AbortError") {
+        return;
+      }
+      console.warn("No se pudo compartir el PDF, se usará la descarga.", error);
+    }
+  }
+
+  descargarPdf(blob, nombreArchivo);
+}
+
 function opcionesPdf() {
   return {
     margin: [12, 12, 12, 12],
@@ -524,6 +565,8 @@ function opcionesPdf() {
       width: ANCHO_HOJA_IMPRESION,
       height: ALTO_HOJA_IMPRESION,
       useCORS: true,
+      scrollX: 0,
+      scrollY: 0,
       backgroundColor: "#ffffff",
       logging: false,
       letterRendering: true,
@@ -545,11 +588,13 @@ function nombreArchivoHorario() {
 function crearContenedorImpresion(horarioVista) {
   const zona = document.createElement("div");
   zona.style.position = "absolute";
-  zona.style.top = "0";
   zona.style.left = "0";
-  zona.style.width = "0";
-  zona.style.height = "0";
-  zona.style.overflow = "hidden";
+  zona.style.top = "0";
+  zona.style.width = `${ANCHO_HOJA_IMPRESION}px`;
+  zona.style.height = `${ALTO_HOJA_IMPRESION}px`;
+  zona.style.overflow = "visible";
+  zona.style.background = "#ffffff";
+  zona.style.zIndex = "-9999";
 
   const hoja = document.createElement("div");
   hoja.style.position = "relative";
@@ -634,19 +679,53 @@ function mostrarAlertaPdfFallido() {
   });
 }
 
-async function mostrarMensajeGuardarHorario() {
-  const result = await Swal.fire({
-    title: "¿Guardar horario?",
-    text: "Se generará y descargará un archivo PDF.",
-    icon: "question",
-    showCancelButton: true,
-    confirmButtonColor: "#047857",
-    cancelButtonColor: "#d33",
-    confirmButtonText: "Sí, guardar PDF",
-    cancelButtonText: "Cancelar",
-  });
+function puedeCompartirPdf() {
+  if (!navigator.canShare || typeof File === "undefined") return false;
 
-  return result.isConfirmed;
+  try {
+    const archivoPrueba = new File(["test"], "test.pdf", { type: "application/pdf" });
+    return navigator.canShare({ files: [archivoPrueba] });
+  } catch (error) {
+    return false;
+  }
+}
+
+async function mostrarAccionPdf(titulo) {
+  const compartirDisponible = puedeCompartirPdf();
+
+  const opciones = {
+    title: titulo,
+    text: "Elige qué deseas hacer con el PDF.",
+    icon: "question",
+    iconColor: "#2E5DA1",
+    showCancelButton: true,
+    confirmButtonText: "Guardar",
+    cancelButtonText: "Cancelar",
+    buttonsStyling: false,
+    showCloseButton: true,
+    reverseButtons: true,
+    customClass: {
+      popup: "swal-pdf-modal",
+      title: "swal-pdf-titulo",
+      htmlContainer: "swal-pdf-texto",
+      confirmButton: "swal-pdf-btn swal-pdf-btn-guardar",
+      denyButton: "swal-pdf-btn swal-pdf-btn-compartir",
+      cancelButton: "swal-pdf-btn swal-pdf-btn-cancelar",
+      actions: "swal-pdf-acciones",
+    },
+  };
+
+  if (compartirDisponible) {
+    opciones.showDenyButton = true;
+    opciones.denyButtonText = "Compartir";
+    opciones.denyButtonColor = "#198754";
+  }
+
+  const resultado = await Swal.fire(opciones);
+
+  if (resultado.isConfirmed) return "guardar";
+  if (resultado.isDenied) return "compartir";
+  return null;
 }
 
 /* =========================================================

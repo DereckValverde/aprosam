@@ -222,20 +222,20 @@
 
             <div class="modal-buttons-producto">
                 <button type="button" class="btn-imprimir-diario">
-                    <i class="bi bi-printer"></i> Imprimir / Guardar PDF
+                    <i class="bi bi-download"></i> Guardar PDF
                 </button>
                 <button type="button" class="btn-cancelar-producto">Cerrar</button>
             </div>
         </div>
     </div>
 
+    <script src="<?= BASE_URL ?>public/assets/js/sweetalert2.all.min.js"></script>
+    <script src="<?= BASE_URL ?>public/assets/js/jspdf.umd.min.js"></script>
+    <script src="<?= BASE_URL . 'public/assets/js/main.js' ?>"></script>
+    <script>
+        const BASE_URL = "<?= BASE_URL ?>";
+    </script>
+    <script src="<?= BASE_URL . 'public/assets/js/inventario/inventario.js' ?>"></script>
 </body>
-
-<script src="<?= BASE_URL ?>public/assets/js/sweetalert2.all.min.js"></script>
-<script src="<?= BASE_URL . 'public/assets/js/main.js' ?>"></script>
-<script>
-    const BASE_URL = "<?= BASE_URL ?>";
-</script>
-<script src="<?= BASE_URL . 'public/assets/js/inventario/inventario.js' ?>"></script>
 
 </html>

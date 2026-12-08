@@ -56,36 +56,6 @@
 
                 <div class="lista-usuarios">
                     <!-- usuarios inyectados desde JS -->
-
-                    <!-- ejemplo de como se vería un usuario -->
-                    <div class="caja-usuario">
-                        <img src="<?= BASE_URL . 'public/assets/images/logo.jpg' ?>" alt="imagen de usuario">
-
-                        <div class="nombreCompleto">
-                            <span class="nombre">Sara</span>
-                            <span class="apellidos">García López</span>
-                        </div>
-                    </div>
-
-                    <!-- ejemplo de como se vería un usuario -->
-                    <div class="caja-usuario">
-                        <img src="<?= BASE_URL . 'public/assets/images/logo.jpg' ?>" alt="imagen de usuario" width="40px" height="40px">
-
-                        <div class="nombreCompleto">
-                            <span class="nombre">Sara</span>
-                            <span class="apellidos">García López</span>
-                        </div>
-                    </div>
-
-                    <!-- ejemplo de como se vería un usuario -->
-                    <div class="caja-usuario">
-                        <img src="<?= BASE_URL . 'public/assets/images/logo.jpg' ?>" alt="imagen de usuario" width="40px" height="40px">
-
-                        <div class="nombreCompleto">
-                            <span class="nombre">Sara</span>
-                            <span class="apellidos">García López</span>
-                        </div>
-                    </div>
                 </div>
 
             </section>
@@ -98,7 +68,7 @@
 
                         <div class="header-nombre-usuario">
                             <span class="pill-ficha-medica inter-semibold">Ficha médica</span>
-                            <span class="nombre-usuario inter-semibold">Sofía Lopez Rodriguez</span>
+                            <span class="nombre-usuario inter-semibold">Nombre de usuario</span>
                         </div>
                     </div>
 

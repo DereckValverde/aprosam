@@ -1,4 +1,4 @@
-﻿* {
+* {
   padding: 0;
   margin: 0;
 }
@@ -7,7 +7,7 @@ body {
   background-color: #f7f8fa;
 }
 
-/* Encabezado de la página */
+/* Encabezado de la p�gina */
 .medicamentos-header {
   display: flex;
   flex-shrink: 0;
@@ -71,8 +71,16 @@ body {
 
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  height: 100vh;
+  flex: 1;
+  min-height: 0;
   margin: 20px 15px;
+  user-select: none;
+}
+
+.caja-principal input,
+.caja-principal select,
+.caja-principal textarea {
+  user-select: text;
 }
 
 /* Panel de usuarios */
@@ -80,6 +88,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
+  min-height: 0;
   border-radius: 14px;
   background-color: #ffffff;
 }
@@ -162,8 +171,31 @@ body {
   flex-direction: column;
   align-items: center;
   width: 100%;
-  justify-content: center;
-  gap: 22px;
+  flex: 1;
+  min-height: 0;
+  max-height: calc(100vh - 280px);
+  overflow-y: auto;
+  gap: 14px;
+  padding: 4px 0 16px;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.lista-usuarios::-webkit-scrollbar {
+  width: 6px;
+}
+
+.lista-usuarios::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.lista-usuarios::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 10px;
+}
+
+.lista-usuarios::-webkit-scrollbar-thumb:hover {
+  background-color: #94a3b8;
 }
 
 .caja-usuario {
@@ -173,14 +205,18 @@ body {
   padding: 4px 8px;
   width: 90%;
   gap: 12px;
-  border: 1px solid #bae6fd;
+  border: 1px solid #e2e8f0;
   border-radius: 8px;
-  transition: ease 0.35s;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
 }
 
-.caja-usuario:hover {
+.caja-usuario:hover,
+.caja-usuario.seleccionada {
   cursor: pointer;
-  background-color: #bae5fd33;
+  background-color: #f1f5f9;
+  border-color: #94a3b8;
 }
 
 .caja-usuario img {
@@ -206,10 +242,11 @@ body {
   color: #8a948d;
 }
 
-/* Ficha médica */
+/* Ficha m�dica */
 .seccion-ficha-medica {
   margin-left: 20px;
   grid-column: 2/7;
+  min-height: 0;
   background-color: #ffffff;
   border-radius: 14px;
 }
@@ -223,7 +260,7 @@ body {
   background-color: #f8fafc;
 }
 
-/* Información del usuario seleccionado */
+/* Informaci�n del usuario seleccionado */
 .header-info-usuario {
   display: flex;
   align-items: center;
@@ -355,6 +392,11 @@ body {
 
 .tabla-medicamentos tbody tr:last-child td {
   border-bottom: none;
+}
+
+.mensaje-vacio td {
+  padding: 40px 16px 36px;
+  color: #94a3b8;
 }
 
 .tabla-medicamentos .col-acciones,

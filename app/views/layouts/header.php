@@ -20,11 +20,16 @@
 
         </ul>
     </nav>
-    <a class="config-link <?= $paginaActual === 'configuraciones' ? 'activo' : '' ?>" href="<?= BASE_URL . 'configuraciones' ?>" aria-label="Configuraciones" title="Configuraciones">
-        <div id="menu-header">
-            <i class="bi bi-gear"></i>
-        </div>
+    <div class="header-acciones">
+        <button type="button" id="btnToggleTema" class="btn-tema" aria-label="Activar modo oscuro" title="Activar modo oscuro" aria-pressed="false">
+            <i class="bi bi-moon"></i>
+        </button>
 
-    </a>
+        <a class="config-link <?= $paginaActual === 'configuraciones' ? 'activo' : '' ?>" href="<?= BASE_URL . 'configuraciones' ?>" aria-label="Configuraciones" title="Configuraciones">
+            <div id="menu-header">
+                <i class="bi bi-gear"></i>
+            </div>
+        </a>
+    </div>
 </header>
 <script src="<?= BASE_URL . 'public/assets/js/header.js' ?>"></script>

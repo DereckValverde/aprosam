@@ -339,15 +339,56 @@ function esDispositivoMovil() {
   return uaMobile || iPadDesktop;
 }
 
+let promesaHtml2Pdf = null;
+
+function cargarHtml2Pdf() {
+  if (typeof window.html2pdf === "function") {
+    return Promise.resolve(window.html2pdf);
+  }
+
+  if (promesaHtml2Pdf) {
+    return promesaHtml2Pdf;
+  }
+
+  promesaHtml2Pdf = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = `${BASE_URL}public/assets/js/html2pdf.bundle.min.js`;
+    script.onload = () => {
+      if (typeof window.html2pdf === "function") {
+        resolve(window.html2pdf);
+      } else {
+        promesaHtml2Pdf = null;
+        reject(new Error("html2pdf no está disponible después de cargar el script."));
+      }
+    };
+    script.onerror = () => {
+      promesaHtml2Pdf = null;
+      script.remove();
+      reject(new Error("No se pudo cargar html2pdf.bundle.min.js."));
+    };
+    document.head.appendChild(script);
+  });
+
+  return promesaHtml2Pdf;
+}
+
 async function imprimirHorario() {
   const horarioVista = document.getElementById("horarioVista");
   if (horarioVista.classList.contains("horarioVacio")) return;
 
-  const { hoja, zona } = crearContenedorImpresion(horarioVista);
+  let zona = null;
 
   try {
+    await cargarHtml2Pdf();
+
+    const contenedor = crearContenedorImpresion(horarioVista);
+    zona = contenedor.zona;
+
     const nombreArchivo = nombreArchivoHorario();
-    const blob = await html2pdf().set(opcionesPdf()).from(hoja).outputPdf("blob");
+    const blob = await html2pdf()
+      .set(opcionesPdf())
+      .from(contenedor.hoja)
+      .outputPdf("blob");
 
     if (esDispositivoMovil()) {
       await compartirPdf(blob, nombreArchivo, "Horario APROSAM");
@@ -358,7 +399,9 @@ async function imprimirHorario() {
     console.error("No se pudo generar el PDF del horario:", error);
     mostrarAlertaPdfFallido();
   } finally {
-    zona.remove();
+    if (zona) {
+      zona.remove();
+    }
   }
 }
 
@@ -508,8 +551,15 @@ const COLORES_DIA = {
 function pintarFondoDia(dia) {
   if (!dia) return;
 
+  if (colorSeleccionado === "Blanco") {
+    dia.style.backgroundColor = "";
+    delete dia.dataset.colorDia;
+    return;
+  }
+
   const variable = COLORES_DIA[colorSeleccionado];
   if (!variable) return;
+  dia.dataset.colorDia = colorSeleccionado.toLowerCase();
   dia.style.backgroundColor = getComputedStyle(document.documentElement)
     .getPropertyValue(variable)
     .trim();
@@ -587,6 +637,7 @@ function nombreArchivoHorario() {
 
 function crearContenedorImpresion(horarioVista) {
   const zona = document.createElement("div");
+  zona.classList.add("zona-impresion-horario");
   zona.style.position = "absolute";
   zona.style.left = "0";
   zona.style.top = "0";

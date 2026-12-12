@@ -384,7 +384,7 @@ function manejarGuardarFichaMedica() {
 
     if (fechaVencimientoDate < fechaIngresoDate) {
       mostrarMensaje(
-        `En la fila ${i + 1} ("${nombre}"), la fecha de vencimiento no puede ser anterior a la fecha de ingreso.`,
+        `En la fila ${i + 1} ("${nombre}"), el medicamento vence antes de su fecha de ingreso.`,
       );
       vencimientoInput.focus();
       return;
@@ -414,18 +414,6 @@ function manejarGuardarFichaMedica() {
     const nombreArchivo = `Ficha Medica - ${nombreLimpio}.pdf`;
 
     descargarPdfFichaMedica(blob, nombreArchivo);
-
-    if (typeof Swal !== "undefined") {
-      Swal.fire({
-        toast: true,
-        position: "bottom-right",
-        icon: "success",
-        title: "PDF de ficha médica descargado.",
-        showConfirmButton: false,
-        timer: 3500,
-        timerProgressBar: true,
-      });
-    }
   } catch (error) {
     console.error("Error al generar el PDF de la ficha médica:", error);
     mostrarMensaje(
@@ -689,7 +677,7 @@ function validarCamposAgregarMedicamento() {
   if (fechaVencimiento < fechaIngreso) {
     mostrarErrorCampoMedicamento(
       inputFechaVencimiento,
-      "Debe ser posterior al ingreso",
+      "Vence antes del ingreso",
     );
     inputFechaVencimiento.focus();
     return false;

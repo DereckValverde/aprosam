@@ -800,8 +800,12 @@ html[data-tema="oscuro"] .seccion-ficha-medica {
   border: 1px solid var(--dm-border-subtle);
 }
 
+html[data-tema="oscuro"] .usuarios-header .linea-titulo {
+  background-color: var(--dm-border);
+}
+
 html[data-tema="oscuro"] .titulo-seccion-usuarios {
-  color: var(--dm-text);
+  color: var(--dm-text-secondary);
 }
 
 html[data-tema="oscuro"] .buscador-usuarios {

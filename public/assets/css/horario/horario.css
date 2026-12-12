@@ -1,3 +1,6 @@
+/* =========================================================
+   Encabezado y layout principal
+   ========================================================= */
 #horarioHeader {
   display: flex;
   flex-shrink: 0;
@@ -32,6 +35,9 @@
   overflow: hidden;
 }
 
+/* =========================================================
+   Botón guardar / imprimir horario
+   ========================================================= */
 #btnGuardarHorario {
   position: relative;
   display: inline-flex;
@@ -76,10 +82,29 @@
   transform: scaleX(1);
 }
 
+#btnGuardarHorario:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  color: #64748b;
+  border-color: #cbd5e1;
+  background-color: #f8fafc;
+}
+
+#btnGuardarHorario:disabled::after {
+  display: none;
+}
+
+#btnGuardarHorario:disabled:hover {
+  color: #64748b;
+}
+
 #panelFuncionalidades {
   gap: 18px;
 }
 
+/* =========================================================
+   Panel de colores y bordes
+   ========================================================= */
 #coloresSeccion {
   flex: 0 0 auto;
   padding: 10px 10px 20px;
@@ -228,6 +253,9 @@
   font-size: 0.75rem;
 }
 
+/* =========================================================
+   Panel de colaboradoras y filtro
+   ========================================================= */
 #colaboradorasSeccion {
   display: flex;
   flex: 1 1 0;
@@ -361,6 +389,9 @@
   border-color: #475569;
 }
 
+/* =========================================================
+   Scrollbars personalizados
+   ========================================================= */
 #listaColaboradoras::-webkit-scrollbar,
 #horarioVista::-webkit-scrollbar {
   width: 6px;
@@ -382,6 +413,9 @@
   background-color: #94a3b8;
 }
 
+/* =========================================================
+   Cabecera y grilla del calendario
+   ========================================================= */
 #horarioTop {
   display: flex;
   flex: 0 0 auto;
@@ -398,13 +432,36 @@
   font-size: 1.2rem;
 }
 
+.ayuda-gestos-horario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 10px;
+  padding: 6px 12px;
+  color: #64748b;
+  font-size: 0.78rem;
+  user-select: none;
+}
+
+.ayuda-gestos-horario span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ayuda-gestos-horario i {
+  font-size: 0.82rem;
+  color: #0284c7;
+}
+
 #horarioVista {
   position: relative;
   flex: 1 1 0;
   width: 100%;
   min-width: 0;
   min-height: 0;
-  margin-top: 15px;
+  margin-top: 8px;
   overflow: auto;
   background-color: #eaeaec;
   border-radius: 14px;
@@ -464,6 +521,9 @@
   grid-auto-rows: 183px;
 }
 
+/* =========================================================
+   Celdas, turnos y colaboradoras asignadas
+   ========================================================= */
 .dia {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) 5px minmax(0, 1fr);
@@ -656,6 +716,9 @@
   line-height: 1;
 }
 
+/* =========================================================
+   Estado de filtro activo
+   ========================================================= */
 #horarioVista.filtroActivo .dia:not(.prueba) .diaHeader,
 #horarioVista.filtroActivo .dia:not(.prueba) .turnoManana,
 #horarioVista.filtroActivo .dia:not(.prueba) .turnoTarde {
@@ -668,7 +731,9 @@
   border-radius: 6px;
 }
 
-/*ALERTAS DE SWEETALERT2*/
+/* =========================================================
+   Alertas SweetAlert2
+   ========================================================= */
 .swal2-container .alerta-error.swal2-popup {
   box-sizing: border-box;
   width: auto;
@@ -710,10 +775,9 @@
   height: 2px;
   background: #dc2626;
 }
-/***********************/
-
-/*BORDES*/
-
+/* =========================================================
+   Bordes y etiquetas de días
+   ========================================================= */
 .borde-verduras,
 .borde-pava,
 .borde-diario {
@@ -762,8 +826,9 @@
   background: #b86a00;
 }
 
-/***********************/
-
+/* =========================================================
+   Estados de selección en colores
+   ========================================================= */
 /* Deshabilitar solo el texto */
 .divDeshabilitado .inter-normal {
   opacity: 0.5;
@@ -803,7 +868,9 @@
   font-weight: bold;
 }
 
-/* Modal para sustituir colaboradora */
+/* =========================================================
+   Modal sustituir colaboradora
+   ========================================================= */
 .modalSustituirColaboradora {
   position: fixed;
   display: none;
@@ -943,8 +1010,9 @@
   background: #f7f7f9;
 }
 
-/*************************************/
-
+/* =========================================================
+   Responsive
+   ========================================================= */
 @media (max-width: 900px) {
   #horarioGrid {
     grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr);

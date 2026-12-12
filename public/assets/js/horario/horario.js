@@ -11,6 +11,8 @@ var bordeSeleccionado = null;
 var colorSeleccionado = null;
 var itemColaboradoraParaSustituir = null;
 var listaColaboradorasCache = [];
+var mesHorarioActivo = "";
+var anioHorarioActivo = "";
 
 /* =========================================================
    Referencias al DOM
@@ -25,6 +27,7 @@ const btnGuardarHorario = document.getElementById("btnGuardarHorario");
 function init() {
   registrarEventos();
   cargarListaColaboradoras();
+  actualizarEstadoBtnImprimir();
   verificarSeleccionHorario();
 }
 
@@ -301,12 +304,31 @@ function cerrarModalSustitucion() {
 }
 
 function asignarSustituta(itemColaboradora, nombreSustituta) {
+  const titular = itemColaboradora.querySelector(".nombreColaboradora");
+  const nombreTitular = titular
+    ? titular.dataset.nombre || titular.textContent.trim()
+    : "";
+
   let spanSustituta = itemColaboradora.querySelector(".nombreSustituta");
+  const sustitutaPrevia = spanSustituta
+    ? (spanSustituta.dataset.nombre || spanSustituta.textContent)
+        .replace(/[()]/g, "")
+        .trim()
+    : "";
 
   if (!spanSustituta) {
     spanSustituta = document.createElement("span");
     spanSustituta.classList.add("nombreSustituta");
     itemColaboradora.appendChild(spanSustituta);
+  }
+
+  if (sustitutaPrevia !== nombreSustituta) {
+    if (sustitutaPrevia) {
+      actualizarContadorTurnos(sustitutaPrevia, -1);
+    } else if (nombreTitular) {
+      actualizarContadorTurnos(nombreTitular, -1);
+    }
+    actualizarContadorTurnos(nombreSustituta, 1);
   }
 
   spanSustituta.dataset.nombre = nombreSustituta;
@@ -320,10 +342,74 @@ function asignarSustituta(itemColaboradora, nombreSustituta) {
 /* =========================================================
    Handlers
    ========================================================= */
-function verificarSeleccionHorario() {
+function horarioTieneContenido() {
+  const horarioVista = document.getElementById("horarioVista");
+  if (!horarioVista || horarioVista.classList.contains("horarioVacio")) {
+    return false;
+  }
+
+  return Boolean(
+    horarioVista.querySelector(
+      ".nombreColaboradora, .dia[data-color-dia], .borde-verduras, .borde-pava, .borde-diario",
+    ),
+  );
+}
+
+async function confirmarCambioHorario() {
+  if (typeof Swal === "undefined") {
+    return window.confirm(
+      "Se perderán los turnos y marcas del horario actual. ¿Deseas continuar?",
+    );
+  }
+
+  const resultado = await Swal.fire({
+    title: "¿Cambiar de mes o año?",
+    text: "Se perderán los turnos y marcas actuales del horario.",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonColor: "#0284c7",
+    cancelButtonColor: "#64748b",
+    confirmButtonText: "Sí, cambiar",
+    cancelButtonText: "Cancelar",
+    reverseButtons: true,
+  });
+
+  return resultado.isConfirmed;
+}
+
+function actualizarEstadoBtnImprimir() {
+  if (!btnGuardarHorario) return;
+  const horarioVista = document.getElementById("horarioVista");
+  const estaVacio = !horarioVista || horarioVista.classList.contains("horarioVacio");
+  btnGuardarHorario.disabled = estaVacio;
+  btnGuardarHorario.title = estaVacio
+    ? "Selecciona un mes y un año para imprimir"
+    : "Imprimir o guardar horario en PDF";
+}
+
+async function verificarSeleccionHorario() {
   if (selectMes.value === "" || selectAnio.value === "") {
+    actualizarEstadoBtnImprimir();
     return;
   }
+
+  const cambioFecha =
+    mesHorarioActivo !== "" &&
+    anioHorarioActivo !== "" &&
+    (selectMes.value !== mesHorarioActivo ||
+      selectAnio.value !== anioHorarioActivo);
+
+  if (cambioFecha && horarioTieneContenido()) {
+    const confirmado = await confirmarCambioHorario();
+    if (!confirmado) {
+      selectMes.value = mesHorarioActivo;
+      selectAnio.value = anioHorarioActivo;
+      return;
+    }
+  }
+
+  mesHorarioActivo = selectMes.value;
+  anioHorarioActivo = selectAnio.value;
 
   const mesSeleccionado = Number(selectMes.value);
   const anioSeleccionado = Number(selectAnio.value);
@@ -331,6 +417,7 @@ function verificarSeleccionHorario() {
   colocarTituloHorario(mesSeleccionado, anioSeleccionado);
 
   actualizarHorario(mesSeleccionado, anioSeleccionado);
+  actualizarEstadoBtnImprimir();
 }
 
 function esDispositivoMovil() {
@@ -386,7 +473,7 @@ async function imprimirHorario() {
 
     const nombreArchivo = nombreArchivoHorario();
     const blob = await html2pdf()
-      .set(opcionesPdf())
+      .set(opcionesPdf(contenedor.anchoHoja, contenedor.altoHoja))
       .from(contenedor.hoja)
       .outputPdf("blob");
 
@@ -568,9 +655,8 @@ function pintarFondoDia(dia) {
 /* =========================================================
    Impresión
    ========================================================= */
-const ANCHO_HOJA_IMPRESION = 800;
-const ALTO_HOJA_IMPRESION = 540;
 const ANCHO_CONTENIDO_IMPRESION = 1494;
+const RATIO_A4_HORIZONTAL_SEGURO = 0.678;
 
 function descargarPdf(blob, nombreArchivo) {
   const url = URL.createObjectURL(blob);
@@ -605,15 +691,17 @@ async function compartirPdf(blob, nombreArchivo, titulo) {
   descargarPdf(blob, nombreArchivo);
 }
 
-function opcionesPdf() {
+function opcionesPdf(anchoHoja, altoHoja) {
   return {
     margin: [12, 12, 12, 12],
     filename: nombreArchivoHorario(),
-    image: { type: "jpeg", quality: 1.0 },
+    image: { type: "png", quality: 1.0 },
     html2canvas: {
-      scale: 4,
-      width: ANCHO_HOJA_IMPRESION,
-      height: ALTO_HOJA_IMPRESION,
+      scale: 2,
+      width: anchoHoja,
+      height: altoHoja,
+      windowWidth: Math.max(anchoHoja, window.innerWidth),
+      windowHeight: Math.max(altoHoja, window.innerHeight),
       useCORS: true,
       scrollX: 0,
       scrollY: 0,
@@ -637,20 +725,18 @@ function nombreArchivoHorario() {
 
 function crearContenedorImpresion(horarioVista) {
   const zona = document.createElement("div");
-  zona.classList.add("zona-impresion-horario");
-  zona.style.position = "absolute";
-  zona.style.left = "0";
+  zona.style.position = "fixed";
+  zona.style.left = "-10000px";
   zona.style.top = "0";
-  zona.style.width = `${ANCHO_HOJA_IMPRESION}px`;
-  zona.style.height = `${ALTO_HOJA_IMPRESION}px`;
-  zona.style.overflow = "visible";
-  zona.style.background = "#ffffff";
-  zona.style.zIndex = "-9999";
+  zona.style.width = "0";
+  zona.style.height = "0";
+  zona.style.overflow = "hidden";
+  zona.style.opacity = "0";
+  zona.style.pointerEvents = "none";
 
   const hoja = document.createElement("div");
+  hoja.classList.add("zona-impresion-horario");
   hoja.style.position = "relative";
-  hoja.style.width = `${ANCHO_HOJA_IMPRESION}px`;
-  hoja.style.height = `${ALTO_HOJA_IMPRESION}px`;
   hoja.style.overflow = "hidden";
   hoja.style.backgroundColor = "#ffffff";
 
@@ -665,7 +751,7 @@ function crearContenedorImpresion(horarioVista) {
   const titulo = document.getElementById("horarioTitulo").cloneNode(true);
   titulo.removeAttribute("id");
   titulo.style.margin = "0";
-  titulo.style.paddingBottom = "40px";
+  titulo.style.paddingBottom = "32px";
   titulo.style.fontSize = "1.9rem";
 
   titulo.style.width = "100%";
@@ -701,18 +787,19 @@ function crearContenedorImpresion(horarioVista) {
 
   const ancho = contenido.offsetWidth;
   const alto = contenido.offsetHeight;
-  const escala = Math.min(
-    ANCHO_HOJA_IMPRESION / ancho,
-    ALTO_HOJA_IMPRESION / alto,
-  );
+
+  // Dimensionar la hoja en proporción A4 horizontal manteniendo el contenido 1:1 (sin transform: scale)
+  const anchoHoja = Math.max(ancho, Math.ceil(alto / RATIO_A4_HORIZONTAL_SEGURO));
+  const altoHoja = Math.floor(anchoHoja * RATIO_A4_HORIZONTAL_SEGURO);
+
+  hoja.style.width = `${anchoHoja}px`;
+  hoja.style.height = `${altoHoja}px`;
 
   contenido.style.position = "absolute";
-  contenido.style.transformOrigin = "top left";
-  contenido.style.transform = `scale(${escala})`;
-  contenido.style.left = `${(ANCHO_HOJA_IMPRESION - ancho * escala) / 2}px`;
-  contenido.style.top = `${(ALTO_HOJA_IMPRESION - alto * escala) / 2}px`;
+  contenido.style.left = `${Math.max(0, (anchoHoja - ancho) / 2)}px`;
+  contenido.style.top = `${Math.max(0, (altoHoja - alto) / 2)}px`;
 
-  return { hoja, zona };
+  return { hoja, zona, anchoHoja, altoHoja };
 }
 
 function mostrarAlertaPdfFallido() {
@@ -775,7 +862,26 @@ function agregarColaboradora(caja, nombreColaboradora) {
 }
 
 function quitarSustituta(elementoSustituta) {
+  const item = elementoSustituta.closest(".itemColaboradora");
+  const nombreSustituta = (
+    elementoSustituta.dataset.nombre || elementoSustituta.textContent
+  )
+    .replace(/[()]/g, "")
+    .trim();
+  const titular = item ? item.querySelector(".nombreColaboradora") : null;
+  const nombreTitular = titular
+    ? titular.dataset.nombre || titular.textContent.trim()
+    : "";
+
   elementoSustituta.remove();
+
+  if (nombreSustituta) {
+    actualizarContadorTurnos(nombreSustituta, -1);
+  }
+  if (nombreTitular) {
+    actualizarContadorTurnos(nombreTitular, 1);
+  }
+
   cerrarModalSustitucion();
   refrescarFiltroActivo();
 }
@@ -783,14 +889,19 @@ function quitarSustituta(elementoSustituta) {
 function quitarColaboradora(elementoNombre) {
   const item = elementoNombre.closest(".itemColaboradora") || elementoNombre;
   const titular = item.querySelector(".nombreColaboradora") || elementoNombre;
-  const nombre = titular.dataset.nombre || titular.textContent.trim();
+  const sustituta = item.querySelector(".nombreSustituta");
+  const nombreActivo = sustituta
+    ? (sustituta.dataset.nombre || sustituta.textContent)
+        .replace(/[()]/g, "")
+        .trim()
+    : titular.dataset.nombre || titular.textContent.trim();
   const contenedor = item.closest(".nombresTurno");
   const dia = item.closest(".dia");
   const divisor = dia ? dia.querySelector(".divisorTurnos") : null;
 
   item.remove();
   cerrarModalSustitucion();
-  actualizarContadorTurnos(nombre, -1);
+  actualizarContadorTurnos(nombreActivo, -1);
 
   if (contenedor) {
     const itemsRestantes = contenedor.querySelectorAll(".itemColaboradora");
@@ -876,7 +987,16 @@ function actualizarHorario(mes, anio) {
 
   horarioVista.replaceChildren(crearEncabezadoHorario(), cajaDias);
 
+  reiniciarContadoresTurnos();
   limpiarFiltros();
+}
+
+function reiniciarContadoresTurnos() {
+  document
+    .querySelectorAll("#listaColaboradoras .cajaTurnos span")
+    .forEach((spanTurnos) => {
+      spanTurnos.textContent = "0 Turnos";
+    });
 }
 
 function crearEncabezadoHorario() {

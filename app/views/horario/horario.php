@@ -24,7 +24,7 @@
         <header id="horarioHeader">
             <h1 class="inter-semibold">Horario</h1>
 
-            <button id="btnGuardarHorario" type="button">
+            <button id="btnGuardarHorario" type="button" disabled title="Selecciona un mes y un año para imprimir">
                 <i class="bi bi-printer"></i>
                 <span>Imprimir Horario</span>
             </button>
@@ -126,6 +126,12 @@
                         </select>
                     </div>
                 </section>
+
+                <div class="ayuda-gestos-horario" aria-label="Guía rápida del horario">
+                    <span><i class="bi bi-arrows-move" aria-hidden="true"></i> Arrastra para asignar</span>
+                    <span><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Doble clic para sustituir</span>
+                    <span><i class="bi bi-x-circle" aria-hidden="true"></i> Clic derecho para quitar</span>
+                </div>
 
                 <section id="horarioVista" class="horarioVacio"></section>
             </div>

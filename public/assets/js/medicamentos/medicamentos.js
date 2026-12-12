@@ -288,8 +288,6 @@ function manejarAgregarALista() {
     return;
   }
 
-  const estadoVencimiento = evaluarEstadoVencimiento(fechaVencimiento);
-
   const fila = document.createElement("tr");
   fila.className = "fila-medicamento-lista";
   fila.innerHTML = `
@@ -301,7 +299,6 @@ function manejarAgregarALista() {
     </td>
     <td>
       <input type="text" class="input-tabla-medicamento input-celda-medicamento input-fecha-medicamento input-fila-vencimiento" value="${escapeAttr(fechaVencimiento)}" placeholder="dd/mm/aaaa" aria-label="Fecha de vencimiento">
-      <span class="badge-estado-vencimiento"></span>
     </td>
     <td>
       <input type="text" class="input-tabla-medicamento input-celda-medicamento input-fila-lote" value="${escapeAttr(lote)}" aria-label="Lote">
@@ -313,19 +310,12 @@ function manejarAgregarALista() {
     </td>
   `;
 
-  actualizarBadgeVencimientoEnFila(fila, fechaVencimiento);
-
   fila
     .querySelector(".btn-eliminar-medicamento")
     .addEventListener("click", () => {
       fila.remove();
       actualizarEstadoBotonGuardar();
     });
-
-  const inputVencFila = fila.querySelector(".input-fila-vencimiento");
-  inputVencFila.addEventListener("change", () => {
-    actualizarBadgeVencimientoEnFila(fila, inputVencFila.value.trim());
-  });
 
   inicializarFlatpickrEnFila(fila);
 
@@ -335,12 +325,6 @@ function manejarAgregarALista() {
   listaMedicamentosMes.insertBefore(fila, filaAgregar);
   limpiarCamposMedicamento();
   actualizarEstadoBotonGuardar();
-
-  if (estadoVencimiento === "vencido") {
-    mostrarToastAdvertencia(
-      `Atención: "${nombre}" tiene una fecha de vencimiento ya pasada.`,
-    );
-  }
 }
 
 function manejarGuardarFichaMedica() {
@@ -410,7 +394,6 @@ function manejarGuardarFichaMedica() {
       nombre,
       fechaIngreso: fechaIngresoTexto,
       fechaVencimiento: fechaVencimientoTexto,
-      estadoVencimiento: evaluarEstadoVencimiento(fechaVencimientoTexto),
       lote,
     });
   }
@@ -663,37 +646,6 @@ function parsearFechaDMY(texto) {
   return fecha;
 }
 
-function evaluarEstadoVencimiento(fechaTexto) {
-  const fechaVenc = parsearFechaDMY(fechaTexto);
-  if (!fechaVenc) return "normal";
-
-  const hoy = new Date();
-  hoy.setHours(0, 0, 0, 0);
-  const diffDias = Math.ceil((fechaVenc - hoy) / (1000 * 60 * 60 * 24));
-
-  if (diffDias < 0) return "vencido";
-  if (diffDias <= 30) return "por-vencer";
-  return "normal";
-}
-
-function actualizarBadgeVencimientoEnFila(fila, fechaTexto) {
-  const badge = fila.querySelector(".badge-estado-vencimiento");
-  if (!badge) return;
-
-  const estado = evaluarEstadoVencimiento(fechaTexto);
-  badge.classList.remove("badge-vencido", "badge-por-vencer");
-
-  if (estado === "vencido") {
-    badge.textContent = "Vencido";
-    badge.classList.add("badge-vencido");
-  } else if (estado === "por-vencer") {
-    badge.textContent = "Por vencer";
-    badge.classList.add("badge-por-vencer");
-  } else {
-    badge.textContent = "";
-  }
-}
-
 function validarCamposAgregarMedicamento() {
   let primerCampoInvalido = null;
 
@@ -819,11 +771,6 @@ function inicializarFlatpickrEnFila(fila) {
     locale: "es",
     dateFormat: "d/m/Y",
     allowInput: true,
-    onChange: function (selectedDates, dateStr, instance) {
-      if (instance.input.classList.contains("input-fila-vencimiento")) {
-        actualizarBadgeVencimientoEnFila(fila, dateStr);
-      }
-    },
     onReady: function (selectedDates, dateStr, instance) {
       const contenedor = document.createElement("div");
       contenedor.className = "flatpickr-acciones";
@@ -857,23 +804,6 @@ function inicializarFlatpickrEnFila(fila) {
       flatpickr(input, opciones);
     }
   });
-}
-
-function mostrarToastAdvertencia(texto) {
-  if (typeof Swal !== "undefined") {
-    Swal.fire({
-      toast: true,
-      position: "bottom-right",
-      icon: "warning",
-      title: texto,
-      showConfirmButton: false,
-      timer: 4500,
-      timerProgressBar: true,
-    });
-    return;
-  }
-
-  console.warn(texto);
 }
 
 function mostrarMensaje(texto, tipo = "warning") {
@@ -1159,19 +1089,9 @@ function construirPdfFichaMedica(datos) {
       columnas[3].ancho - 6,
     );
 
-    const tieneEtiquetaVenc =
-      item.estadoVencimiento === "vencido" ||
-      item.estadoVencimiento === "por-vencer";
-
     const altoPorNombre = lineasNombre.length * 4.8 + 5;
     const altoPorLote = lineasLote.length * 4.8 + 5;
-    const altoPorVenc = tieneEtiquetaVenc ? 12.5 : altoFilaBase;
-    const altoFila = Math.max(
-      altoFilaBase,
-      altoPorNombre,
-      altoPorLote,
-      altoPorVenc,
-    );
+    const altoFila = Math.max(altoFilaBase, altoPorNombre, altoPorLote);
 
     asegurarEspacio(altoFila);
 
@@ -1205,48 +1125,16 @@ function construirPdfFichaMedica(datos) {
       align: "center",
     });
 
-    // Columna 3: Fecha de vencimiento (+ estado si aplica)
-    if (tieneEtiquetaVenc) {
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9.8);
-      doc.setTextColor(30, 41, 59);
-      doc.text(
-        item.fechaVencimiento,
-        colX[2] + columnas[2].ancho / 2,
-        y + altoFila / 2 - 0.8,
-        { align: "center" },
-      );
-
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(7.6);
-      if (item.estadoVencimiento === "vencido") {
-        doc.setTextColor(185, 28, 28);
-        doc.text(
-          "Vencido",
-          colX[2] + columnas[2].ancho / 2,
-          y + altoFila / 2 + 3.6,
-          { align: "center" },
-        );
-      } else {
-        doc.setTextColor(180, 83, 9);
-        doc.text(
-          "Por vencer",
-          colX[2] + columnas[2].ancho / 2,
-          y + altoFila / 2 + 3.6,
-          { align: "center" },
-        );
-      }
-    } else {
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9.8);
-      doc.setTextColor(30, 41, 59);
-      doc.text(
-        item.fechaVencimiento,
-        colX[2] + columnas[2].ancho / 2,
-        centroY,
-        { align: "center" },
-      );
-    }
+    // Columna 3: Fecha de vencimiento
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9.8);
+    doc.setTextColor(30, 41, 59);
+    doc.text(
+      item.fechaVencimiento,
+      colX[2] + columnas[2].ancho / 2,
+      centroY,
+      { align: "center" },
+    );
 
     // Columna 4: Lote
     doc.setFont("helvetica", "normal");

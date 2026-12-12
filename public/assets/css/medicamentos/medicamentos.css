@@ -716,32 +716,6 @@ body {
   display: none;
 }
 
-.badge-estado-vencimiento {
-  display: inline-block;
-  margin-top: 4px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 600;
-  line-height: 1.25;
-}
-
-.badge-estado-vencimiento:empty {
-  display: none;
-}
-
-.badge-vencido {
-  color: #b91c1c;
-  background-color: #fef2f2;
-  border: 1px solid #fecaca;
-}
-
-.badge-por-vencer {
-  color: #b45309;
-  background-color: #fffbeb;
-  border: 1px solid #fde68a;
-}
-
 .btn-agregar-fila-medicamento {
   display: inline-flex;
   align-items: center;

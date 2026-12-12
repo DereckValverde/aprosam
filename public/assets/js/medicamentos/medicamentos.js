@@ -386,7 +386,6 @@ function manejarGuardarFichaMedica() {
       mostrarMensaje(
         `En la fila ${i + 1} ("${nombre}"), el medicamento vence antes de su fecha de ingreso.`,
       );
-      vencimientoInput.focus();
       return;
     }
 
@@ -794,13 +793,31 @@ function inicializarFlatpickrEnFila(fila) {
   });
 }
 
+function cerrarCalendariosAbiertos() {
+  document.querySelectorAll(".input-fecha-medicamento").forEach((input) => {
+    if (input._flatpickr) {
+      input._flatpickr.close();
+    }
+  });
+
+  if (
+    document.activeElement &&
+    document.activeElement.classList.contains("input-fecha-medicamento")
+  ) {
+    document.activeElement.blur();
+  }
+}
+
 function mostrarMensaje(texto, tipo = "warning") {
+  cerrarCalendariosAbiertos();
+
   if (typeof Swal !== "undefined") {
     Swal.fire({
       text: texto,
       icon: tipo,
       confirmButtonText: "Aceptar",
       confirmButtonColor: "#3769ce",
+      returnFocus: false,
     });
     return;
   }

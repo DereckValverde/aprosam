@@ -89,7 +89,7 @@ body {
    ========================================================= */
 .caja-principal {
   display: grid;
-  grid-template-columns: minmax(260px, 1fr) minmax(0, 4fr);
+  grid-template-columns: 235px minmax(0, 1fr);
   flex: 1 1 0;
   gap: 15px;
   width: calc(100% - 30px);
@@ -123,8 +123,8 @@ body {
   justify-content: center;
   align-items: center;
   flex-shrink: 0;
-  gap: 14px;
-  margin: 20px 20px 0;
+  gap: 12px;
+  margin: 20px 14px 0;
 }
 
 .usuarios-header .linea-titulo {
@@ -147,9 +147,9 @@ body {
   align-items: center;
   flex-shrink: 0;
   gap: 8px;
-  width: calc(100% - 40px);
+  width: calc(100% - 28px);
   height: 36px;
-  margin: 0 20px;
+  margin: 0 14px;
   padding: 0 12px;
   background-color: #ffffff;
   border: 1px solid #dbe2ea;
@@ -219,7 +219,7 @@ body {
   overflow-x: hidden;
   overflow-y: auto;
   gap: 12px;
-  padding: 2px 20px 15px;
+  padding: 2px 14px 15px;
   border-radius: 0 0 14px 14px;
   scrollbar-width: thin;
   scrollbar-color: #cbd5e1 transparent;

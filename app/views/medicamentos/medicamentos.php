@@ -34,11 +34,13 @@
 
         <div class="caja-principal">
 
-            <section class="seccion-usuarios">
+            <section class="seccion-usuarios inter-normal">
 
-                <span class="titulo-seccion-usuarios inter-semibold">Lista de usuarios</span>
-
-                <hr width="90%">
+                <div class="usuarios-header">
+                    <span class="linea-titulo" aria-hidden="true"></span>
+                    <span class="titulo-seccion-usuarios">Usuarios</span>
+                    <span class="linea-titulo" aria-hidden="true"></span>
+                </div>
 
                 <label class="buscador-usuarios" for="buscarUsuario">
                     <i class="bi bi-search" aria-hidden="true"></i>
@@ -47,7 +49,7 @@
                         id="buscarUsuario"
                         name="buscarUsuario"
                         class="inter-normal"
-                        placeholder="Buscar nombre o apellidos"
+                        placeholder="Buscar usuario"
                         aria-label="Buscar usuario por nombre o apellidos"
                         autocomplete="off"
                         spellcheck="false">

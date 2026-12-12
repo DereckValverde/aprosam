@@ -1,3 +1,6 @@
+/* =========================================================
+   Encabezado y selector de proveedor
+   ========================================================= */
 #inventarioHeader {
   display: flex;
   flex-shrink: 0;
@@ -44,6 +47,9 @@
   box-shadow: 0 0 0 3px rgba(55, 105, 206, 0.12);
 }
 
+/* =========================================================
+   Barra de filtros y botón generar diario
+   ========================================================= */
 .barra-filtros-inventario {
   display: flex;
   justify-content: space-between;
@@ -122,7 +128,9 @@
   outline-offset: 2px;
 }
 
-/*Estilos del header de la lista de productos*/
+/* =========================================================
+   Encabezado de lista de productos y búsqueda
+   ========================================================= */
 .header-lista-produtos {
   display: flex;
   flex-direction: row;
@@ -326,6 +334,9 @@ en lugar de desbordar horizontalmente */
   background-color: #2c4d79;
 }
 
+/* =========================================================
+   Tabla de productos
+   ========================================================= */
 .contenedor-tabla-productos {
   max-height: calc(100vh - 330px);
   min-height: 240px;
@@ -462,6 +473,9 @@ en lugar de desbordar horizontalmente */
   text-align: center;
 }
 
+/* =========================================================
+   Modales de productos (Crear, Editar, Eliminar)
+   ========================================================= */
 .modal-overlay-producto-crear,
 .modal-overlay-producto-editar,
 .modal-overlay-producto-eliminar {
@@ -640,6 +654,19 @@ en lugar de desbordar horizontalmente */
   background-color: #1e3659;
 }
 
+.btn-imprimir-diario:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background-color: #94a3b8;
+}
+
+.diario-vacio-mensaje {
+  padding: 28px 12px;
+  color: #64748b;
+  font-size: 14px;
+  text-align: center;
+}
+
 .btn-confirmar-eliminar-producto {
   color: #ffffff;
   background-color: #dc2626;
@@ -809,6 +836,9 @@ en lugar de desbordar horizontalmente */
   }
 }
 
+/* =========================================================
+   Ordenamiento y control de stock en tabla
+   ========================================================= */
 .btn-ordenar-tabla {
   display: inline-flex;
   align-items: center;
@@ -913,6 +943,24 @@ en lugar de desbordar horizontalmente */
   opacity: 0.7;
 }
 
+.control-stock.stock-agotado .stock-editable {
+  color: #b91c1c;
+  background-color: #fef2f2;
+  border-color: #fca5a5;
+}
+
+.control-stock.stock-bajo .stock-editable {
+  color: #b45309;
+  background-color: #fffbeb;
+  border-color: #fcd34d;
+}
+
+.control-stock.stock-ok .stock-editable {
+  color: #15803d;
+  background-color: #f0fdf4;
+  border-color: #86efac;
+}
+
 .btn-limpiar-busqueda {
   display: none;
   color: #94a3b8;
@@ -928,6 +976,9 @@ en lugar de desbordar horizontalmente */
   color: #ec3333;
 }
 
+/* =========================================================
+   Modal de lista del diario
+   ========================================================= */
 .modal-overlay-diario {
   position: fixed;
   inset: 0;
@@ -1044,6 +1095,9 @@ en lugar de desbordar horizontalmente */
   text-align: center;
 }
 
+/* =========================================================
+   Responsive (Tablet y Móvil)
+   ========================================================= */
 @media (min-width: 641px) and (max-width: 1024px) {
   #inventarioHeader {
     margin: 16px 12px;
@@ -1251,6 +1305,9 @@ en lugar de desbordar horizontalmente */
   }
 }
 
+/* =========================================================
+   Estilos de impresión (@media print)
+   ========================================================= */
 @page {
   size: A4 portrait;
   margin: 12mm;

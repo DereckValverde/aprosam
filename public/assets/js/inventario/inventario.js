@@ -1,7 +1,6 @@
 /* =========================================================
    Configuración
    ========================================================= */
-const CATEGORIAS_OCULTAS = ["carnes", "verduras", "jabones"];
 const ORDEN_PROVEEDORES = ["supercoop", "pava"];
 const ORDEN_CATEGORIAS_DIARIO = [
   "abarrotes",
@@ -82,10 +81,35 @@ function claveCategoria(nombre) {
   return normalizarTexto(nombre).replace(/\s/g, "");
 }
 
-function esCategoriaVisible(categoria) {
-  return !CATEGORIAS_OCULTAS.includes(
-    claveCategoria(categoria.nombre_categoria),
-  );
+function claseEstadoStock(actual, ideal) {
+  const stockActual = Number(actual);
+  const stockIdeal = Number(ideal);
+
+  if (stockIdeal <= 0 || stockActual >= stockIdeal) {
+    return "stock-ok";
+  }
+
+  return stockActual <= 0 ? "stock-agotado" : "stock-bajo";
+}
+
+function preseleccionarFechaActual() {
+  const ahora = new Date();
+  const selectMes = document.getElementById("mes");
+  const selectAnio = document.getElementById("anio");
+
+  if (selectMes) {
+    const mesActual = String(ahora.getMonth() + 1);
+    if ([...selectMes.options].some((op) => op.value === mesActual)) {
+      selectMes.value = mesActual;
+    }
+  }
+
+  if (selectAnio) {
+    const anioActual = String(ahora.getFullYear());
+    if ([...selectAnio.options].some((op) => op.value === anioActual)) {
+      selectAnio.value = anioActual;
+    }
+  }
 }
 
 function ordenarProveedores(proveedores) {
@@ -153,6 +177,7 @@ function normalizarProducto(producto) {
    Punto de entrada
    ========================================================= */
 async function init() {
+  preseleccionarFechaActual();
   registrarEventos();
   registrarEventosModales();
   registrarValidacionCamposRequired();
@@ -242,7 +267,10 @@ function registrarEventosModales() {
 
     if (modal) {
       modal.addEventListener("click", (event) => {
-        if (event.target.closest(".closeModal, .btn-cancelar-producto")) {
+        if (
+          event.target === modal ||
+          event.target.closest(".closeModal, .btn-cancelar-producto")
+        ) {
           cerrarModal(clase);
         }
       });
@@ -263,8 +291,14 @@ function registrarEventosModales() {
       const confirmar = event.target.closest(
         ".btn-confirmar-eliminar-producto",
       );
+      const clickFondo = event.target === modalEliminar;
 
-      if (!cancelar && !confirmar && !event.target.closest(".closeModal")) {
+      if (
+        !clickFondo &&
+        !cancelar &&
+        !confirmar &&
+        !event.target.closest(".closeModal")
+      ) {
         return;
       }
 
@@ -277,18 +311,48 @@ function registrarEventosModales() {
     });
   }
 
-    if (modalDiario) {
+  if (modalDiario) {
     modalDiario.addEventListener("click", async (event) => {
       if (event.target.closest(".btn-imprimir-diario")) {
         await compartirInventarioDiario();
         return;
       }
 
-      if (event.target.closest(".closeModal, .btn-cancelar-producto")) {
+      if (
+        event.target === modalDiario ||
+        event.target.closest(".closeModal, .btn-cancelar-producto")
+      ) {
         cerrarModal("modal-overlay-diario");
       }
     });
   }
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+
+    if (modalDiario && modalDiario.style.display === "flex") {
+      cerrarModal("modal-overlay-diario");
+      return;
+    }
+
+    if (modalEliminar && modalEliminar.style.display === "flex") {
+      modalEliminar.style.display = "none";
+      if (resolverConfirmacionEliminar) {
+        resolverConfirmacionEliminar(false);
+        resolverConfirmacionEliminar = null;
+      }
+      return;
+    }
+
+    ["modal-overlay-producto-crear", "modal-overlay-producto-editar"].forEach(
+      (clase) => {
+        const modal = document.querySelector(`.${clase}`);
+        if (modal && modal.style.display === "flex") {
+          cerrarModal(clase);
+        }
+      },
+    );
+  });
 }
 
 function registrarValidacionCamposRequired() {
@@ -547,11 +611,9 @@ function renderFiltrosCategorias() {
 
   if (!contenedor) return;
 
-  const categoriasVisibles = listaCategorias.filter(esCategoriaVisible);
-
   const filtros = [
     { id: "", nombre: "Todos" },
-    ...categoriasVisibles.map((categoria) => ({
+    ...listaCategorias.map((categoria) => ({
       id: String(categoria.idCategoria),
       nombre: categoria.nombreMostrado,
     })),
@@ -583,7 +645,6 @@ function llenarSelects() {
     select.innerHTML =
       '<option value="" selected disabled>Seleccione una categoría</option>' +
       listaCategorias
-        .filter(esCategoriaVisible)
         .map(
           (categoria) =>
             `<option value="${escaparHTML(categoria.idCategoria)}">${escaparHTML(categoria.nombreMostrado)}</option>`,
@@ -719,9 +780,11 @@ function renderProductos() {
     .map((producto) => {
       const color = colorCategoria(producto.nombre_categoria);
       const stock = Number(producto.stock_actual);
+      const ideal = Number(producto.stock_ideal);
+      const estadoStock = claseEstadoStock(stock, ideal);
 
       return `
-        <tr data-id="${escaparHTML(producto.idProducto)}">
+        <tr data-id="${escaparHTML(producto.idProducto)}" data-stock-ideal="${ideal}">
             <td data-label="Producto"><span class="nombre-producto">${escaparHTML(producto.nombre_producto)}</span></td>
             <td class="centrado" data-label="Categoría">
                 <span class="etiqueta-categoria" style="color: ${color.texto};">
@@ -730,7 +793,7 @@ function renderProductos() {
             </td>
             <td class="centrado" data-label="Proveedor">${escaparHTML(producto.nombre_distribuidora)}</td>
             <td class="centrado" data-label="Existencias actuales">
-                <div class="control-stock">
+                <div class="control-stock ${estadoStock}">
                     <button type="button" class="btn-ajustar-stock" data-delta="-1" title="Restar 1" ${stock <= 0 ? "disabled" : ""}>−</button>
                     <input
                         type="number"
@@ -747,7 +810,7 @@ function renderProductos() {
                     <button type="button" class="btn-ajustar-stock" data-delta="1" title="Sumar 1">+</button>
                 </div>
             </td>
-            <td class="centrado" data-label="Existencias ideales">${Number(producto.stock_ideal)}</td>
+            <td class="centrado" data-label="Existencias ideales">${ideal}</td>
             <td class="centrado" data-label="Acciones">
                 <div class="celda-acciones">
                     <button type="button" class="btn-editar-producto" title="Editar producto">
@@ -929,38 +992,58 @@ function abrirModalDiario() {
 
   titulo.textContent = datos.titulo;
 
+  const btnImprimir = modal ? modal.querySelector(".btn-imprimir-diario") : null;
+  const hayPendientes = datos.grupos.length > 0;
+
+  if (btnImprimir) {
+    btnImprimir.disabled = !hayPendientes;
+    btnImprimir.title = hayPendientes
+      ? "Guardar lista en PDF"
+      : "No hay productos pendientes por pedir";
+  }
+
   if (lista) {
-    const gruposHTML = datos.grupos
-      .map((grupo) => {
-        const filas = grupo.productos
-          .map(
-            (producto) => `
-              <div class="fila-producto-diario">
-                  <span class="nombre-producto-diario">${escaparHTML(producto.nombre_producto)}</span>
-                  <span class="cantidad-producto-diario">${producto.pedir}</span>
-              </div>
-            `,
-          )
-          .join("");
+    if (!hayPendientes) {
+      lista.innerHTML = `
+        <div class="encabezado-columnas-diario">
+            <span>Producto</span>
+            <span>A pedir</span>
+        </div>
+        <p class="diario-vacio-mensaje">No hay productos pendientes por pedir.</p>
+      `;
+    } else {
+      const gruposHTML = datos.grupos
+        .map((grupo) => {
+          const filas = grupo.productos
+            .map(
+              (producto) => `
+                <div class="fila-producto-diario">
+                    <span class="nombre-producto-diario">${escaparHTML(producto.nombre_producto)}</span>
+                    <span class="cantidad-producto-diario">${producto.pedir}</span>
+                </div>
+              `,
+            )
+            .join("");
 
-        return `
-          <section class="grupo-categoria-diario">
-              <h3 class="titulo-categoria-diario" style="color: ${grupo.color.texto};">
-                  ${escaparHTML(grupo.nombre)}
-              </h3>
-              ${filas}
-          </section>
-        `;
-      })
-      .join("");
+          return `
+            <section class="grupo-categoria-diario">
+                <h3 class="titulo-categoria-diario" style="color: ${grupo.color.texto};">
+                    ${escaparHTML(grupo.nombre)}
+                </h3>
+                ${filas}
+            </section>
+          `;
+        })
+        .join("");
 
-    lista.innerHTML = `
-      <div class="encabezado-columnas-diario">
-          <span>Producto</span>
-          <span>A pedir</span>
-      </div>
-      ${gruposHTML}
-    `;
+      lista.innerHTML = `
+        <div class="encabezado-columnas-diario">
+            <span>Producto</span>
+            <span>A pedir</span>
+        </div>
+        ${gruposHTML}
+      `;
+    }
   }
 
   modal.style.display = "flex";
@@ -1082,6 +1165,13 @@ function actualizarFilaStock(fila, stock, input = null) {
 
   if (botonRestar) {
     botonRestar.disabled = Number(stock) <= 0;
+  }
+
+  const controlStock = fila.querySelector(".control-stock");
+  if (controlStock) {
+    const ideal = Number(fila.dataset.stockIdeal ?? 0);
+    controlStock.classList.remove("stock-agotado", "stock-bajo", "stock-ok");
+    controlStock.classList.add(claseEstadoStock(stock, ideal));
   }
 }
 

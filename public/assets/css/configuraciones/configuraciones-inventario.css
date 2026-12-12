@@ -1,12 +1,11 @@
-/* CONTENIDO PRINCIPAL */
-
+/* =========================================================
+   Layout y contenedor principal
+   ========================================================= */
 .content {
   display: block;
   min-height: 100%;
   background-color: #f8faf9;
 }
-
-/* CONTENEDOR */
 
 .contenedor-principal {
   display: grid;
@@ -16,8 +15,9 @@
   min-height: 320px;
 }
 
-/* TARJETA DE CATEGORIAS */
-
+/* =========================================================
+   Tarjeta y encabezado de categorías
+   ========================================================= */
 .contenedor-categorias {
   display: flex;
   flex-direction: column;
@@ -75,8 +75,9 @@
   background-color: #196c40;
 }
 
-/* LISTA DE CATEGORIAS */
-
+/* =========================================================
+   Lista e ítems de categorías
+   ========================================================= */
 .lista-categorias {
   display: flex;
   flex: 1 1 auto;
@@ -180,8 +181,9 @@
   font-weight: 600;
 }
 
-/* ACCIONES */
-
+/* =========================================================
+   Acciones de fila (Editar y Eliminar)
+   ========================================================= */
 .acciones-categoria {
   display: flex;
   align-items: center;
@@ -241,7 +243,9 @@
   }
 }
 
-/* Fondo oscuro translúcido que envuelve el modal */
+/* =========================================================
+   Modales (Crear, Editar, Eliminar)
+   ========================================================= */
 .modal-overlay-edit,
 .modal-overlay-create,
 .modal-overlay-eliminar {
@@ -425,6 +429,9 @@
   background-color: #1d4ed8;
 }
 
+/* =========================================================
+   Animaciones y responsive
+   ========================================================= */
 @keyframes modalIn {
   from {
     opacity: 0;

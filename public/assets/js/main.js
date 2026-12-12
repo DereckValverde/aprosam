@@ -1,3 +1,6 @@
+/* =========================================================
+   Bloqueo de zoom en escritorio
+   ========================================================= */
 document.addEventListener("DOMContentLoaded", function () {
   // 1. Bloquear el zoom con la rueda del ratón (Ctrl + Scroll)
   window.addEventListener(

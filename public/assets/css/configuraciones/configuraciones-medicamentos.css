@@ -1,11 +1,12 @@
-/* CONTENIDO PRINCIPAL */
+/* =========================================================
+   Layout y contenedor principal
+   ========================================================= */
 .content {
   display: block;
   min-height: 100%;
   background-color: #f8faf9;
 }
 
-/* CONTENEDOR */
 .contenedor-principal {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -14,7 +15,9 @@
   min-height: 320px;
 }
 
-/* TARJETA */
+/* =========================================================
+   Tarjeta, encabezado y selector de usuario
+   ========================================================= */
 .contenedor-medicamentos-config {
   display: flex;
   flex-direction: column;
@@ -110,7 +113,9 @@
   box-shadow: 0 0 0 3px rgba(35, 134, 83, 0.1);
 }
 
-/* LISTA */
+/* =========================================================
+   Lista e ítems de medicamentos
+   ========================================================= */
 .lista-medicamentos-config {
   display: flex;
   flex: 1 1 auto;
@@ -211,7 +216,9 @@
   font-size: 12px;
 }
 
-/* ACCIONES */
+/* =========================================================
+   Acciones de fila y pie de tarjeta
+   ========================================================= */
 .acciones-medicamento-config {
   display: flex;
   align-items: center;
@@ -262,7 +269,9 @@
   font-size: 12px;
 }
 
-/* MODALES */
+/* =========================================================
+   Modales (Crear, Editar, Eliminar)
+   ========================================================= */
 .modal-overlay-edit,
 .modal-overlay-create,
 .modal-overlay-eliminar {
@@ -416,6 +425,9 @@
   background-color: #b91c1c;
 }
 
+/* =========================================================
+   Animaciones y responsive
+   ========================================================= */
 @keyframes modalIn {
   from {
     opacity: 0;

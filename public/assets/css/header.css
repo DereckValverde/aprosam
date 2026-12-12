@@ -1,3 +1,6 @@
+/* =========================================================
+   Reset y fondo base
+   ========================================================= */
 *,
 *::before,
 *::after {
@@ -11,6 +14,9 @@ body {
   background-color: #f7f8fa;
 }
 
+/* =========================================================
+   Barra superior (#header)
+   ========================================================= */
 #header {
   display: flex;
   justify-content: space-between;
@@ -30,6 +36,9 @@ body {
   user-select: none;
 }
 
+/* =========================================================
+   Logo
+   ========================================================= */
 #logo {
   display: flex;
   align-items: center;
@@ -47,6 +56,9 @@ body {
   font-size: 15px;
 }
 
+/* =========================================================
+   Navegación principal (#navbar)
+   ========================================================= */
 #navbar {
   position: absolute;
   left: 50%;
@@ -89,6 +101,9 @@ body {
   color: #1b1b1b !important;
 }
 
+/* =========================================================
+   Acciones del header (Tema y Configuraciones)
+   ========================================================= */
 .header-acciones {
   display: flex;
   align-items: center;
@@ -198,17 +213,18 @@ body {
   }
 }
 
-/*==============================================*/
-
-/*Esta clase es para colocarle a los botones del header
-para marcar cual es el que está activo*/
+/* =========================================================
+   Estado de pestaña activa
+   ========================================================= */
 .boton-activo {
   background-color: #ffffff;
   border-color: #ffffff;
   color: #1b1b1b !important;
 }
 
-/*==============================================*/
+/* =========================================================
+   Responsive
+   ========================================================= */
 
 /* Solo en celular la navegación se reduce a Inventario. En tablet y PC
    se mantienen las tres secciones. */

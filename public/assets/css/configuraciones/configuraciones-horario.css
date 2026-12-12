@@ -1,12 +1,11 @@
-/* CONTENIDO PRINCIPAL */
-
+/* =========================================================
+   Layout y contenedor principal
+   ========================================================= */
 .content {
   display: block;
   min-height: 100%;
   background-color: #f8faf9;
 }
-
-/* CONTENEDOR */
 
 .contenedor-principal {
   display: grid;
@@ -16,8 +15,9 @@
   min-height: 320px;
 }
 
-/* TARJETA DE COLABORADORAS */
-
+/* =========================================================
+   Tarjeta y encabezado de colaboradoras
+   ========================================================= */
 .contenedor-colaboradoras {
   display: flex;
   flex-direction: column;
@@ -75,8 +75,9 @@
   background-color: #196c40;
 }
 
-/* LISTA DE COLABORADORAS */
-
+/* =========================================================
+   Lista e ítems de colaboradoras
+   ========================================================= */
 .lista-colaboradoras {
   display: flex;
   flex: 1 1 auto;
@@ -187,8 +188,9 @@
   font-size: 12px;
 }
 
-/* ACCIONES */
-
+/* =========================================================
+   Acciones de fila (Editar y Eliminar)
+   ========================================================= */
 .acciones-colaboradora {
   display: flex;
   align-items: center;
@@ -248,7 +250,9 @@
   }
 }
 
-/* Fondo oscuro translúcido que envuelve el modal */
+/* =========================================================
+   Modales (Crear, Editar, Eliminar)
+   ========================================================= */
 .modal-overlay-edit,
 .modal-overlay-create,
 .modal-overlay-eliminar {
@@ -432,6 +436,9 @@
   background-color: #1d4ed8;
 }
 
+/* =========================================================
+   Animaciones y responsive
+   ========================================================= */
 @keyframes modalIn {
   from {
     opacity: 0;

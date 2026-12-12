@@ -1,23 +1,21 @@
 (() => {
+  /* =========================================================
+     Configuración
+     ========================================================= */
   const CLAVE_TEMA = "aprosam-tema";
   const COLOR_TEMA_CLARO = "#2c4d79";
   const COLOR_TEMA_OSCURO = "#0f172a";
 
+  /* =========================================================
+     Referencias al DOM
+     ========================================================= */
   const enlace = document.querySelector(".config-link");
-
-  if (enlace) {
-    enlace.addEventListener("mouseenter", () => {
-      enlace.classList.add("gear-hover");
-    });
-
-    enlace.addEventListener("mouseleave", () => {
-      enlace.classList.remove("gear-hover");
-    });
-  }
-
   const btnToggleTema = document.getElementById("btnToggleTema");
   const metaTema = document.querySelector('meta[name="theme-color"]');
 
+  /* =========================================================
+     Tema global
+     ========================================================= */
   function aplicarTema(esOscuro) {
     if (esOscuro) {
       document.documentElement.setAttribute("data-tema", "oscuro");
@@ -45,9 +43,18 @@
     btnToggleTema.setAttribute("aria-pressed", String(esOscuro));
   }
 
-  const esOscuroInicial =
-    document.documentElement.getAttribute("data-tema") === "oscuro";
-  aplicarTema(esOscuroInicial);
+  /* =========================================================
+     Registro de eventos
+     ========================================================= */
+  if (enlace) {
+    enlace.addEventListener("mouseenter", () => {
+      enlace.classList.add("gear-hover");
+    });
+
+    enlace.addEventListener("mouseleave", () => {
+      enlace.classList.remove("gear-hover");
+    });
+  }
 
   if (btnToggleTema) {
     btnToggleTema.addEventListener("click", () => {
@@ -68,4 +75,11 @@
     if (event.key !== CLAVE_TEMA) return;
     aplicarTema(event.newValue === "oscuro");
   });
+
+  /* =========================================================
+     Arranque
+     ========================================================= */
+  const esOscuroInicial =
+    document.documentElement.getAttribute("data-tema") === "oscuro";
+  aplicarTema(esOscuroInicial);
 })();

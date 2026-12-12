@@ -1,10 +1,13 @@
-/***********************
- * Variables Globales
- ************************/
+/* =========================================================
+   Estado
+   ========================================================= */
 let arrayListaCategorias = [];
 let idCategoriaEditar = null;
 let resolverConfirmacionEliminar = null;
 
+/* =========================================================
+   Utilidades
+   ========================================================= */
 function formatearNombreCategoria(nombre) {
   const texto = String(nombre ?? "").trim();
 
@@ -29,6 +32,9 @@ function formatearNombreCategoria(nombre) {
   return separado.charAt(0).toUpperCase() + separado.slice(1);
 }
 
+/* =========================================================
+   Punto de entrada
+   ========================================================= */
 function init() {
   registrarEventos();
   registrarEventosModal();
@@ -38,6 +44,9 @@ function init() {
   mostrarCategorias();
 }
 
+/* =========================================================
+   Registro de eventos
+   ========================================================= */
 function registrarEventos() {
   //Identificar si se hizo clic en btn añadir categoría
   const btnAnadirCategoria = document.querySelector(
@@ -124,9 +133,9 @@ function registrarValidacionCamposRequired() {
   });
 }
 
-/****************************
- * Handlers
- ****************************/
+/* =========================================================
+   Handlers
+   ========================================================= */
 function manejarClicListaCategoria(event) {
   const boton = event.target.closest(".btn-editar, .btn-eliminar");
 
@@ -198,9 +207,9 @@ async function manejarSubmitModalCrear(event) {
   await crearCategoria(nombre);
 }
 
-/****************************
- * Acciones
- ****************************/
+/* =========================================================
+   Acciones y modales
+   ========================================================= */
 function abrirModalCrearCategoria() {
   const abrirModalCrearCategoria = document.querySelector(
     ".modal-overlay-create",
@@ -300,6 +309,9 @@ function confirmarEliminado(nombreCategoria) {
   });
 }
 
+/* =========================================================
+   Datos / API
+   ========================================================= */
 async function cargarListaCategorias() {
   //Consultar API
   const response = await fetch(BASE_URL + "categorias");
@@ -395,9 +407,9 @@ async function crearCategoria(nombre) {
   }
 }
 
-/****************************
- * Render
- ****************************/
+/* =========================================================
+   Render
+   ========================================================= */
 async function mostrarCategorias() {
   const listaCategorias = document.querySelector(".lista-categorias");
 
@@ -463,9 +475,9 @@ function actualizarContadorCategorias(cantidad) {
   footer.textContent = `${cantidad} ${texto}`;
 }
 
-/****************************
- * Alertas
- ****************************/
+/* =========================================================
+   Alertas
+   ========================================================= */
 function alertaCategoriaEliminada(nombreCategoria) {
   Swal.fire({
     toast: true,
@@ -526,4 +538,7 @@ function alertaErrorCrearCategoria(nombreCategoria) {
   });
 }
 
+/* =========================================================
+   Arranque
+   ========================================================= */
 init();

@@ -1,10 +1,13 @@
-/***********************
- * Variables Globales
- ************************/
+/* =========================================================
+   Estado
+   ========================================================= */
 let arrayListaColaboradoras = [];
 let idColaboradoraEditar = null;
 let resolverConfirmacionEliminar = null;
 
+/* =========================================================
+   Utilidades
+   ========================================================= */
 function formatearNombre(texto) {
   const valor = String(texto ?? "")
     .trim()
@@ -18,6 +21,9 @@ function formatearNombre(texto) {
   return valor.charAt(0).toUpperCase() + valor.slice(1);
 }
 
+/* =========================================================
+   Punto de entrada
+   ========================================================= */
 function init() {
   registrarEventos();
   registrarEventosModal();
@@ -27,6 +33,9 @@ function init() {
   mostrarColaboradoras();
 }
 
+/* =========================================================
+   Registro de eventos
+   ========================================================= */
 function registrarEventos() {
   //Identificar si se hizo clic en btn añadir colaboradora
   const btnAnadirColaboradora = document.querySelector(
@@ -118,9 +127,9 @@ function registrarValidacionCamposRequired() {
   });
 }
 
-/****************************
- * Handlers
- ****************************/
+/* =========================================================
+   Handlers
+   ========================================================= */
 function manejarClicListaColaboradora(event) {
   const boton = event.target.closest(".btn-editar, .btn-eliminar");
 
@@ -194,9 +203,9 @@ async function manejarSubmitModalCrear(event) {
   await crearColaboradora(nombre, apellido1);
 }
 
-/****************************
- * Acciones
- ****************************/
+/* =========================================================
+   Acciones y modales
+   ========================================================= */
 function abrirModalCrearColaboradora() {
   const abrirModalCrearColaboradora = document.querySelector(
     ".modal-overlay-create",
@@ -297,6 +306,9 @@ function confirmarEliminado(nombreColaboradora) {
   });
 }
 
+/* =========================================================
+   Datos / API
+   ========================================================= */
 async function cargarListaColaboradoras() {
   //Consultar API
   const response = await fetch(BASE_URL + "colaboradoras");
@@ -393,9 +405,9 @@ async function crearColaboradora(nombre, apellido1) {
   }
 }
 
-/****************************
- * Render
- ****************************/
+/* =========================================================
+   Render
+   ========================================================= */
 async function mostrarColaboradoras() {
   const listaColaboradoras = document.querySelector(".lista-colaboradoras");
 
@@ -467,6 +479,9 @@ function actualizarContadorColaboradoras(cantidad) {
   footer.textContent = `${cantidad} ${texto}`;
 }
 
+/* =========================================================
+   Alertas
+   ========================================================= */
 function alertaColaboradoraEliminada(nombreColaboradora) {
   Swal.fire({
     toast: true,
@@ -527,4 +542,7 @@ function alertaErrorCrearColaboradora(nombreColaboradora) {
   });
 }
 
+/* =========================================================
+   Arranque
+   ========================================================= */
 init();

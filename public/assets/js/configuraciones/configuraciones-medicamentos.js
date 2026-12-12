@@ -10,10 +10,18 @@ let resolverConfirmacionEliminar = null;
 /* =========================================================
    Referencias al DOM
    ========================================================= */
-const selectUsuarioMedicamentos = document.getElementById("selectUsuarioMedicamentos");
-const listaMedicamentosConfig = document.getElementById("listaMedicamentosConfig");
-const footerTotalMedicamentos = document.getElementById("footerTotalMedicamentos");
-const btnAbrirModalCrearMedicamento = document.getElementById("btnAbrirModalCrearMedicamento");
+const selectUsuarioMedicamentos = document.getElementById(
+  "selectUsuarioMedicamentos",
+);
+const listaMedicamentosConfig = document.getElementById(
+  "listaMedicamentosConfig",
+);
+const footerTotalMedicamentos = document.getElementById(
+  "footerTotalMedicamentos",
+);
+const btnAbrirModalCrearMedicamento = document.getElementById(
+  "btnAbrirModalCrearMedicamento",
+);
 
 const modalCrear = document.querySelector(".modal-overlay-create");
 const modalEditar = document.querySelector(".modal-overlay-edit");
@@ -21,9 +29,15 @@ const modalEliminar = document.querySelector(".modal-overlay-eliminar");
 
 const formCrearMedicamento = document.getElementById("formCrearMedicamento");
 const formEditarMedicamento = document.getElementById("formEditarMedicamento");
-const inputNombreMedicamentoCrear = document.getElementById("nombreMedicamentoCrear");
-const inputNombreMedicamentoEditar = document.getElementById("nombreMedicamentoEditar");
-const mensajeEliminarMedicamento = document.getElementById("mensajeEliminarMedicamento");
+const inputNombreMedicamentoCrear = document.getElementById(
+  "nombreMedicamentoCrear",
+);
+const inputNombreMedicamentoEditar = document.getElementById(
+  "nombreMedicamentoEditar",
+);
+const mensajeEliminarMedicamento = document.getElementById(
+  "mensajeEliminarMedicamento",
+);
 
 /* =========================================================
    Punto de entrada
@@ -38,26 +52,32 @@ function init() {
    Registro de eventos
    ========================================================= */
 function registrarEventos() {
-  btnAbrirModalCrearMedicamento.addEventListener("click", abrirModalCrearMedicamento);
+  btnAbrirModalCrearMedicamento.addEventListener(
+    "click",
+    abrirModalCrearMedicamento,
+  );
 
   selectUsuarioMedicamentos.addEventListener("change", async (event) => {
     usuarioSeleccionadoId = event.target.value;
     await cargarMedicamentosUsuario();
   });
 
-  listaMedicamentosConfig.addEventListener("click", manejarClicListaMedicamentos);
+  listaMedicamentosConfig.addEventListener(
+    "click",
+    manejarClicListaMedicamentos,
+  );
 
   modalCrear.addEventListener("click", (event) =>
     manejarClicCerrarModal(event, "modal-overlay-create", () => {
       formCrearMedicamento.reset();
-    })
+    }),
   );
 
   modalEditar.addEventListener("click", (event) =>
     manejarClicCerrarModal(event, "modal-overlay-edit", () => {
       formEditarMedicamento.reset();
       medicamentoEditandoId = null;
-    })
+    }),
   );
 
   modalEliminar.addEventListener("click", manejarClicModalEliminar);
@@ -68,7 +88,7 @@ function registrarEventos() {
 
 function registrarValidacionCamposRequired() {
   const campos = document.querySelectorAll(
-    ".modal-overlay-edit input[required], .modal-overlay-create input[required]"
+    ".modal-overlay-edit input[required], .modal-overlay-create input[required]",
   );
 
   campos.forEach((campo) => {
@@ -77,7 +97,9 @@ function registrarValidacionCamposRequired() {
     });
 
     campo.addEventListener("input", () => {
-      campo.setCustomValidity(campo.value.trim() === "" ? "Este campo es obligatorio." : "");
+      campo.setCustomValidity(
+        campo.value.trim() === "" ? "Este campo es obligatorio." : "",
+      );
     });
   });
 }
@@ -132,7 +154,9 @@ async function manejarSubmitCrear(event) {
   const nombre = inputNombreMedicamentoCrear.value.trim();
   if (!nombre) return;
 
-  const yaExiste = medicamentosUsuario.some((m) => m.nombre.toLowerCase() === nombre.toLowerCase());
+  const yaExiste = medicamentosUsuario.some(
+    (m) => m.nombre.toLowerCase() === nombre.toLowerCase(),
+  );
   if (yaExiste) {
     mostrarMensaje("Este medicamento ya está asignado a este usuario.");
     return;
@@ -158,7 +182,10 @@ async function manejarSubmitCrear(event) {
     await cargarMedicamentosUsuario();
     mostrarToast(`Se guardó "${nombre}" correctamente.`);
   } catch (error) {
-    mostrarMensaje(error.message || "Error al guardar el medicamento.", "error");
+    mostrarMensaje(
+      error.message || "Error al guardar el medicamento.",
+      "error",
+    );
   }
 }
 
@@ -171,7 +198,9 @@ async function manejarSubmitEditar(event) {
   if (!nombre) return;
 
   const yaExiste = medicamentosUsuario.some(
-    (m) => Number(m.idMedicamento) !== Number(medicamentoEditandoId) && m.nombre.toLowerCase() === nombre.toLowerCase()
+    (m) =>
+      Number(m.idMedicamento) !== Number(medicamentoEditandoId) &&
+      m.nombre.toLowerCase() === nombre.toLowerCase(),
   );
 
   if (yaExiste) {
@@ -180,19 +209,24 @@ async function manejarSubmitEditar(event) {
   }
 
   try {
-    const response = await fetch(BASE_URL + `medicamentos/actualizar/${medicamentoEditandoId}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        idUsuario: usuarioSeleccionadoId,
-        nombre,
-      }),
-    });
+    const response = await fetch(
+      BASE_URL + `medicamentos/actualizar/${medicamentoEditandoId}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          idUsuario: usuarioSeleccionadoId,
+          nombre,
+        }),
+      },
+    );
 
     const resultado = await response.json();
 
     if (!response.ok || !resultado.success) {
-      throw new Error(resultado.message || "Error al actualizar el medicamento.");
+      throw new Error(
+        resultado.message || "Error al actualizar el medicamento.",
+      );
     }
 
     cerrarModal("modal-overlay-edit", () => {
@@ -203,7 +237,10 @@ async function manejarSubmitEditar(event) {
     await cargarMedicamentosUsuario();
     mostrarToast(`Se actualizó "${nombre}" correctamente.`);
   } catch (error) {
-    mostrarMensaje(error.message || "Error al actualizar el medicamento.", "error");
+    mostrarMensaje(
+      error.message || "Error al actualizar el medicamento.",
+      "error",
+    );
   }
 }
 
@@ -212,7 +249,7 @@ async function manejarSubmitEditar(event) {
    ========================================================= */
 function abrirModalCrearMedicamento() {
   if (!usuarioSeleccionadoId) {
-    mostrarMensaje("Selecciona un usuario antes de añadir un medicamento.");
+    mostrarMensaje("Seleccione un usuario antes de añadir un medicamento.");
     return;
   }
 
@@ -223,7 +260,9 @@ function abrirModalCrearMedicamento() {
 }
 
 function abrirModalEditarMedicamento(idMedicamento) {
-  const medicamento = medicamentosUsuario.find((m) => Number(m.idMedicamento) === Number(idMedicamento));
+  const medicamento = medicamentosUsuario.find(
+    (m) => Number(m.idMedicamento) === Number(idMedicamento),
+  );
   if (!medicamento) return;
 
   medicamentoEditandoId = idMedicamento;
@@ -234,7 +273,9 @@ function abrirModalEditarMedicamento(idMedicamento) {
 }
 
 async function confirmarEliminarMedicamento(idMedicamento) {
-  const medicamento = medicamentosUsuario.find((m) => Number(m.idMedicamento) === Number(idMedicamento));
+  const medicamento = medicamentosUsuario.find(
+    (m) => Number(m.idMedicamento) === Number(idMedicamento),
+  );
   if (!medicamento) return;
 
   mensajeEliminarMedicamento.textContent = `¿Quiere eliminar "${medicamento.nombre}" de este usuario? Esta acción no se puede revertir.`;
@@ -265,7 +306,10 @@ async function confirmarEliminarMedicamento(idMedicamento) {
     await cargarMedicamentosUsuario();
     mostrarToast(`Se eliminó "${medicamento.nombre}".`);
   } catch (error) {
-    mostrarMensaje(error.message || "Error al eliminar el medicamento.", "error");
+    mostrarMensaje(
+      error.message || "Error al eliminar el medicamento.",
+      "error",
+    );
   }
 }
 
@@ -293,7 +337,8 @@ async function cargarUsuarios() {
     const resultado = await response.json();
     usuarios = resultado.data || [];
 
-    selectUsuarioMedicamentos.innerHTML = '<option value="" selected disabled>Seleccione un usuario</option>';
+    selectUsuarioMedicamentos.innerHTML =
+      '<option value="" selected disabled>Seleccione un usuario</option>';
 
     usuarios.forEach((usuario) => {
       const option = document.createElement("option");
@@ -310,13 +355,16 @@ async function cargarMedicamentosUsuario() {
   listaMedicamentosConfig.innerHTML = "";
 
   if (!usuarioSeleccionadoId) {
-    listaMedicamentosConfig.innerHTML = '<p class="mensaje-sin-seleccion">Seleccione un usuario para ver sus medicamentos.</p>';
+    listaMedicamentosConfig.innerHTML =
+      '<p class="mensaje-sin-seleccion">Seleccione un usuario para ver sus medicamentos.</p>';
     actualizarContador(0);
     return;
   }
 
   try {
-    const response = await fetch(BASE_URL + `medicamentos/usuario/${usuarioSeleccionadoId}`);
+    const response = await fetch(
+      BASE_URL + `medicamentos/usuario/${usuarioSeleccionadoId}`,
+    );
     if (!response.ok) {
       throw new Error(`Error HTTP: ${response.status}`);
     }
@@ -324,7 +372,9 @@ async function cargarMedicamentosUsuario() {
     const resultado = await response.json();
 
     if (!resultado.success) {
-      throw new Error(resultado.message || "No se pudieron obtener los medicamentos.");
+      throw new Error(
+        resultado.message || "No se pudieron obtener los medicamentos.",
+      );
     }
 
     medicamentosUsuario = resultado.data || [];
@@ -332,7 +382,8 @@ async function cargarMedicamentosUsuario() {
   } catch (error) {
     console.error("Error al cargar medicamentos:", error);
     medicamentosUsuario = [];
-    listaMedicamentosConfig.innerHTML = '<p class="mensaje-lista-vacia">No se pudieron cargar los medicamentos.</p>';
+    listaMedicamentosConfig.innerHTML =
+      '<p class="mensaje-lista-vacia">No se pudieron cargar los medicamentos.</p>';
     actualizarContador(0);
   }
 }
@@ -341,7 +392,8 @@ function renderizarMedicamentos() {
   listaMedicamentosConfig.innerHTML = "";
 
   if (medicamentosUsuario.length === 0) {
-    listaMedicamentosConfig.innerHTML = '<p class="mensaje-lista-vacia">Este usuario no tiene medicamentos asignados.</p>';
+    listaMedicamentosConfig.innerHTML =
+      '<p class="mensaje-lista-vacia">Este usuario no tiene medicamentos asignados.</p>';
     actualizarContador(0);
     return;
   }
@@ -378,7 +430,8 @@ function renderizarMedicamentos() {
 }
 
 function actualizarContador(cantidad) {
-  const texto = cantidad === 1 ? "medicamento asignado" : "medicamentos asignados";
+  const texto =
+    cantidad === 1 ? "medicamento asignado" : "medicamentos asignados";
   footerTotalMedicamentos.textContent = `${cantidad} ${texto}`;
 }
 
@@ -386,7 +439,10 @@ function actualizarContador(cantidad) {
    Utilidades
    ========================================================= */
 function construirNombreUsuario(usuario) {
-  return [usuario.nombre, usuario.apellido1, usuario.apellido2].filter(Boolean).join(" ").trim();
+  return [usuario.nombre, usuario.apellido1, usuario.apellido2]
+    .filter(Boolean)
+    .join(" ")
+    .trim();
 }
 
 function mostrarMensaje(texto, tipo = "warning") {

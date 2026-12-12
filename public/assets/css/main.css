@@ -1,3 +1,6 @@
+/* =========================================================
+   Tipografía
+   ========================================================= */
 @font-face {
   font-family: "Inter";
   src: url("../fonts/Inter.woff2") format("woff2");
@@ -29,6 +32,9 @@ body {
   font-variation-settings: "wght" 700;
 }
 
+/* =========================================================
+   Variables globales
+   ========================================================= */
 :root {
   --color-dia-rojo: #f5c6cb;
   --color-dia-morado: #d9c9f0;
@@ -38,6 +44,9 @@ body {
   --color-dia-blanco: #ffffff;
 }
 
+/* =========================================================
+   Reset y layout base
+   ========================================================= */
 *,
 *::before,
 *::after {
@@ -75,6 +84,9 @@ main {
   overflow: hidden;
 }
 
+/* =========================================================
+   Selectores de fecha y filtros (#dropdowns)
+   ========================================================= */
 #dropdowns {
   display: flex;
   align-items: center;
@@ -107,6 +119,9 @@ main {
   box-shadow: 0 0 0 3px rgba(55, 105, 206, 0.12);
 }
 
+/* =========================================================
+   Responsive
+   ========================================================= */
 /* En pantallas angostas la página puede desplazarse en vertical.
 El horario conserva su propio scroll interno para el calendario. */
 @media (max-width: 640px) {

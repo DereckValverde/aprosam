@@ -136,6 +136,21 @@ html[data-tema="oscuro"] #btnGuardarHorario:hover {
   color: #ffffff;
 }
 
+html[data-tema="oscuro"] #btnGuardarHorario:disabled,
+html[data-tema="oscuro"] #btnGuardarHorario:disabled:hover {
+  color: #64748b;
+  border-color: var(--dm-border);
+  background-color: var(--dm-surface-alt);
+}
+
+html[data-tema="oscuro"] .ayuda-gestos-horario {
+  color: var(--dm-text-muted);
+}
+
+html[data-tema="oscuro"] .ayuda-gestos-horario i {
+  color: var(--dm-accent);
+}
+
 html[data-tema="oscuro"] #coloresSeccion,
 html[data-tema="oscuro"] #colaboradorasSeccion,
 html[data-tema="oscuro"] #horarioTop {
@@ -571,6 +586,28 @@ html[data-tema="oscuro"] .stock-editable:focus {
   outline-color: var(--dm-accent);
 }
 
+html[data-tema="oscuro"] .control-stock.stock-agotado .stock-editable {
+  color: #fca5a5;
+  background-color: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.55);
+}
+
+html[data-tema="oscuro"] .control-stock.stock-bajo .stock-editable {
+  color: #fcd34d;
+  background-color: rgba(245, 158, 11, 0.16);
+  border-color: rgba(251, 191, 36, 0.5);
+}
+
+html[data-tema="oscuro"] .control-stock.stock-ok .stock-editable {
+  color: #86efac;
+  background-color: rgba(34, 197, 94, 0.14);
+  border-color: rgba(74, 222, 128, 0.45);
+}
+
+html[data-tema="oscuro"] .diario-vacio-mensaje {
+  color: var(--dm-text-muted);
+}
+
 html[data-tema="oscuro"] .btn-editar-producto {
   color: #60a5fa;
 }
@@ -746,6 +783,17 @@ html[data-tema="oscuro"] #btnGuardarFichaMedica:hover {
   color: #ffffff;
 }
 
+html[data-tema="oscuro"] #btnGuardarFichaMedica:disabled,
+html[data-tema="oscuro"] #btnGuardarFichaMedica:disabled:hover {
+  color: #64748b;
+  border-color: var(--dm-border);
+  background-color: var(--dm-surface-alt);
+}
+
+html[data-tema="oscuro"] .sin-usuarios-encontrados {
+  color: var(--dm-text-muted);
+}
+
 html[data-tema="oscuro"] .seccion-usuarios,
 html[data-tema="oscuro"] .seccion-ficha-medica {
   background-color: var(--dm-surface);
@@ -784,14 +832,19 @@ html[data-tema="oscuro"] .buscador-usuarios input {
 }
 
 html[data-tema="oscuro"] .caja-usuario {
-  border-color: var(--dm-border-subtle);
+  border-color: rgba(56, 189, 248, 0.35);
   background-color: var(--dm-surface-alt);
 }
 
-html[data-tema="oscuro"] .caja-usuario:hover,
-html[data-tema="oscuro"] .caja-usuario.seleccionada {
+html[data-tema="oscuro"] .caja-usuario:hover {
   background-color: var(--dm-surface-hover);
-  border-color: var(--dm-accent);
+  border-color: rgba(56, 189, 248, 0.65);
+}
+
+html[data-tema="oscuro"] .caja-usuario.seleccionada {
+  background-color: rgba(56, 189, 248, 0.16);
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
 }
 
 html[data-tema="oscuro"] .caja-usuario img {
@@ -807,7 +860,7 @@ html[data-tema="oscuro"] .apellidos {
 }
 
 html[data-tema="oscuro"] .ficha-medica-header {
-  background-color: var(--dm-surface-alt);
+  background-color: var(--dm-surface);
   border-bottom: 1px solid var(--dm-border-subtle);
 }
 
@@ -879,6 +932,36 @@ html[data-tema="oscuro"] .input-tabla-medicamento:hover {
 
 html[data-tema="oscuro"] .input-tabla-medicamento:focus {
   border-bottom-color: var(--dm-accent);
+}
+
+html[data-tema="oscuro"] .input-tabla-medicamento.campo-invalido,
+html[data-tema="oscuro"] .input-tabla-medicamento.campo-invalido:hover,
+html[data-tema="oscuro"] .input-tabla-medicamento.campo-invalido:focus {
+  border-bottom-color: #f87171;
+}
+
+html[data-tema="oscuro"] .error-campo-medicamento {
+  color: #f87171;
+}
+
+html[data-tema="oscuro"] .badge-vencido {
+  color: #fca5a5;
+  background-color: rgba(239, 68, 68, 0.18);
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+html[data-tema="oscuro"] .badge-por-vencer {
+  color: #fcd34d;
+  background-color: rgba(245, 158, 11, 0.18);
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+html[data-tema="oscuro"] .caja-tabla {
+  scrollbar-color: #475569 transparent;
+}
+
+html[data-tema="oscuro"] .caja-tabla::-webkit-scrollbar-thumb {
+  background-color: #475569;
 }
 
 html[data-tema="oscuro"] .btn-accion-medicamento {

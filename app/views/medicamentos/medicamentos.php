@@ -26,7 +26,7 @@
             <h1 class="inter-semibold">Control de Medicamentos</h1>
 
 
-            <button id="btnGuardarFichaMedica">
+            <button id="btnGuardarFichaMedica" type="button">
                 <span>Guardar ficha médica</span>
             </button>
 
@@ -85,7 +85,7 @@
                 </header>
 
                 <div class="estado-tabla-medicamentos" id="estadoTablaMedicamentos">
-                    <p>MEDICAMENTOS</p>
+                    <p id="textoEstadoMedicamentos">Seleccione un usuario y encargada</p>
                 </div>
 
                 <div class="caja-tabla oculto" id="cajaTablaMedicamentos">
@@ -106,15 +106,19 @@
                                         <input type="text" id="nombreMedicamento" class="input-tabla-medicamento" placeholder="Nombre del medicamento" aria-label="Nombre del medicamento" autocomplete="off">
                                         <div id="sugerenciasMedicamento" class="lista-sugerencias" aria-label="Sugerencias de medicamentos"></div>
                                     </div>
+                                    <span class="error-campo-medicamento" data-error-para="nombreMedicamento" role="alert"></span>
                                 </td>
                                 <td>
                                     <input type="text" id="fechaIngresoMedicamento" class="input-tabla-medicamento input-fecha-medicamento" placeholder="Fecha de ingreso" aria-label="Fecha de ingreso">
+                                    <span class="error-campo-medicamento" data-error-para="fechaIngresoMedicamento" role="alert"></span>
                                 </td>
                                 <td>
                                     <input type="text" id="fechaVencimientoMedicamento" class="input-tabla-medicamento input-fecha-medicamento" placeholder="Fecha de vencimiento" aria-label="Fecha de vencimiento">
+                                    <span class="error-campo-medicamento" data-error-para="fechaVencimientoMedicamento" role="alert"></span>
                                 </td>
                                 <td>
                                     <input type="text" id="loteMedicamento" class="input-tabla-medicamento" placeholder="Lote" aria-label="Lote">
+                                    <span class="error-campo-medicamento" data-error-para="loteMedicamento" role="alert"></span>
                                 </td>
                                 <td class="celda-acciones-medicamento">
                                     <button type="button" id="btnAgregarALista" class="btn-agregar-fila-medicamento" aria-label="Añadir a la lista del mes" title="Añadir a la lista del mes">
@@ -134,6 +138,7 @@
 </body>
 
 <script src="<?= BASE_URL ?>public/assets/js/sweetalert2.all.min.js"></script>
+<script src="<?= BASE_URL ?>public/assets/js/jspdf.umd.min.js"></script>
 <script>
     const BASE_URL = "<?= BASE_URL ?>";
 </script>

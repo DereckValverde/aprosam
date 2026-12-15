@@ -9,12 +9,96 @@ const ORDEN_CATEGORIAS_DIARIO = [
 ];
 
 const COLORES_CATEGORIAS = {
-  abarrotes: { fondo: "#fcf4d8", texto: "#8e571f" },
-  articuloslimpieza: { fondo: "#ddf9f3", texto: "#286e67" },
-  articulospersonales: { fondo: "#f1edfc", texto: "#633eaa" },
-  carnes: { fondo: "#fde9eb", texto: "#9d374f" },
-  jabones: { fondo: "#e5faeb", texto: "#39754a" },
-  verduras: { fondo: "#f0fada", texto: "#56742d" },
+  abarrotes: {
+    fondo: "#fcf4d8",
+    texto: "#8e571f",
+    fondoOscuro: "rgba(217, 119, 6, 0.22)",
+    textoOscuro: "#fcd34d",
+  },
+  articuloslimpieza: {
+    fondo: "#ddf9f3",
+    texto: "#1f6f66",
+    fondoOscuro: "rgba(20, 184, 166, 0.22)",
+    textoOscuro: "#5eead4",
+  },
+  articulospersonales: {
+    fondo: "#f1edfc",
+    texto: "#633eaa",
+    fondoOscuro: "rgba(139, 92, 246, 0.24)",
+    textoOscuro: "#c4b5fd",
+  },
+  carnes: {
+    fondo: "#fde9eb",
+    texto: "#9d374f",
+    fondoOscuro: "rgba(244, 63, 94, 0.22)",
+    textoOscuro: "#fda4af",
+  },
+  jabones: {
+    fondo: "#e5faeb",
+    texto: "#286e43",
+    fondoOscuro: "rgba(34, 197, 94, 0.22)",
+    textoOscuro: "#86efac",
+  },
+  verduras: {
+    fondo: "#f0fada",
+    texto: "#4d6b26",
+    fondoOscuro: "rgba(132, 204, 22, 0.22)",
+    textoOscuro: "#bef264",
+  },
+  lacteos: {
+    fondo: "#e6f2fe",
+    texto: "#1d5b96",
+    fondoOscuro: "rgba(59, 130, 246, 0.22)",
+    textoOscuro: "#93c5fd",
+  },
+  bebidas: {
+    fondo: "#e0f7fa",
+    texto: "#0e6b7c",
+    fondoOscuro: "rgba(6, 182, 212, 0.22)",
+    textoOscuro: "#67e8f9",
+  },
+  panaderia: {
+    fondo: "#ffedd5",
+    texto: "#a64b17",
+    fondoOscuro: "rgba(249, 115, 22, 0.22)",
+    textoOscuro: "#fdba74",
+  },
+  frutas: {
+    fondo: "#fee2e2",
+    texto: "#b4232c",
+    fondoOscuro: "rgba(239, 68, 68, 0.22)",
+    textoOscuro: "#fca5a5",
+  },
+  granos: {
+    fondo: "#fef9c3",
+    texto: "#856404",
+    fondoOscuro: "rgba(234, 179, 8, 0.22)",
+    textoOscuro: "#fde047",
+  },
+  congelados: {
+    fondo: "#e0e7ff",
+    texto: "#3730a3",
+    fondoOscuro: "rgba(99, 102, 241, 0.24)",
+    textoOscuro: "#a5b4fc",
+  },
+  condimentos: {
+    fondo: "#fae8ff",
+    texto: "#86198f",
+    fondoOscuro: "rgba(217, 70, 239, 0.22)",
+    textoOscuro: "#f0abfc",
+  },
+  papeleria: {
+    fondo: "#e2e8f0",
+    texto: "#334155",
+    fondoOscuro: "rgba(148, 163, 184, 0.24)",
+    textoOscuro: "#cbd5e1",
+  },
+  otros: {
+    fondo: "#fce7f3",
+    texto: "#9d174d",
+    fondoOscuro: "rgba(236, 72, 153, 0.22)",
+    textoOscuro: "#f9a8d4",
+  },
 };
 
 /* =========================================================
@@ -79,17 +163,6 @@ function normalizarTexto(valor) {
 
 function claveCategoria(nombre) {
   return normalizarTexto(nombre).replace(/\s/g, "");
-}
-
-function claseEstadoStock(actual, ideal) {
-  const stockActual = Number(actual);
-  const stockIdeal = Number(ideal);
-
-  if (stockIdeal <= 0 || stockActual >= stockIdeal) {
-    return "stock-ok";
-  }
-
-  return stockActual <= 0 ? "stock-agotado" : "stock-bajo";
 }
 
 function preseleccionarFechaActual() {
@@ -781,19 +854,21 @@ function renderProductos() {
       const color = colorCategoria(producto.nombre_categoria);
       const stock = Number(producto.stock_actual);
       const ideal = Number(producto.stock_ideal);
-      const estadoStock = claseEstadoStock(stock, ideal);
 
       return `
         <tr data-id="${escaparHTML(producto.idProducto)}" data-stock-ideal="${ideal}">
             <td data-label="Producto"><span class="nombre-producto">${escaparHTML(producto.nombre_producto)}</span></td>
             <td class="centrado" data-label="Categoría">
-                <span class="etiqueta-categoria" style="color: ${color.texto};">
+                <span
+                    class="etiqueta-categoria"
+                    style="--cat-bg: ${color.fondo}; --cat-color: ${color.texto}; --cat-bg-dark: ${color.fondoOscuro}; --cat-color-dark: ${color.textoOscuro};"
+                >
                     ${escaparHTML(producto.nombre_categoria)}
                 </span>
             </td>
             <td class="centrado" data-label="Proveedor">${escaparHTML(producto.nombre_distribuidora)}</td>
             <td class="centrado" data-label="Existencias actuales">
-                <div class="control-stock ${estadoStock}">
+                <div class="control-stock">
                     <button type="button" class="btn-ajustar-stock" data-delta="-1" title="Restar 1" ${stock <= 0 ? "disabled" : ""}>−</button>
                     <input
                         type="number"
@@ -1165,13 +1240,6 @@ function actualizarFilaStock(fila, stock, input = null) {
 
   if (botonRestar) {
     botonRestar.disabled = Number(stock) <= 0;
-  }
-
-  const controlStock = fila.querySelector(".control-stock");
-  if (controlStock) {
-    const ideal = Number(fila.dataset.stockIdeal ?? 0);
-    controlStock.classList.remove("stock-agotado", "stock-bajo", "stock-ok");
-    controlStock.classList.add(claseEstadoStock(stock, ideal));
   }
 }
 

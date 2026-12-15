@@ -218,8 +218,9 @@ html[data-tema="oscuro"] .cajaNombre span {
   color: var(--dm-text);
 }
 
-html[data-tema="oscuro"] .cajaNombre img {
-  border-color: var(--dm-border);
+html[data-tema="oscuro"] .avatar-colaboradora-horario {
+  background-color: var(--avatar-bg-dark, rgba(35, 134, 83, 0.22));
+  color: var(--avatar-color-dark, #4ade80);
 }
 
 html[data-tema="oscuro"] .cajaFiltro {
@@ -560,7 +561,8 @@ html[data-tema="oscuro"] .nombre-producto {
 }
 
 html[data-tema="oscuro"] .etiqueta-categoria {
-  filter: brightness(1.75) saturate(1.15);
+  background-color: var(--cat-bg-dark, rgba(35, 134, 83, 0.2));
+  color: var(--cat-color-dark, #4ade80);
 }
 
 html[data-tema="oscuro"] .btn-ajustar-stock {
@@ -584,24 +586,6 @@ html[data-tema="oscuro"] .stock-editable {
 html[data-tema="oscuro"] .stock-editable:focus {
   border-color: var(--dm-accent);
   outline-color: var(--dm-accent);
-}
-
-html[data-tema="oscuro"] .control-stock.stock-agotado .stock-editable {
-  color: #fca5a5;
-  background-color: rgba(239, 68, 68, 0.16);
-  border-color: rgba(248, 113, 113, 0.55);
-}
-
-html[data-tema="oscuro"] .control-stock.stock-bajo .stock-editable {
-  color: #fcd34d;
-  background-color: rgba(245, 158, 11, 0.16);
-  border-color: rgba(251, 191, 36, 0.5);
-}
-
-html[data-tema="oscuro"] .control-stock.stock-ok .stock-editable {
-  color: #86efac;
-  background-color: rgba(34, 197, 94, 0.14);
-  border-color: rgba(74, 222, 128, 0.45);
 }
 
 html[data-tema="oscuro"] .diario-vacio-mensaje {
@@ -851,8 +835,9 @@ html[data-tema="oscuro"] .caja-usuario.seleccionada {
   box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
 }
 
-html[data-tema="oscuro"] .caja-usuario img {
-  border-color: var(--dm-border);
+html[data-tema="oscuro"] .avatar-usuario {
+  background-color: var(--avatar-bg-dark, rgba(35, 134, 83, 0.22));
+  color: var(--avatar-color-dark, #4ade80);
 }
 
 html[data-tema="oscuro"] .nombre {
@@ -868,7 +853,14 @@ html[data-tema="oscuro"] .ficha-medica-header {
   border-bottom: 1px solid var(--dm-border-subtle);
 }
 
-html[data-tema="oscuro"] .header-info-usuario img {
+html[data-tema="oscuro"] .avatar-usuario-header {
+  background-color: var(--avatar-bg-dark, var(--dm-surface-alt));
+  color: var(--avatar-color-dark, var(--dm-text-muted));
+}
+
+html[data-tema="oscuro"] .avatar-usuario-header.sin-usuario {
+  background-color: var(--dm-surface-alt);
+  color: #64748b;
   border-color: var(--dm-border);
 }
 
@@ -891,6 +883,12 @@ html[data-tema="oscuro"] .dropdown-colaboradoras select {
   background-color: var(--dm-input);
   border-color: var(--dm-border);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m2 5 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+html[data-tema="oscuro"] .dropdown-colaboradoras select:disabled {
+  background-color: var(--dm-surface-alt);
+  border-color: var(--dm-border-subtle);
+  color: #64748b;
 }
 
 html[data-tema="oscuro"] .estado-tabla-medicamentos p {
@@ -1149,9 +1147,42 @@ html[data-tema="oscuro"] .content p {
   color: var(--dm-text-muted);
 }
 
+html[data-tema="oscuro"] .tabs-bar-config {
+  border-bottom-color: var(--dm-border);
+}
+
+html[data-tema="oscuro"] .tab-config-btn {
+  color: var(--dm-text-muted);
+}
+
+html[data-tema="oscuro"] .tab-config-btn:hover {
+  color: var(--dm-text);
+}
+
+html[data-tema="oscuro"] .tab-config-btn.activa {
+  color: var(--dm-accent);
+}
+
+html[data-tema="oscuro"] .tab-config-btn.activa::after {
+  background-color: var(--dm-accent);
+}
+
+html[data-tema="oscuro"] .tab-contador {
+  background-color: var(--dm-surface-alt);
+  color: var(--dm-text-muted);
+}
+
+html[data-tema="oscuro"] .tab-config-btn.activa .tab-contador {
+  background-color: var(--dm-accent-bg);
+  color: var(--dm-accent);
+}
+
 html[data-tema="oscuro"] .contenedor-colaboradoras,
 html[data-tema="oscuro"] .contenedor-categorias,
-html[data-tema="oscuro"] .contenedor-medicamentos-config {
+html[data-tema="oscuro"] .contenedor-proveedores,
+html[data-tema="oscuro"] .contenedor-productos,
+html[data-tema="oscuro"] .contenedor-medicamentos-config,
+html[data-tema="oscuro"] .contenedor-usuarios-config {
   background-color: var(--dm-surface);
   border-color: var(--dm-border-subtle);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
@@ -1159,16 +1190,25 @@ html[data-tema="oscuro"] .contenedor-medicamentos-config {
 
 html[data-tema="oscuro"] .colaboradoras-header h2,
 html[data-tema="oscuro"] .categorias-header h2,
-html[data-tema="oscuro"] .medicamentos-config-header h2 {
+html[data-tema="oscuro"] .proveedores-header h2,
+html[data-tema="oscuro"] .productos-header h2,
+html[data-tema="oscuro"] .medicamentos-config-header h2,
+html[data-tema="oscuro"] .usuarios-config-header h2 {
   color: var(--dm-text);
 }
 
 html[data-tema="oscuro"] .colaboradoras-header p,
 html[data-tema="oscuro"] .categorias-header p,
+html[data-tema="oscuro"] .proveedores-header p,
+html[data-tema="oscuro"] .productos-header p,
 html[data-tema="oscuro"] .medicamentos-config-header p,
+html[data-tema="oscuro"] .usuarios-config-header p,
 html[data-tema="oscuro"] .colaboradoras-footer,
 html[data-tema="oscuro"] .categorias-footer,
+html[data-tema="oscuro"] .proveedores-footer,
+html[data-tema="oscuro"] .productos-footer,
 html[data-tema="oscuro"] .medicamentos-config-footer,
+html[data-tema="oscuro"] .usuarios-config-footer,
 html[data-tema="oscuro"] .mensaje-sin-seleccion,
 html[data-tema="oscuro"] .mensaje-lista-vacia {
   color: var(--dm-text-muted);
@@ -1176,39 +1216,163 @@ html[data-tema="oscuro"] .mensaje-lista-vacia {
 
 html[data-tema="oscuro"] .colaboradoras-footer,
 html[data-tema="oscuro"] .categorias-footer,
-html[data-tema="oscuro"] .medicamentos-config-footer {
+html[data-tema="oscuro"] .proveedores-footer,
+html[data-tema="oscuro"] .productos-footer,
+html[data-tema="oscuro"] .medicamentos-config-footer,
+html[data-tema="oscuro"] .usuarios-config-footer {
   border-top-color: var(--dm-border-subtle);
+}
+
+html[data-tema="oscuro"] .buscador-productos-config,
+html[data-tema="oscuro"] .buscador-usuarios-config {
+  background-color: var(--dm-input);
+  border-color: var(--dm-border);
+}
+
+html[data-tema="oscuro"] .buscador-productos-config:focus-within,
+html[data-tema="oscuro"] .buscador-usuarios-config:focus-within {
+  background-color: var(--dm-input);
+  border-color: var(--dm-accent);
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
+}
+
+html[data-tema="oscuro"] .buscador-productos-config i,
+html[data-tema="oscuro"] .buscador-usuarios-config i {
+  color: var(--dm-text-muted);
+}
+
+html[data-tema="oscuro"] .buscador-productos-config input,
+html[data-tema="oscuro"] .buscador-usuarios-config input {
+  color: var(--dm-text);
+}
+
+html[data-tema="oscuro"] .btn-limpiar-input:hover {
+  background-color: var(--dm-surface-hover);
+  color: var(--dm-text);
+}
+
+html[data-tema="oscuro"] .filtro-select-config {
+  color: var(--dm-text);
+  background-color: var(--dm-input);
+  border-color: var(--dm-border);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m2 5 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+html[data-tema="oscuro"] .btn-limpiar-filtros-config {
+  background-color: var(--dm-surface-alt);
+  border-color: var(--dm-border);
+  color: var(--dm-text-secondary);
+}
+
+html[data-tema="oscuro"] .btn-limpiar-filtros-config:hover {
+  background-color: var(--dm-surface-hover);
+  color: var(--dm-text);
+}
+
+html[data-tema="oscuro"] .tabla-productos-config-wrap {
+  border-color: var(--dm-border-subtle);
+  scrollbar-color: #475569 transparent;
+}
+
+html[data-tema="oscuro"] .tabla-productos-config-wrap::-webkit-scrollbar-thumb {
+  background-color: #475569;
+}
+
+html[data-tema="oscuro"] .tabla-productos-config thead th {
+  background-color: var(--dm-surface-alt);
+  border-bottom-color: var(--dm-border);
+  color: var(--dm-text-secondary);
+}
+
+html[data-tema="oscuro"] .btn-orden-config:hover {
+  color: var(--dm-text);
+}
+
+html[data-tema="oscuro"] .icono-orden-config {
+  color: var(--dm-accent);
+}
+
+html[data-tema="oscuro"] .tabla-productos-config tbody tr {
+  border-bottom-color: var(--dm-border-subtle);
+}
+
+html[data-tema="oscuro"] .tabla-productos-config tbody tr:hover {
+  background-color: var(--dm-surface-hover);
+}
+
+html[data-tema="oscuro"] .tabla-productos-config tbody td {
+  color: var(--dm-text-secondary);
+}
+
+html[data-tema="oscuro"] .celda-nombre-producto {
+  color: var(--dm-text);
+}
+
+html[data-tema="oscuro"] .pill-categoria-config {
+  background-color: var(--cat-bg-dark, rgba(35, 134, 83, 0.2));
+  color: var(--cat-color-dark, #4ade80);
+}
+
+html[data-tema="oscuro"] .celda-stock-config,
+html[data-tema="oscuro"] .celda-ideal-config {
+  color: var(--dm-text-muted);
 }
 
 html[data-tema="oscuro"] .colaboradora,
 html[data-tema="oscuro"] .categoria,
-html[data-tema="oscuro"] .medicamento-item {
+html[data-tema="oscuro"] .proveedor-item,
+html[data-tema="oscuro"] .producto-config,
+html[data-tema="oscuro"] .medicamento-item,
+html[data-tema="oscuro"] .usuario-item {
   background-color: var(--dm-surface-alt);
   border-color: var(--dm-border-subtle);
 }
 
 html[data-tema="oscuro"] .colaboradora:hover,
 html[data-tema="oscuro"] .categoria:hover,
-html[data-tema="oscuro"] .medicamento-item:hover {
+html[data-tema="oscuro"] .proveedor-item:hover,
+html[data-tema="oscuro"] .producto-config:hover,
+html[data-tema="oscuro"] .medicamento-item:hover,
+html[data-tema="oscuro"] .usuario-item:hover {
   background-color: var(--dm-surface-hover);
   border-color: var(--dm-border);
 }
 
-html[data-tema="oscuro"] .avatar-colaboradora,
-html[data-tema="oscuro"] .avatar-categoria,
+html[data-tema="oscuro"] .avatar-producto,
 html[data-tema="oscuro"] .avatar-medicamento {
   background-color: rgba(35, 134, 83, 0.22);
   color: #4ade80;
 }
 
+html[data-tema="oscuro"] .avatar-colaboradora,
+html[data-tema="oscuro"] .avatar-usuario-config {
+  background-color: var(--avatar-bg-dark, rgba(35, 134, 83, 0.22));
+  color: var(--avatar-color-dark, #4ade80);
+}
+
+html[data-tema="oscuro"] .avatar-categoria {
+  background-color: var(--cat-bg-dark, rgba(35, 134, 83, 0.22));
+  color: var(--cat-color-dark, #4ade80);
+}
+
+html[data-tema="oscuro"] .avatar-proveedor {
+  background-color: var(--dm-accent-bg);
+  color: var(--dm-accent);
+}
+
 html[data-tema="oscuro"] .nombre-colaboradora,
 html[data-tema="oscuro"] .nombre-categoria,
-html[data-tema="oscuro"] .nombre-medicamento-config {
+html[data-tema="oscuro"] .nombre-proveedor,
+html[data-tema="oscuro"] .nombre-producto-config,
+html[data-tema="oscuro"] .nombre-medicamento-config,
+html[data-tema="oscuro"] .nombre-usuario-config {
   color: var(--dm-text);
 }
 
 html[data-tema="oscuro"] .apellido-colaboradora,
+html[data-tema="oscuro"] .meta-producto-config,
 html[data-tema="oscuro"] .meta-medicamento,
+html[data-tema="oscuro"] .meta-usuario-config,
 html[data-tema="oscuro"] .selector-usuario-config span {
   color: var(--dm-text-muted);
 }
@@ -1217,6 +1381,14 @@ html[data-tema="oscuro"] .selector-usuario-config select {
   color: var(--dm-text);
   background-color: var(--dm-input);
   border-color: var(--dm-border);
+}
+
+html[data-tema="oscuro"] .btn-ver-medicamentos {
+  color: #4ade80;
+}
+
+html[data-tema="oscuro"] .btn-ver-medicamentos:hover {
+  background-color: rgba(35, 134, 83, 0.22);
 }
 
 html[data-tema="oscuro"] .btn-editar {
@@ -1238,7 +1410,16 @@ html[data-tema="oscuro"] .btn-eliminar:hover {
 /* Modales de configuraciones */
 html[data-tema="oscuro"] .modal-overlay-edit,
 html[data-tema="oscuro"] .modal-overlay-create,
-html[data-tema="oscuro"] .modal-overlay-eliminar {
+html[data-tema="oscuro"] .modal-overlay-eliminar,
+html[data-tema="oscuro"] .modal-overlay-producto-edit,
+html[data-tema="oscuro"] .modal-overlay-producto-create,
+html[data-tema="oscuro"] .modal-overlay-producto-eliminar,
+html[data-tema="oscuro"] .modal-overlay-proveedor-edit,
+html[data-tema="oscuro"] .modal-overlay-proveedor-create,
+html[data-tema="oscuro"] .modal-overlay-proveedor-eliminar,
+html[data-tema="oscuro"] .modal-overlay-usuario-edit,
+html[data-tema="oscuro"] .modal-overlay-usuario-create,
+html[data-tema="oscuro"] .modal-overlay-usuario-eliminar {
   background-color: rgba(2, 6, 23, 0.72);
 }
 
@@ -1248,9 +1429,18 @@ html[data-tema="oscuro"] .modal-eliminar-colaboradora,
 html[data-tema="oscuro"] .modal-editar-categoria,
 html[data-tema="oscuro"] .modal-crear-categoria,
 html[data-tema="oscuro"] .modal-eliminar-categoria,
+html[data-tema="oscuro"] .modal-editar-proveedor,
+html[data-tema="oscuro"] .modal-crear-proveedor,
+html[data-tema="oscuro"] .modal-eliminar-proveedor,
+html[data-tema="oscuro"] .modal-editar-producto-config,
+html[data-tema="oscuro"] .modal-crear-producto-config,
+html[data-tema="oscuro"] .modal-eliminar-producto-config,
 html[data-tema="oscuro"] .modal-editar-medicamento,
 html[data-tema="oscuro"] .modal-crear-medicamento,
-html[data-tema="oscuro"] .modal-eliminar-medicamento {
+html[data-tema="oscuro"] .modal-eliminar-medicamento,
+html[data-tema="oscuro"] .modal-editar-usuario,
+html[data-tema="oscuro"] .modal-crear-usuario,
+html[data-tema="oscuro"] .modal-eliminar-usuario {
   background: var(--dm-surface);
   border: 1px solid var(--dm-border);
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
@@ -1273,8 +1463,14 @@ html[data-tema="oscuro"] .modal-editar-colaboradora label,
 html[data-tema="oscuro"] .modal-crear-colaboradora label,
 html[data-tema="oscuro"] .modal-editar-categoria label,
 html[data-tema="oscuro"] .modal-crear-categoria label,
+html[data-tema="oscuro"] .modal-editar-proveedor label,
+html[data-tema="oscuro"] .modal-crear-proveedor label,
+html[data-tema="oscuro"] .modal-editar-producto-config label,
+html[data-tema="oscuro"] .modal-crear-producto-config label,
 html[data-tema="oscuro"] .modal-editar-medicamento label,
-html[data-tema="oscuro"] .modal-crear-medicamento label {
+html[data-tema="oscuro"] .modal-crear-medicamento label,
+html[data-tema="oscuro"] .modal-editar-usuario label,
+html[data-tema="oscuro"] .modal-crear-usuario label {
   color: var(--dm-text-secondary);
 }
 
@@ -1286,8 +1482,18 @@ html[data-tema="oscuro"] .modal-editar-categoria input[type="text"],
 html[data-tema="oscuro"] .modal-editar-categoria select,
 html[data-tema="oscuro"] .modal-crear-categoria input[type="text"],
 html[data-tema="oscuro"] .modal-crear-categoria select,
+html[data-tema="oscuro"] .modal-editar-proveedor input[type="text"],
+html[data-tema="oscuro"] .modal-crear-proveedor input[type="text"],
+html[data-tema="oscuro"] .modal-editar-producto-config input[type="text"],
+html[data-tema="oscuro"] .modal-editar-producto-config input[type="number"],
+html[data-tema="oscuro"] .modal-editar-producto-config select,
+html[data-tema="oscuro"] .modal-crear-producto-config input[type="text"],
+html[data-tema="oscuro"] .modal-crear-producto-config input[type="number"],
+html[data-tema="oscuro"] .modal-crear-producto-config select,
 html[data-tema="oscuro"] .modal-editar-medicamento input[type="text"],
-html[data-tema="oscuro"] .modal-crear-medicamento input[type="text"] {
+html[data-tema="oscuro"] .modal-crear-medicamento input[type="text"],
+html[data-tema="oscuro"] .modal-editar-usuario input[type="text"],
+html[data-tema="oscuro"] .modal-crear-usuario input[type="text"] {
   background-color: var(--dm-input);
   border-color: var(--dm-border);
   color: var(--dm-text);
@@ -1301,8 +1507,18 @@ html[data-tema="oscuro"] .modal-editar-categoria input[type="text"]:focus,
 html[data-tema="oscuro"] .modal-editar-categoria select:focus,
 html[data-tema="oscuro"] .modal-crear-categoria input[type="text"]:focus,
 html[data-tema="oscuro"] .modal-crear-categoria select:focus,
+html[data-tema="oscuro"] .modal-editar-proveedor input[type="text"]:focus,
+html[data-tema="oscuro"] .modal-crear-proveedor input[type="text"]:focus,
+html[data-tema="oscuro"] .modal-editar-producto-config input[type="text"]:focus,
+html[data-tema="oscuro"] .modal-editar-producto-config input[type="number"]:focus,
+html[data-tema="oscuro"] .modal-editar-producto-config select:focus,
+html[data-tema="oscuro"] .modal-crear-producto-config input[type="text"]:focus,
+html[data-tema="oscuro"] .modal-crear-producto-config input[type="number"]:focus,
+html[data-tema="oscuro"] .modal-crear-producto-config select:focus,
 html[data-tema="oscuro"] .modal-editar-medicamento input[type="text"]:focus,
-html[data-tema="oscuro"] .modal-crear-medicamento input[type="text"]:focus {
+html[data-tema="oscuro"] .modal-crear-medicamento input[type="text"]:focus,
+html[data-tema="oscuro"] .modal-editar-usuario input[type="text"]:focus,
+html[data-tema="oscuro"] .modal-crear-usuario input[type="text"]:focus {
   background-color: var(--dm-input);
   border-color: var(--dm-accent);
   box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
@@ -1367,21 +1583,30 @@ html[data-tema="oscuro"] #listaColaboradoras::-webkit-scrollbar-thumb,
 html[data-tema="oscuro"] #horarioVista::-webkit-scrollbar-thumb,
 html[data-tema="oscuro"] .lista-usuarios::-webkit-scrollbar-thumb,
 html[data-tema="oscuro"] .lista-medicamentos-config::-webkit-scrollbar-thumb,
+html[data-tema="oscuro"] .lista-usuarios-config::-webkit-scrollbar-thumb,
 html[data-tema="oscuro"] .lista-colaboradoras::-webkit-scrollbar-thumb,
-html[data-tema="oscuro"] .lista-categorias::-webkit-scrollbar-thumb {
+html[data-tema="oscuro"] .lista-categorias::-webkit-scrollbar-thumb,
+html[data-tema="oscuro"] .lista-proveedores::-webkit-scrollbar-thumb,
+html[data-tema="oscuro"] .lista-productos::-webkit-scrollbar-thumb {
   background-color: #475569;
 }
 
 html[data-tema="oscuro"] #listaColaboradoras::-webkit-scrollbar-thumb:hover,
 html[data-tema="oscuro"] #horarioVista::-webkit-scrollbar-thumb:hover,
 html[data-tema="oscuro"] .lista-usuarios::-webkit-scrollbar-thumb:hover,
-html[data-tema="oscuro"] .lista-medicamentos-config::-webkit-scrollbar-thumb:hover {
+html[data-tema="oscuro"] .lista-medicamentos-config::-webkit-scrollbar-thumb:hover,
+html[data-tema="oscuro"] .lista-usuarios-config::-webkit-scrollbar-thumb:hover,
+html[data-tema="oscuro"] .lista-proveedores::-webkit-scrollbar-thumb:hover,
+html[data-tema="oscuro"] .lista-productos::-webkit-scrollbar-thumb:hover {
   background-color: #64748b;
 }
 
 html[data-tema="oscuro"] .lista-usuarios,
 html[data-tema="oscuro"] .lista-colaboradoras,
 html[data-tema="oscuro"] .lista-categorias,
-html[data-tema="oscuro"] .lista-medicamentos-config {
+html[data-tema="oscuro"] .lista-proveedores,
+html[data-tema="oscuro"] .lista-productos,
+html[data-tema="oscuro"] .lista-medicamentos-config,
+html[data-tema="oscuro"] .lista-usuarios-config {
   scrollbar-color: #475569 transparent;
 }

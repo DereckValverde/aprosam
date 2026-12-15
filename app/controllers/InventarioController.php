@@ -323,4 +323,106 @@ class InventarioController
             ]);
         }
     }
+
+    public function apiCrearDistribuidora()
+    {
+        header('Content-Type: application/json');
+
+        $datos = json_decode(file_get_contents('php://input'), true);
+
+        if (!is_array($datos)) {
+            $datos = $_POST;
+        }
+
+        if (empty(trim($datos['nombre'] ?? ''))) {
+            http_response_code(400);
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'El nombre del proveedor es obligatorio.'
+            ]);
+
+            return;
+        }
+
+        if ($this->inventarioModel->crearDistribuidora($datos)) {
+            echo json_encode([
+                'success' => true,
+                'message' => 'Proveedor creado correctamente.'
+            ]);
+        } else {
+            http_response_code(500);
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'Error al crear el proveedor.'
+            ]);
+        }
+    }
+
+    public function apiActualizarDistribuidora($idDistribuidora)
+    {
+        header('Content-Type: application/json');
+
+        $datos = json_decode(file_get_contents('php://input'), true);
+
+        if (!is_array($datos)) {
+            $datos = $_POST;
+        }
+
+        if (empty(trim($datos['nombre'] ?? ''))) {
+            http_response_code(400);
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'El nombre del proveedor es obligatorio.'
+            ]);
+
+            return;
+        }
+
+        if ($this->inventarioModel->actualizarDistribuidora($idDistribuidora, $datos)) {
+            echo json_encode([
+                'success' => true,
+                'message' => 'Proveedor actualizado correctamente.'
+            ]);
+        } else {
+            http_response_code(500);
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'Error al actualizar el proveedor.'
+            ]);
+        }
+    }
+
+    public function apiEliminarDistribuidora($idDistribuidora)
+    {
+        header('Content-Type: application/json');
+
+        if ($this->inventarioModel->distribuidoraTieneProductos($idDistribuidora)) {
+            http_response_code(409);
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'No se puede eliminar un proveedor que tiene productos asociados.'
+            ]);
+
+            return;
+        }
+
+        if ($this->inventarioModel->eliminarDistribuidora($idDistribuidora)) {
+            echo json_encode([
+                'success' => true,
+                'message' => 'Proveedor eliminado correctamente.'
+            ]);
+        } else {
+            http_response_code(500);
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'Error al eliminar el proveedor.'
+            ]);
+        }
+    }
 }

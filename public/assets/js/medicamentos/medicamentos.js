@@ -1,4 +1,40 @@
 /* =========================================================
+   Configuración
+   ========================================================= */
+const COLORES_USUARIOS = [
+  { fondo: "#fcf4d8", texto: "#8e571f", fondoOscuro: "rgba(217, 119, 6, 0.22)", textoOscuro: "#fcd34d" },
+  { fondo: "#ddf9f3", texto: "#1f6f66", fondoOscuro: "rgba(20, 184, 166, 0.22)", textoOscuro: "#5eead4" },
+  { fondo: "#f1edfc", texto: "#633eaa", fondoOscuro: "rgba(139, 92, 246, 0.24)", textoOscuro: "#c4b5fd" },
+  { fondo: "#fde9eb", texto: "#9d374f", fondoOscuro: "rgba(244, 63, 94, 0.22)", textoOscuro: "#fda4af" },
+  { fondo: "#e5faeb", texto: "#286e43", fondoOscuro: "rgba(34, 197, 94, 0.22)", textoOscuro: "#86efac" },
+  { fondo: "#f0fada", texto: "#4d6b26", fondoOscuro: "rgba(132, 204, 22, 0.22)", textoOscuro: "#bef264" },
+  { fondo: "#e6f2fe", texto: "#1d5b96", fondoOscuro: "rgba(59, 130, 246, 0.22)", textoOscuro: "#93c5fd" },
+  { fondo: "#e0f7fa", texto: "#0e6b7c", fondoOscuro: "rgba(6, 182, 212, 0.22)", textoOscuro: "#67e8f9" },
+  { fondo: "#ffedd5", texto: "#a64b17", fondoOscuro: "rgba(249, 115, 22, 0.22)", textoOscuro: "#fdba74" },
+  { fondo: "#fee2e2", texto: "#b4232c", fondoOscuro: "rgba(239, 68, 68, 0.22)", textoOscuro: "#fca5a5" },
+  { fondo: "#fef9c3", texto: "#856404", fondoOscuro: "rgba(234, 179, 8, 0.22)", textoOscuro: "#fde047" },
+  { fondo: "#e0e7ff", texto: "#3730a3", fondoOscuro: "rgba(99, 102, 241, 0.24)", textoOscuro: "#a5b4fc" },
+  { fondo: "#fae8ff", texto: "#86198f", fondoOscuro: "rgba(217, 70, 239, 0.22)", textoOscuro: "#f0abfc" },
+  { fondo: "#e2e8f0", texto: "#334155", fondoOscuro: "rgba(148, 163, 184, 0.24)", textoOscuro: "#cbd5e1" },
+  { fondo: "#fce7f3", texto: "#9d174d", fondoOscuro: "rgba(236, 72, 153, 0.22)", textoOscuro: "#f9a8d4" },
+  { fondo: "#ccfbf1", texto: "#115e59", fondoOscuro: "rgba(13, 148, 136, 0.24)", textoOscuro: "#2dd4bf" },
+  { fondo: "#fef3c7", texto: "#92400e", fondoOscuro: "rgba(245, 158, 11, 0.22)", textoOscuro: "#fbbf24" },
+  { fondo: "#ede9fe", texto: "#5b21b6", fondoOscuro: "rgba(124, 58, 237, 0.24)", textoOscuro: "#ddd6fe" },
+  { fondo: "#dcfce7", texto: "#166534", fondoOscuro: "rgba(22, 163, 74, 0.24)", textoOscuro: "#4ade80" },
+  { fondo: "#dbeafe", texto: "#1e40af", fondoOscuro: "rgba(37, 99, 235, 0.24)", textoOscuro: "#60a5fa" },
+  { fondo: "#f3e8ff", texto: "#6b21a8", fondoOscuro: "rgba(168, 85, 247, 0.24)", textoOscuro: "#d8b4fe" },
+  { fondo: "#ffe4e6", texto: "#be123c", fondoOscuro: "rgba(225, 29, 72, 0.22)", textoOscuro: "#fda4af" },
+  { fondo: "#ecfccb", texto: "#3f6212", fondoOscuro: "rgba(101, 163, 13, 0.24)", textoOscuro: "#bef264" },
+  { fondo: "#e0f2fe", texto: "#0369a1", fondoOscuro: "rgba(2, 132, 199, 0.24)", textoOscuro: "#7dd3fc" },
+  { fondo: "#fef2f2", texto: "#991b1b", fondoOscuro: "rgba(185, 28, 28, 0.24)", textoOscuro: "#fca5a5" },
+  { fondo: "#f5f3ff", texto: "#4c1d95", fondoOscuro: "rgba(109, 40, 217, 0.24)", textoOscuro: "#c4b5fd" },
+  { fondo: "#ecfdf5", texto: "#065f46", fondoOscuro: "rgba(5, 150, 105, 0.24)", textoOscuro: "#6ee7b7" },
+  { fondo: "#fff7ed", texto: "#9a3412", fondoOscuro: "rgba(234, 88, 12, 0.22)", textoOscuro: "#fdba74" },
+  { fondo: "#f0f9ff", texto: "#075985", fondoOscuro: "rgba(3, 105, 161, 0.24)", textoOscuro: "#38bdf8" },
+  { fondo: "#fdf4ff", texto: "#701a75", fondoOscuro: "rgba(192, 38, 211, 0.22)", textoOscuro: "#e879f9" },
+];
+
+/* =========================================================
    Estado
    ========================================================= */
 var usuarioSeleccionado = null;
@@ -12,6 +48,7 @@ var guardandoFicha = false;
 const dropdown = document.getElementById("dropdown");
 const listaUsuarios = document.querySelector(".lista-usuarios");
 const nombreUsuario = document.querySelector(".nombre-usuario");
+const avatarUsuarioHeader = document.getElementById("avatarUsuarioHeader");
 const inputBuscarUsuario = document.getElementById("buscarUsuario");
 const btnGuardarFichaMedica = document.getElementById("btnGuardarFichaMedica");
 
@@ -207,6 +244,7 @@ function detectarUsuarioSeleccionado() {
     const apellidos =
       cajaUsuario.querySelector(".apellidos")?.textContent || "";
     nombreUsuario.textContent = `${nombre} ${apellidos}`.trim();
+    actualizarAvatarHeader(nombre, apellidos);
 
     reiniciarFichaMedicamentos();
     await cargarMedicamentosUsuario();
@@ -460,6 +498,46 @@ async function cargarDropdownColaboradoras() {
   });
 }
 
+function obtenerColorUsuario(textoCompleto) {
+  const clave = normalizarBusqueda(textoCompleto).replace(/[^a-z0-9]/g, "");
+
+  let hash = 0;
+  for (const caracter of clave) {
+    hash = (hash * 31 + caracter.charCodeAt(0)) % 100000;
+  }
+
+  return COLORES_USUARIOS[hash % COLORES_USUARIOS.length];
+}
+
+function obtenerInicialesUsuario(nombre, apellidos) {
+  const primera = String(nombre ?? "").trim().charAt(0).toUpperCase();
+  const segunda = String(apellidos ?? "").trim().charAt(0).toUpperCase();
+  return `${primera}${segunda}` || "U";
+}
+
+function actualizarAvatarHeader(nombre, apellidos) {
+  if (!avatarUsuarioHeader) return;
+
+  const nombreCompleto = `${nombre} ${apellidos}`.trim();
+  if (!nombreCompleto) {
+    avatarUsuarioHeader.classList.add("sin-usuario");
+    avatarUsuarioHeader.innerHTML = '<i class="bi bi-person"></i>';
+    avatarUsuarioHeader.style.removeProperty("--avatar-bg");
+    avatarUsuarioHeader.style.removeProperty("--avatar-color");
+    avatarUsuarioHeader.style.removeProperty("--avatar-bg-dark");
+    avatarUsuarioHeader.style.removeProperty("--avatar-color-dark");
+    return;
+  }
+
+  const color = obtenerColorUsuario(nombreCompleto);
+  avatarUsuarioHeader.classList.remove("sin-usuario");
+  avatarUsuarioHeader.textContent = obtenerInicialesUsuario(nombre, apellidos);
+  avatarUsuarioHeader.style.setProperty("--avatar-bg", color.fondo);
+  avatarUsuarioHeader.style.setProperty("--avatar-color", color.texto);
+  avatarUsuarioHeader.style.setProperty("--avatar-bg-dark", color.fondoOscuro);
+  avatarUsuarioHeader.style.setProperty("--avatar-color-dark", color.textoOscuro);
+}
+
 async function cargarListaUsuarios() {
   const usuarios = await obtenerListaUsuarios();
 
@@ -472,9 +550,18 @@ async function cargarListaUsuarios() {
     div.className = "caja-usuario";
     div.dataset.usuarioId = usuario.idUsuario;
 
-    const img = document.createElement("img");
-    img.src = BASE_URL + "public/assets/images/logo.jpg";
-    img.alt = "imagen de usuario";
+    const apellidosTexto =
+      [usuario.apellido1, usuario.apellido2].filter(Boolean).join(" ").trim() ||
+      (usuario.apellidos || "").trim();
+
+    const color = obtenerColorUsuario(`${usuario.nombre} ${apellidosTexto}`);
+    const avatar = document.createElement("div");
+    avatar.className = "avatar-usuario";
+    avatar.textContent = obtenerInicialesUsuario(usuario.nombre, apellidosTexto);
+    avatar.style.setProperty("--avatar-bg", color.fondo);
+    avatar.style.setProperty("--avatar-color", color.texto);
+    avatar.style.setProperty("--avatar-bg-dark", color.fondoOscuro);
+    avatar.style.setProperty("--avatar-color-dark", color.textoOscuro);
 
     const nombreCompleto = document.createElement("div");
     nombreCompleto.className = "nombreCompleto";
@@ -484,10 +571,6 @@ async function cargarListaUsuarios() {
     nombre.textContent = usuario.nombre;
     nombreCompleto.appendChild(nombre);
 
-    const apellidosTexto =
-      [usuario.apellido1, usuario.apellido2].filter(Boolean).join(" ").trim() ||
-      (usuario.apellidos || "").trim();
-
     if (apellidosTexto) {
       const apellidos = document.createElement("span");
       apellidos.className = "apellidos";
@@ -495,7 +578,7 @@ async function cargarListaUsuarios() {
       nombreCompleto.appendChild(apellidos);
     }
 
-    div.appendChild(img);
+    div.appendChild(avatar);
     div.appendChild(nombreCompleto);
 
     listaUsuarios.appendChild(div);
@@ -731,10 +814,14 @@ function actualizarEstadoBotonGuardar() {
 }
 
 function actualizarVisibilidadTabla() {
+  const tieneUsuario = Boolean(usuarioSeleccionado);
+
+  dropdown.disabled = !tieneUsuario;
+  dropdown.title = tieneUsuario ? "" : "Seleccione un usuario primero";
+
   const colaboradoraSeleccionada = Boolean(
     dropdown.value && dropdown.value !== "",
   );
-  const tieneUsuario = Boolean(usuarioSeleccionado);
   const puedeMostrar = tieneUsuario && colaboradoraSeleccionada;
 
   if (textoEstadoMedicamentos) {

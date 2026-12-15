@@ -40,8 +40,11 @@ $router->post('productos/actualizar-stock', ['InventarioController', 'apiActuali
 //Inventario: Eliminar un producto
 $router->post('productos/eliminar', ['InventarioController', 'apiEliminarProducto']);
 
-//Medicamentos: Obtener usuarios
+//Medicamentos: CRUD de usuarios
 $router->get('usuarios', ['UsuariosController', 'apiObtenerUsuarios']);
+$router->post('usuario/crear', ['UsuariosController', 'apiCrearUsuario']);
+$router->post('usuarios/actualizar', ['UsuariosController', 'apiActualizarUsuario']);
+$router->post('usuarios/eliminar', ['UsuariosController', 'apiEliminarUsuario']);
 
 //Configuraciones: Crear una categoría
 $router->post('categoria/crear', ['InventarioController', 'apiCrearCategoria']);
@@ -57,6 +60,11 @@ $router->post('categorias/actualizar', ['InventarioController', 'apiActualizarCa
 
 //Configuraciones: eliminar una categoría
 $router->post('categorias/eliminar', ['InventarioController', 'apiEliminarCategoria']);
+
+//Configuraciones: CRUD de proveedores (distribuidoras)
+$router->post('distribuidora/crear', ['InventarioController', 'apiCrearDistribuidora']);
+$router->post('distribuidoras/actualizar', ['InventarioController', 'apiActualizarDistribuidora']);
+$router->post('distribuidoras/eliminar', ['InventarioController', 'apiEliminarDistribuidora']);
 
 //Configuraciones: eliminar una colaboradora
 $router->post('colaboradoras/eliminar', ['ColaboradorasController', 'apiEliminarColaboradora']);

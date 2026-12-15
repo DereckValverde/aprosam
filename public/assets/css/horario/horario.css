@@ -333,13 +333,19 @@
   min-width: 0;
 }
 
-.cajaNombre img {
+.avatar-colaboradora-horario {
+  display: flex;
+  justify-content: center;
+  align-items: center;
   flex-shrink: 0;
   width: 30px;
   height: 30px;
-  object-fit: cover;
-  border: 1px solid #cccccc;
-  border-radius: 6px;
+  background-color: var(--avatar-bg, #e8f4ec);
+  color: var(--avatar-color, #238653);
+  border-radius: 7px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
 }
 
 .cajaNombre span {

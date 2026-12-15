@@ -91,6 +91,69 @@ class Inventario
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function crearDistribuidora($datos)
+    {
+        $query = "INSERT INTO Distribuidora (nombre_distribuidora)
+        VALUES (:nombre)";
+
+        try {
+            $stmt = $this->db->prepare($query);
+
+            return $stmt->execute([
+                ':nombre' => trim($datos['nombre'])
+            ]);
+        } catch (PDOException $error) {
+            return false;
+        }
+    }
+
+    public function actualizarDistribuidora($idDistribuidora, $datos)
+    {
+        $query = "UPDATE Distribuidora
+            SET nombre_distribuidora = :nombre
+            WHERE idDistribuidora = :id";
+
+        try {
+            $stmt = $this->db->prepare($query);
+
+            return $stmt->execute([
+                ':nombre' => trim($datos['nombre']),
+                ':id' => $idDistribuidora
+            ]);
+        } catch (PDOException $error) {
+            return false;
+        }
+    }
+
+    public function distribuidoraTieneProductos($idDistribuidora)
+    {
+        $query = "SELECT COUNT(*) FROM Inventario WHERE idDistribuidora = :id";
+        $stmt = $this->db->prepare($query);
+        $stmt->execute([':id' => $idDistribuidora]);
+
+        return ((int) $stmt->fetchColumn()) > 0;
+    }
+
+    public function eliminarDistribuidora($idDistribuidora)
+    {
+        if ($this->distribuidoraTieneProductos($idDistribuidora)) {
+            return false;
+        }
+
+        $query = "DELETE FROM Distribuidora
+        WHERE idDistribuidora = :id";
+
+        try {
+            $stmt = $this->db->prepare($query);
+
+            return $stmt->execute([
+                ':id' => $idDistribuidora
+            ]);
+        } catch (PDOException $error) {
+            return false;
+        }
+    }
+
     public function crearProducto($datos)
     {
         $query = "INSERT INTO Inventario (nombre_producto, stock_ideal, idCategoria, idDistribuidora)

@@ -3,6 +3,28 @@
    ========================================================= */
 const MAX_POR_TURNO = 2;
 const DIAS_SEMANA = ["LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB", "DOM"];
+const COLORES_COLABORADORAS = [
+  { fondo: "#fcf4d8", texto: "#8e571f", fondoOscuro: "rgba(217, 119, 6, 0.22)", textoOscuro: "#fcd34d" },
+  { fondo: "#ddf9f3", texto: "#1f6f66", fondoOscuro: "rgba(20, 184, 166, 0.22)", textoOscuro: "#5eead4" },
+  { fondo: "#f1edfc", texto: "#633eaa", fondoOscuro: "rgba(139, 92, 246, 0.24)", textoOscuro: "#c4b5fd" },
+  { fondo: "#fde9eb", texto: "#9d374f", fondoOscuro: "rgba(244, 63, 94, 0.22)", textoOscuro: "#fda4af" },
+  { fondo: "#e5faeb", texto: "#286e43", fondoOscuro: "rgba(34, 197, 94, 0.22)", textoOscuro: "#86efac" },
+  { fondo: "#f0fada", texto: "#4d6b26", fondoOscuro: "rgba(132, 204, 22, 0.22)", textoOscuro: "#bef264" },
+  { fondo: "#e6f2fe", texto: "#1d5b96", fondoOscuro: "rgba(59, 130, 246, 0.22)", textoOscuro: "#93c5fd" },
+  { fondo: "#e0f7fa", texto: "#0e6b7c", fondoOscuro: "rgba(6, 182, 212, 0.22)", textoOscuro: "#67e8f9" },
+  { fondo: "#ffedd5", texto: "#a64b17", fondoOscuro: "rgba(249, 115, 22, 0.22)", textoOscuro: "#fdba74" },
+  { fondo: "#fee2e2", texto: "#b4232c", fondoOscuro: "rgba(239, 68, 68, 0.22)", textoOscuro: "#fca5a5" },
+  { fondo: "#fef9c3", texto: "#856404", fondoOscuro: "rgba(234, 179, 8, 0.22)", textoOscuro: "#fde047" },
+  { fondo: "#e0e7ff", texto: "#3730a3", fondoOscuro: "rgba(99, 102, 241, 0.24)", textoOscuro: "#a5b4fc" },
+  { fondo: "#fae8ff", texto: "#86198f", fondoOscuro: "rgba(217, 70, 239, 0.22)", textoOscuro: "#f0abfc" },
+  { fondo: "#e2e8f0", texto: "#334155", fondoOscuro: "rgba(148, 163, 184, 0.24)", textoOscuro: "#cbd5e1" },
+  { fondo: "#fce7f3", texto: "#9d174d", fondoOscuro: "rgba(236, 72, 153, 0.22)", textoOscuro: "#f9a8d4" },
+  { fondo: "#ccfbf1", texto: "#115e59", fondoOscuro: "rgba(13, 148, 136, 0.24)", textoOscuro: "#2dd4bf" },
+  { fondo: "#fef3c7", texto: "#92400e", fondoOscuro: "rgba(245, 158, 11, 0.22)", textoOscuro: "#fbbf24" },
+  { fondo: "#ede9fe", texto: "#5b21b6", fondoOscuro: "rgba(124, 58, 237, 0.24)", textoOscuro: "#ddd6fe" },
+  { fondo: "#dcfce7", texto: "#166534", fondoOscuro: "rgba(22, 163, 74, 0.24)", textoOscuro: "#4ade80" },
+  { fondo: "#dbeafe", texto: "#1e40af", fondoOscuro: "rgba(37, 99, 235, 0.24)", textoOscuro: "#60a5fa" },
+];
 
 /* =========================================================
    Estado
@@ -1059,19 +1081,40 @@ function crearDia(numero) {
   return divDia;
 }
 
+function obtenerColorColaboradora(nombre) {
+  const clave = String(nombre ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+
+  let hash = 0;
+  for (const caracter of clave) {
+    hash = (hash * 31 + caracter.charCodeAt(0)) % 100000;
+  }
+
+  return COLORES_COLABORADORAS[hash % COLORES_COLABORADORAS.length];
+}
+
 function crearColaboradora(colaboradora) {
   const contenedor = document.createElement("div");
 
   contenedor.className = "colaboradorasFondo";
 
+  const inicial = String(colaboradora.nombre ?? "")
+    .trim()
+    .charAt(0)
+    .toUpperCase();
+  const color = obtenerColorColaboradora(colaboradora.nombre);
+
   contenedor.innerHTML = `
     <div class="cajaColaboradora">
       <div draggable="true" class="cajaContenido">
         <div class="cajaNombre">
-          <img
-            src="${BASE_URL}public/assets/images/logo.jpg"
-            alt="Imagen de colaboradora"
-          >
+          <div
+            class="avatar-colaboradora-horario"
+            style="--avatar-bg: ${color.fondo}; --avatar-color: ${color.texto}; --avatar-bg-dark: ${color.fondoOscuro}; --avatar-color-dark: ${color.textoOscuro};"
+          ></div>
           <span></span>
         </div>
 
@@ -1090,6 +1133,7 @@ function crearColaboradora(colaboradora) {
 
   cajaContenido.dataset.nombre = colaboradora.nombre;
 
+  contenedor.querySelector(".avatar-colaboradora-horario").textContent = inicial;
   contenedor.querySelector(".cajaNombre span").textContent =
     colaboradora.nombre;
 

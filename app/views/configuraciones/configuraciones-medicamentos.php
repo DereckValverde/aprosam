@@ -26,9 +26,22 @@
         <?php require_once LAYOUT_PATH . 'sidebar-configuraciones.php'; ?>
 
         <main class="content">
+            <div class="tabs-bar-config" role="tablist" aria-label="Secciones de medicamentos y usuarios">
+                <button type="button" class="tab-config-btn activa" role="tab" aria-selected="true" data-tab="medicamentos">
+                    <i class="bi bi-capsule" aria-hidden="true"></i>
+                    <span>Medicamentos</span>
+                </button>
+                <button type="button" class="tab-config-btn" role="tab" aria-selected="false" data-tab="usuarios">
+                    <i class="bi bi-people" aria-hidden="true"></i>
+                    <span>Usuarios</span>
+                    <span class="tab-contador" id="tabContadorUsuarios">0</span>
+                </button>
+            </div>
+
             <div class="contenedor-principal">
 
-                <div class="contenedor-medicamentos-config">
+                <!-- Pestaña 1: Medicamentos por usuario -->
+                <section class="contenedor-medicamentos-config tab-panel-config activa" data-panel="medicamentos">
 
                     <div class="medicamentos-config-header">
                         <div>
@@ -36,7 +49,7 @@
                             <p>Administrar los medicamentos asignados a cada usuario.</p>
                         </div>
 
-                        <button class="btn-anadir-medicamento-config" id="btnAbrirModalCrearMedicamento">
+                        <button type="button" class="btn-anadir-medicamento-config" id="btnAbrirModalCrearMedicamento">
                             <i class="bi bi-plus-lg"></i>
                             <span>Añadir medicamento</span>
                         </button>
@@ -59,7 +72,51 @@
                         <span class="footer-total-medicamentos" id="footerTotalMedicamentos">0 medicamentos registrados</span>
                     </div>
 
-                </div>
+                </section>
+
+                <!-- Pestaña 2: CRUD de Usuarios -->
+                <section class="contenedor-usuarios-config tab-panel-config" data-panel="usuarios">
+
+                    <div class="usuarios-config-header">
+                        <div>
+                            <h2>Usuarios</h2>
+                            <p>Administrar los usuarios registrados en el módulo de medicamentos.</p>
+                        </div>
+
+                        <div class="usuarios-config-acciones-header">
+                            <div class="buscador-usuarios-config">
+                                <i class="bi bi-search" aria-hidden="true"></i>
+                                <input
+                                    type="text"
+                                    id="buscarUsuarioConfig"
+                                    placeholder="Buscar usuario..."
+                                    autocomplete="off">
+                                <button
+                                    type="button"
+                                    id="btnLimpiarBusquedaUsuario"
+                                    class="btn-limpiar-input oculto"
+                                    aria-label="Limpiar búsqueda"
+                                    title="Limpiar búsqueda">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </div>
+
+                            <button type="button" class="btn-anadir-usuario-config" id="btnAbrirModalCrearUsuario">
+                                <i class="bi bi-plus-lg"></i>
+                                <span>Añadir usuario</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="lista-usuarios-config" id="listaUsuariosConfig">
+                        <!-- Lista de usuarios inyectada desde JS -->
+                    </div>
+
+                    <div class="usuarios-config-footer">
+                        <span class="footer-total-usuarios" id="footerTotalUsuarios">0 usuarios registrados</span>
+                    </div>
+
+                </section>
 
             </div>
         </main>
@@ -127,6 +184,114 @@
                 </div>
 
                 <p class="mensaje-eliminar" id="mensajeEliminarMedicamento"></p>
+
+                <div class="modal-buttons">
+                    <button type="button" class="btn-cancelar">Cancelar</button>
+                    <button type="button" class="btn-confirmar-eliminar">Sí, eliminar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal crear usuario -->
+        <div class="modal-overlay-usuario-create">
+            <div class="form-container modal-crear-usuario">
+                <div class="modal-header">
+                    <h2>Añadir usuario</h2>
+                    <i class="bi bi-x-lg closeModal" role="button" aria-label="Cerrar"></i>
+                </div>
+
+                <form action="#" method="POST" id="formCrearUsuario" autocomplete="off">
+                    <div class="form-group">
+                        <label for="nombreUsuarioCrear">Nombre</label>
+                        <input
+                            type="text"
+                            id="nombreUsuarioCrear"
+                            name="nombre"
+                            placeholder="Ej. María José"
+                            required>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="apellido1UsuarioCrear">Primer apellido</label>
+                            <input
+                                type="text"
+                                id="apellido1UsuarioCrear"
+                                name="apellido1"
+                                placeholder="Ej. Rojas">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="apellido2UsuarioCrear">Segundo apellido</label>
+                            <input
+                                type="text"
+                                id="apellido2UsuarioCrear"
+                                name="apellido2"
+                                placeholder="Ej. Mora">
+                        </div>
+                    </div>
+
+                    <div class="modal-buttons">
+                        <button type="button" class="btn-cancelar">Cancelar</button>
+                        <button type="submit" class="btn-guardar">Añadir usuario</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal editar usuario -->
+        <div class="modal-overlay-usuario-edit">
+            <div class="form-container modal-editar-usuario">
+                <div class="modal-header">
+                    <h2>Editar usuario</h2>
+                    <i class="bi bi-x-lg closeModal" role="button" aria-label="Cerrar"></i>
+                </div>
+
+                <form action="#" method="POST" id="formEditarUsuario" autocomplete="off">
+                    <div class="form-group">
+                        <label for="nombreUsuarioEditar">Nombre</label>
+                        <input
+                            type="text"
+                            id="nombreUsuarioEditar"
+                            name="nombre"
+                            required>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="apellido1UsuarioEditar">Primer apellido</label>
+                            <input
+                                type="text"
+                                id="apellido1UsuarioEditar"
+                                name="apellido1">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="apellido2UsuarioEditar">Segundo apellido</label>
+                            <input
+                                type="text"
+                                id="apellido2UsuarioEditar"
+                                name="apellido2">
+                        </div>
+                    </div>
+
+                    <div class="modal-buttons">
+                        <button type="button" class="btn-cancelar">Cancelar</button>
+                        <button type="submit" class="btn-guardar">Guardar cambios</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal eliminar usuario -->
+        <div class="modal-overlay-usuario-eliminar">
+            <div class="form-container modal-eliminar-usuario">
+                <div class="modal-header">
+                    <h2>Eliminar usuario</h2>
+                    <i class="bi bi-x-lg closeModal" role="button" aria-label="Cerrar"></i>
+                </div>
+
+                <p class="mensaje-eliminar" id="mensajeEliminarUsuario"></p>
 
                 <div class="modal-buttons">
                     <button type="button" class="btn-cancelar">Cancelar</button>

@@ -160,8 +160,8 @@
   width: 40px;
   height: 40px;
   flex-shrink: 0;
-  background-color: #e8f4ec;
-  color: #238653;
+  background-color: var(--avatar-bg, #e8f4ec);
+  color: var(--avatar-color, #238653);
   border-radius: 10px;
   font-size: 15px;
   font-weight: 600;

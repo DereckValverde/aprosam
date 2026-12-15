@@ -89,12 +89,10 @@ body {
    ========================================================= */
 .caja-principal {
   display: grid;
-  grid-template-columns: 235px minmax(0, 1fr);
-  flex: 1 1 0;
-  gap: 15px;
-  width: calc(100% - 30px);
+  grid-template-columns: repeat(6, 1fr);
+  flex: 1;
   min-height: 0;
-  margin: 0 15px 15px;
+  margin: 20px 15px;
   user-select: none;
 }
 
@@ -218,7 +216,7 @@ body {
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  gap: 12px;
+  gap: 16px;
   padding: 2px 14px 15px;
   border-radius: 0 0 14px 14px;
   scrollbar-width: thin;
@@ -274,13 +272,20 @@ body {
   box-shadow: 0 0 0 1px rgba(2, 132, 199, 0.18);
 }
 
-.caja-usuario img {
+.avatar-usuario {
+  display: flex;
+  justify-content: center;
+  align-items: center;
   flex-shrink: 0;
-  width: 30px;
-  height: 30px;
-  object-fit: cover;
-  border: 1px solid #cccccc;
-  border-radius: 6px;
+  width: 32px;
+  height: 32px;
+  background-color: var(--avatar-bg, #e8f4ec);
+  color: var(--avatar-color, #238653);
+  border-radius: 7px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
 }
 
 .nombreCompleto {
@@ -315,6 +320,8 @@ body {
 .seccion-ficha-medica {
   display: flex;
   flex-direction: column;
+  margin-left: 20px;
+  grid-column: 2/7;
   min-width: 0;
   min-height: 0;
   background-color: #ffffff;
@@ -339,13 +346,30 @@ body {
   gap: 14px;
 }
 
-.header-info-usuario img {
+.avatar-usuario-header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
   flex-shrink: 0;
-  width: 55px;
-  height: 55px;
-  object-fit: cover;
-  border: 1px solid #dbe2ea;
+  width: 52px;
+  height: 52px;
   border-radius: 12px;
+  background-color: var(--avatar-bg, #f1f5f9);
+  color: var(--avatar-color, #94a3b8);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.avatar-usuario-header.sin-usuario {
+  background-color: #f1f5f9;
+  color: #94a3b8;
+  border: 1px solid #e2e8f0;
+  font-size: 1.45rem;
 }
 
 .header-nombre-usuario {
@@ -429,6 +453,17 @@ body {
 .dropdown-colaboradoras select:focus {
   border-color: #3769ce;
   box-shadow: 0 0 0 3px rgba(55, 105, 206, 0.12);
+}
+
+.dropdown-colaboradoras select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background-color: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+.dropdown-colaboradoras select:disabled:hover {
+  border-color: #e2e8f0;
 }
 
 /* Estado vacío de la ficha */

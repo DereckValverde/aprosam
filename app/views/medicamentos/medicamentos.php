@@ -66,7 +66,9 @@
                 <header class="ficha-medica-header">
 
                     <div class="header-info-usuario">
-                        <img src="<?= BASE_URL . 'public/assets/images/logo.jpg' ?>" alt="imagen de usuario">
+                        <div class="avatar-usuario-header sin-usuario" id="avatarUsuarioHeader" aria-hidden="true">
+                            <i class="bi bi-person"></i>
+                        </div>
 
                         <div class="header-nombre-usuario">
                             <span class="pill-ficha-medica inter-semibold">Ficha médica</span>
@@ -77,7 +79,7 @@
                     <div class="dropdown-colaboradoras">
                         <div class="grupo-encargada">
                             <span class="selector-encargada-label">Encargada:</span>
-                            <select name="dropdown" id="dropdown">
+                            <select name="dropdown" id="dropdown" disabled title="Seleccione un usuario primero">
                                 <!-- Los valores se inyectan desde js -->
                                 <option value="" selected disabled style="font-weight: bold; background-color: #bbbbbb; color: #ffffff;"> </option>
                             </select>

@@ -3,7 +3,7 @@
    como respaldo; si no hay red, se sirve la última copia cacheada.
    Los datos del inventario siempre se piden a la red. */
 
-const NOMBRE_CACHE = "aprosam-v5";
+const NOMBRE_CACHE = "aprosam-v6";
 
 const ARCHIVOS_BASE = [
   "/",
@@ -63,7 +63,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   event.respondWith(
-    fetch(solicitud)
+    fetch(solicitud, { cache: "no-cache" })
       .then((respuesta) => {
         if (respuesta.ok && url.pathname.startsWith("/public/")) {
           const copia = respuesta.clone();

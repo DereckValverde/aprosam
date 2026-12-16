@@ -5,11 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <?php require_once LAYOUT_PATH . 'pwa.php'; ?>
-    <link rel="stylesheet" href="<?= BASE_URL . 'public/assets/css/header.css' ?>">
-    <link rel="stylesheet" href="<?= BASE_URL . 'public/assets/bootstrap-icons/bootstrap-icons.min.css' ?>">
-    <link rel="stylesheet" href="<?= BASE_URL . 'public/assets/css/main.css' ?>">
-    <link rel="stylesheet" href="<?= BASE_URL . 'public/assets/css/configuraciones/configuraciones.css' ?>">
-    <link rel="stylesheet" href="<?= BASE_URL . 'public/assets/css/configuraciones/configuraciones-medicamentos.css' ?>">
+    <link rel="stylesheet" href="<?= asset('public/assets/css/header.css') ?>">
+    <link rel="stylesheet" href="<?= asset('public/assets/bootstrap-icons/bootstrap-icons.min.css') ?>">
+    <link rel="stylesheet" href="<?= asset('public/assets/css/main.css') ?>">
+    <link rel="stylesheet" href="<?= asset('public/assets/css/configuraciones/configuraciones.css') ?>">
+    <link rel="stylesheet" href="<?= asset('public/assets/css/configuraciones/configuraciones-medicamentos.css') ?>">
     <title>Configuraciones del sistema | Medicamentos</title>
 </head>
 
@@ -308,6 +308,6 @@
 <script>
     const BASE_URL = "<?= BASE_URL ?>";
 </script>
-<script src="<?= BASE_URL . 'public/assets/js/configuraciones/configuraciones-medicamentos.js' ?>"></script>
+<script src="<?= asset('public/assets/js/configuraciones/configuraciones-medicamentos.js') ?>"></script>
 
 </html>

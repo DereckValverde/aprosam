@@ -17,7 +17,7 @@
 
 #horarioGrid {
   display: grid;
-  grid-template-columns: minmax(260px, 1fr) minmax(0, 4fr);
+  grid-template-columns: minmax(270px, 315px) minmax(0, 1fr);
   flex: 1 1 0;
   gap: 15px;
   width: calc(100% - 30px);
@@ -307,16 +307,16 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  margin: 0 20px;
+  margin: 0 14px;
   user-select: none;
 }
 
 .cajaContenido {
   display: flex;
+  flex: 1 1 auto;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  width: 85%;
   min-width: 0;
   min-height: 42px;
   padding: 0 10px;
@@ -1017,8 +1017,96 @@
 }
 
 /* =========================================================
-   Responsive
+   Responsive (alturas reducidas / escalado de Windows y pantallas angostas)
    ========================================================= */
+@media (max-height: 860px) and (min-width: 641px) {
+  #horarioHeader {
+    margin: 12px 15px;
+  }
+
+  #horarioHeader h1 {
+    font-size: 1.55rem;
+  }
+
+  #panelFuncionalidades {
+    gap: 10px;
+  }
+
+  #coloresSeccion {
+    padding: 6px 10px 12px;
+  }
+
+  #coloresHeader {
+    padding: 8px 3px;
+  }
+
+  #coloresFondo {
+    gap: 10px;
+    padding: 10px 8px;
+  }
+
+  #listaColores {
+    gap: 6px;
+  }
+
+  .cajaColor {
+    padding: 5px;
+  }
+
+  #listaBordes {
+    gap: 8px;
+  }
+
+  .cajaBorde {
+    min-height: 30px;
+    padding: 4px 12px;
+  }
+
+  #colaboradorasSeccion {
+    gap: 10px;
+  }
+
+  #colaboradorasHeader {
+    margin: 12px 15px 0;
+  }
+
+  #listaColaboradoras {
+    gap: 10px;
+    padding: 0 0 10px;
+  }
+
+  .cajaContenido {
+    min-height: 38px;
+  }
+
+  #horarioTop {
+    padding: 10px 14px;
+  }
+
+  .ayuda-gestos-horario {
+    margin-top: 6px;
+    padding: 4px 10px;
+  }
+}
+
+@media (max-height: 680px) and (min-width: 641px) {
+  #panelFuncionalidades {
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  #colaboradorasSeccion {
+    flex: 0 0 auto;
+    min-height: 240px;
+  }
+}
+
+@media (max-width: 1100px) {
+  #horarioGrid {
+    grid-template-columns: minmax(245px, 275px) minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 900px) {
   #horarioGrid {
     grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr);

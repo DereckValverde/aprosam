@@ -59,6 +59,7 @@ html,
 body {
   width: 100%;
   height: 100%;
+  touch-action: pan-x pan-y;
 }
 
 body {
@@ -145,29 +146,35 @@ El horario conserva su propio scroll interno para el calendario. */
   z-index: 2000 !important;
 }
 
-.swal2-popup.swal2-toast {
+body.swal2-toast-shown .swal2-container {
   width: auto !important;
-  max-width: min(560px, calc(100vw - 32px)) !important;
-  padding: 0.65rem 1.05rem !important;
+  max-width: calc(100vw - 16px) !important;
+}
+
+.swal2-popup.swal2-toast {
+  display: flex !important;
   align-items: center !important;
+  gap: 0.6rem !important;
+  width: max-content !important;
+  max-width: min(640px, calc(100vw - 32px)) !important;
+  padding: 0.7rem 1.15rem !important;
   border-radius: 10px !important;
+  box-sizing: border-box !important;
 }
 
 .swal2-popup.swal2-toast .swal2-title {
-  margin: 0 0 0 0.6rem !important;
+  margin: 0 !important;
+  padding: 0 !important;
   font-size: 0.875rem !important;
   font-weight: 500 !important;
   line-height: 1.35 !important;
-  white-space: nowrap;
+  text-align: left !important;
+  white-space: normal !important;
+  word-break: break-word !important;
 }
 
 .swal2-popup.swal2-toast .swal2-icon {
   margin: 0 !important;
+  flex-shrink: 0 !important;
   transform: scale(0.85);
-}
-
-@media (max-width: 600px) {
-  .swal2-popup.swal2-toast .swal2-title {
-    white-space: normal;
-  }
 }

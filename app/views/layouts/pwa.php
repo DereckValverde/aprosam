@@ -31,4 +31,26 @@
         });
     });
   }
+
+  /* Verificación silenciosa de respaldo automático (1 vez por sesión, sin bloquear la interfaz) */
+  (function () {
+    try {
+      var clave = "aprosam-respaldo-auto-ok";
+      if (sessionStorage.getItem(clave)) return;
+      sessionStorage.setItem(clave, "1");
+    } catch (e) {
+      /* Continúa aunque sessionStorage no esté disponible. */
+    }
+
+    window.addEventListener("load", function () {
+      setTimeout(function () {
+        fetch("<?= BASE_URL ?>respaldos/auto", {
+          method: "POST",
+          cache: "no-store",
+        }).catch(function () {
+          /* Si no hay internet, reintentará en la próxima sesión sin mostrar avisos. */
+        });
+      }, 2500);
+    });
+  })();
 </script>

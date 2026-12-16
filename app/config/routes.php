@@ -28,11 +28,19 @@ $router->get('configuraciones/horario', ['ConfiguracionesController', 'horario']
 $router->get('configuraciones/medicamentos', ['ConfiguracionesController', 'medicamentos']);
 $router->get('configuraciones/inventario', ['ConfiguracionesController', 'inventario']);
 $router->get('configuraciones/actualizaciones', ['ConfiguracionesController', 'actualizaciones']);
+$router->get('configuraciones/respaldos', ['ConfiguracionesController', 'respaldos']);
 
 //Configuraciones: Actualizaciones desde GitHub
 $router->get('actualizaciones/estado', ['ActualizacionesController', 'apiEstado']);
 $router->get('actualizaciones/verificar', ['ActualizacionesController', 'apiVerificar']);
 $router->post('actualizaciones/aplicar', ['ActualizacionesController', 'apiAplicar']);
+
+//Configuraciones: Respaldos automáticos y manuales hacia Telegram
+$router->get('respaldos/estado', ['RespaldosController', 'apiEstado']);
+$router->post('respaldos/configuracion', ['RespaldosController', 'apiGuardarConfiguracion']);
+$router->post('respaldos/probar', ['RespaldosController', 'apiProbarConexion']);
+$router->post('respaldos/ejecutar', ['RespaldosController', 'apiRespaldarAhora']);
+$router->post('respaldos/auto', ['RespaldosController', 'apiVerificarAutomatico']);
 
 //Inventario: Crear un producto
 $router->post('producto/crear', ['InventarioController', 'apiCrearProducto']);

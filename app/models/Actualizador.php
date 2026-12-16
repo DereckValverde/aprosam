@@ -596,7 +596,12 @@ class Actualizador
             return true;
         }
 
-        if ($lower === 'app/database/actualizaciones_estado.json' || $lower === 'app/database/schema.sql') {
+        if (
+            $lower === 'app/database/actualizaciones_estado.json' ||
+            $lower === 'app/database/respaldos_config.json' ||
+            $lower === 'app/database/respaldos_estado.json' ||
+            $lower === 'app/database/schema.sql'
+        ) {
             return true;
         }
 

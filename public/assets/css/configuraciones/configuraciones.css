@@ -127,6 +127,93 @@
   outline-offset: 2px;
 }
 
+/* Separador y tarjeta desplegable de Mantenimiento */
+.sidebar-divider {
+  border: none;
+  border-top: 1px solid #e6ebf2;
+  margin: 14px 6px;
+}
+
+.sidebar-admin-card {
+  border: 1px solid #e6ebf2;
+  border-radius: 11px;
+  background-color: #f8fafc;
+  overflow: hidden;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.sidebar-admin-card[open] {
+  border-color: #d6e0ee;
+  background-color: #f8fafc;
+}
+
+.sidebar-admin-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.sidebar-admin-summary::-webkit-details-marker {
+  display: none;
+}
+
+.sidebar-admin-summary:hover {
+  color: #1f2937;
+  background-color: #f1f5f9;
+}
+
+.sidebar-admin-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.sidebar-admin-label i {
+  font-size: 14px;
+  color: #94a3b8;
+  transition: color 0.18s ease;
+}
+
+.sidebar-admin-summary:hover .sidebar-admin-label i,
+.sidebar-admin-card[open] .sidebar-admin-label i {
+  color: #2c4d79;
+}
+
+.sidebar-admin-chevron {
+  font-size: 12px;
+  color: #94a3b8;
+  transition: transform 0.2s ease, color 0.18s ease;
+}
+
+.sidebar-admin-card[open] .sidebar-admin-chevron {
+  transform: rotate(180deg);
+  color: #2c4d79;
+}
+
+.sidebar-admin-menu {
+  padding: 4px 6px 6px;
+  border-top: 1px solid #e6ebf2;
+  gap: 3px;
+}
+
+.sidebar-admin-menu a {
+  padding: 8px 10px;
+  font-size: 13.5px;
+  border-radius: 8px;
+}
+
+.sidebar-admin-menu a i {
+  font-size: 15px;
+}
+
 /* =========================================================
    Área de contenido
    ========================================================= */
@@ -213,6 +300,17 @@
 
   .sidebar-menu a.active {
     box-shadow: none;
+  }
+
+  .sidebar-divider {
+    margin: 10px 2px;
+  }
+
+  .sidebar-admin-menu {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px 8px;
   }
 
   .content {

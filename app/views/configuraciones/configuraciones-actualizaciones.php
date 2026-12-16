@@ -30,6 +30,15 @@
 
                 <section class="contenedor-actualizaciones">
 
+                    <!-- Aviso preventivo para colaboradoras -->
+                    <div class="aviso-precaucion-tecnica" role="alert">
+                        <i class="bi bi-shield-exclamation" aria-hidden="true"></i>
+                        <div class="aviso-precaucion-texto">
+                            <strong>Área de mantenimiento técnico</strong>
+                            <p>Esta sección es exclusiva para actualizaciones del sistema. Si no sabes lo que estás haciendo, por favor no toques ni modifiques ninguna opción aquí.</p>
+                        </div>
+                    </div>
+
                     <header class="actualizaciones-header">
                         <div class="actualizaciones-titulo-grupo">
                             <h2>Actualizaciones</h2>

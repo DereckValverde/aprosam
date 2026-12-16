@@ -28,4 +28,9 @@ class ConfiguracionesController
     {
         view('configuraciones/configuraciones-actualizaciones');
     }
+
+    public function respaldos()
+    {
+        view('configuraciones/configuraciones-respaldos');
+    }
 }

@@ -5,11 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <?php require_once LAYOUT_PATH . 'pwa.php'; ?>
-    <link rel="stylesheet" href="<?= BASE_URL . 'public/assets/css/header.css' ?>"> <!-- hoja de estilos del header -->
-    <link rel="stylesheet" href="<?= BASE_URL . 'public/assets/bootstrap-icons/bootstrap-icons.min.css' ?>"> <!-- Iconos de bootstrap -->
-    <link rel="stylesheet" href="<?= BASE_URL . 'public/assets/css/main.css' ?>"> <!-- Font Inter -->
-    <link rel="stylesheet" href="<?= BASE_URL . 'public/assets/flatpickr/flatpickr.min.css' ?>">
-    <link rel="stylesheet" href="<?= BASE_URL . 'public/assets/css/medicamentos/medicamentos.css' ?>">
+    <link rel="stylesheet" href="<?= asset('public/assets/css/header.css') ?>"> <!-- hoja de estilos del header -->
+    <link rel="stylesheet" href="<?= asset('public/assets/bootstrap-icons/bootstrap-icons.min.css') ?>"> <!-- Iconos de bootstrap -->
+    <link rel="stylesheet" href="<?= asset('public/assets/css/main.css') ?>"> <!-- Font Inter -->
+    <link rel="stylesheet" href="<?= asset('public/assets/flatpickr/flatpickr.min.css') ?>">
+    <link rel="stylesheet" href="<?= asset('public/assets/css/medicamentos/medicamentos.css') ?>">
     <title>Medicamentos</title>
 </head>
 
@@ -206,8 +206,8 @@
 <script>
     const BASE_URL = "<?= BASE_URL ?>";
 </script>
-<script src="<?= BASE_URL . 'public/assets/flatpickr/flatpickr.min.js' ?>"></script>
-<script src="<?= BASE_URL . 'public/assets/flatpickr/es.js' ?>"></script>
-<script src="<?= BASE_URL . 'public/assets/js/medicamentos/medicamentos.js' ?>"></script>
+<script src="<?= asset('public/assets/flatpickr/flatpickr.min.js') ?>"></script>
+<script src="<?= asset('public/assets/flatpickr/es.js') ?>"></script>
+<script src="<?= asset('public/assets/js/medicamentos/medicamentos.js') ?>"></script>
 
 </html>

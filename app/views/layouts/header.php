@@ -32,4 +32,4 @@
         </a>
     </div>
 </header>
-<script src="<?= BASE_URL . 'public/assets/js/header.js' ?>"></script>
+<script src="<?= asset('public/assets/js/header.js') ?>"></script>

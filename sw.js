@@ -3,7 +3,7 @@
    como respaldo; si no hay red, se sirve la última copia cacheada.
    Los datos del inventario siempre se piden a la red. */
 
-const NOMBRE_CACHE = "aprosam-v6";
+const NOMBRE_CACHE = "aprosam-v7";
 
 const ARCHIVOS_BASE = [
   "/",

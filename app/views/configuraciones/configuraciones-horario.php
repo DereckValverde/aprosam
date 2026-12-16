@@ -56,6 +56,31 @@
 
                 </div>
 
+                <!-- Tarjeta CRUD de Etiquetas del horario -->
+                <div class="contenedor-etiquetas">
+
+                    <div class="etiquetas-header">
+                        <div>
+                            <h2>Etiquetas del horario</h2>
+                            <p>Marcas visuales para señalar días especiales (ej. Verduras, As de Pava, Diario).</p>
+                        </div>
+
+                        <button type="button" class="btn-anadir-nueva-etiqueta">
+                            <i class="bi bi-plus-lg"></i>
+                            <span>Añadir etiqueta</span>
+                        </button>
+                    </div>
+
+                    <div class="lista-etiquetas-config">
+                        <!-- Lista de etiquetas inyectadas desde JS -->
+                    </div>
+
+                    <div class="etiquetas-footer">
+                        <span class="footer-total-etiquetas">0 etiquetas registradas</span>
+                    </div>
+
+                </div>
+
             </div>
         </main>
 
@@ -63,7 +88,7 @@
         <div class="modal-overlay-edit">
             <div class="form-container modal-editar-colaboradora">
                 <div class="modal-header">
-                    <h2>Editar colaboradora</h2>
+                    <h2>Añadir colaboradora</h2>
                     <i class="bi bi-x-lg closeModal" role="button" aria-label="Cerrar"></i>
                 </div>
 
@@ -100,7 +125,7 @@
         <div class="modal-overlay-create">
             <div class="form-container modal-crear-colaboradora">
                 <div class="modal-header">
-                    <h2>Editar colaboradora</h2>
+                    <h2>Añadir colaboradora</h2>
                     <i class="bi bi-x-lg closeModal" role="button" aria-label="Cerrar"></i>
                 </div>
 
@@ -145,6 +170,62 @@
                 <div class="modal-buttons">
                     <button type="button" class="btn-cancelar">Cancelar</button>
                     <button type="button" class="btn-confirmar-eliminar">Sí, eliminar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal crear / editar etiqueta -->
+        <div class="modal-overlay-etiqueta">
+            <div class="form-container modal-etiqueta">
+                <div class="modal-header">
+                    <h2 id="tituloModalEtiqueta">Añadir etiqueta</h2>
+                    <i class="bi bi-x-lg closeModal" role="button" aria-label="Cerrar"></i>
+                </div>
+
+                <form action="#" method="POST" id="formEtiquetaHorario" autocomplete="off">
+                    <div class="form-group">
+                        <label for="inputNombreEtiqueta">Nombre de la etiqueta</label>
+                        <input
+                            type="text"
+                            id="inputNombreEtiqueta"
+                            name="nombre"
+                            maxlength="24"
+                            placeholder="Ej: As de Pava, Verduras, Feriado..."
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Color de borde y etiqueta</label>
+                        <div class="selector-colores-etiqueta" id="selectorColoresEtiqueta">
+                            <!-- Colores generados desde JS -->
+                        </div>
+                        <div class="vista-previa-etiqueta-wrap">
+                            <span class="vista-previa-label">Vista previa:</span>
+                            <span class="vista-previa-badge" id="vistaPreviaEtiqueta">ETIQUETA</span>
+                        </div>
+                    </div>
+
+                    <div class="modal-buttons">
+                        <button type="button" class="btn-cancelar">Cancelar</button>
+                        <button type="submit" class="btn-guardar-etiqueta" id="btnSubmitEtiqueta">Añadir etiqueta</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal eliminar etiqueta -->
+        <div class="modal-overlay-eliminar-etiqueta">
+            <div class="form-container modal-eliminar-etiqueta">
+                <div class="modal-header">
+                    <h2>Eliminar etiqueta</h2>
+                    <i class="bi bi-x-lg closeModal" role="button" aria-label="Cerrar"></i>
+                </div>
+
+                <p class="mensaje-eliminar" id="mensajeEliminarEtiqueta"></p>
+
+                <div class="modal-buttons">
+                    <button type="button" class="btn-cancelar">Cancelar</button>
+                    <button type="button" class="btn-confirmar-eliminar-etiqueta">Sí, eliminar</button>
                 </div>
             </div>
         </div>

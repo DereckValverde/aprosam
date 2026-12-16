@@ -30,6 +30,7 @@ const COLORES_COLABORADORAS = [
    Estado
    ========================================================= */
 var bordeSeleccionado = null;
+var listaEtiquetasCache = [];
 var colorSeleccionado = null;
 var itemColaboradoraParaSustituir = null;
 var listaColaboradorasCache = [];
@@ -49,6 +50,7 @@ const btnGuardarHorario = document.getElementById("btnGuardarHorario");
 function init() {
   registrarEventos();
   cargarListaColaboradoras();
+  cargarListaEtiquetas();
   actualizarEstadoBtnImprimir();
   verificarSeleccionHorario();
 }
@@ -372,7 +374,7 @@ function horarioTieneContenido() {
 
   return Boolean(
     horarioVista.querySelector(
-      ".nombreColaboradora, .dia[data-color-dia], .borde-verduras, .borde-pava, .borde-diario",
+      ".nombreColaboradora, .dia[data-color-dia], .dia[data-etiqueta-dia]",
     ),
   );
 }
@@ -615,9 +617,11 @@ function detectarBordeSeleccionado() {
     // Colocar indicador de que el borde está activo
     cajaBorde.appendChild(crearCajaActivo());
 
-    // Guardar el borde seleccionado
-    const span = cajaBorde.querySelector(".textoBorde");
-    bordeSeleccionado = span.textContent;
+    // Guardar la etiqueta seleccionada (nombre y color)
+    bordeSeleccionado = {
+      nombre: cajaBorde.dataset.nombre || "",
+      color: cajaBorde.dataset.color || "#2a7336",
+    };
   });
 }
 
@@ -648,11 +652,11 @@ function eliminarBorde() {
   horarioVista.addEventListener("contextmenu", (event) => {
     const dia = event.target.closest(".dia");
 
-    if (!dia) return;
+    if (!dia || dia.classList.contains("espacioDia")) return;
 
     event.preventDefault();
 
-    dia.classList.remove("borde-verduras", "borde-pava", "borde-diario");
+    quitarEtiquetaDia(dia);
   });
 }
 function detectarCheckBoxColores() {
@@ -1012,26 +1016,32 @@ function quitarColaboradora(elementoNombre) {
   refrescarFiltroActivo();
 }
 
+function quitarEtiquetaDia(dia) {
+  if (!dia) return;
+  dia.classList.remove("con-etiqueta-dia");
+  dia.style.border = "";
+  delete dia.dataset.etiquetaDia;
+  dia.querySelectorAll(".badge-etiqueta-dia").forEach((el) => el.remove());
+}
+
 function pintarBordeDia(dia) {
-  if (!dia || !bordeSeleccionado) return;
+  if (!dia || dia.classList.contains("espacioDia") || !bordeSeleccionado) return;
 
-  // Eliminar bordes anteriores
-  dia.classList.remove("borde-verduras", "borde-pava", "borde-diario");
+  quitarEtiquetaDia(dia);
 
-  // Aplicar el nuevo borde
-  switch (bordeSeleccionado) {
-    case "Verduras":
-      dia.classList.add("borde-verduras");
-      break;
+  const color = bordeSeleccionado.color || "#2a7336";
+  const nombre = String(bordeSeleccionado.nombre || "").trim();
+  if (!nombre) return;
 
-    case "Pava":
-      dia.classList.add("borde-pava");
-      break;
+  dia.classList.add("con-etiqueta-dia");
+  dia.dataset.etiquetaDia = nombre;
+  dia.style.border = `1.5px dashed ${color}`;
 
-    case "Diario":
-      dia.classList.add("borde-diario");
-      break;
-  }
+  const badge = document.createElement("span");
+  badge.className = "badge-etiqueta-dia";
+  badge.textContent = nombre.toUpperCase();
+  badge.style.backgroundColor = color;
+  dia.appendChild(badge);
 }
 
 function reiniciarColoresYBordes() {
@@ -1400,6 +1410,66 @@ async function cargarListaColaboradoras() {
     listaColaboradoras.replaceChildren(fragmento);
   } catch (error) {
     console.error("Error al cargar las colaboradoras:", error);
+  }
+}
+
+function hexARgbaSuaveHorario(hex, alpha = 0.12) {
+  const limpio = String(hex ?? "#2a7336").replace("#", "");
+  if (limpio.length !== 6) return `rgba(42, 115, 54, ${alpha})`;
+  const r = parseInt(limpio.slice(0, 2), 16);
+  const g = parseInt(limpio.slice(2, 4), 16);
+  const b = parseInt(limpio.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+async function cargarListaEtiquetas() {
+  const listaBordes = document.getElementById("listaBordes");
+  if (!listaBordes) return;
+
+  try {
+    const response = await fetch(BASE_URL + "etiquetas-horario", {
+      cache: "no-store",
+    });
+    if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
+    const resultado = await response.json();
+    if (!resultado.success || !Array.isArray(resultado.data)) {
+      throw new Error("Respuesta inválida de etiquetas");
+    }
+
+    listaEtiquetasCache = resultado.data;
+    listaBordes.replaceChildren();
+
+    if (listaEtiquetasCache.length === 0) {
+      const p = document.createElement("p");
+      p.className = "mensaje-sin-etiquetas-horario";
+      p.textContent = "Sin etiquetas. Añádelas en Configuraciones.";
+      listaBordes.appendChild(p);
+      return;
+    }
+
+    const fragmento = document.createDocumentFragment();
+    listaEtiquetasCache.forEach((etiqueta) => {
+      const div = document.createElement("div");
+      div.className = "cajaBorde";
+      div.dataset.nombre = etiqueta.nombre;
+      div.dataset.color = etiqueta.color || "#2a7336";
+      div.style.setProperty("--etiqueta-color", etiqueta.color || "#2a7336");
+      div.style.setProperty(
+        "--etiqueta-bg",
+        hexARgbaSuaveHorario(etiqueta.color || "#2a7336", 0.12),
+      );
+
+      const span = document.createElement("span");
+      span.className = "textoBorde";
+      span.textContent = etiqueta.nombre;
+
+      div.appendChild(span);
+      fragmento.appendChild(div);
+    });
+
+    listaBordes.appendChild(fragmento);
+  } catch (error) {
+    console.error("Error al cargar las etiquetas del horario:", error);
   }
 }
 

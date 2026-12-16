@@ -206,44 +206,41 @@
 #listaBordes {
   display: flex;
   flex-direction: column;
-  gap: 17px;
-  padding: 0 5px;
+  gap: 10px;
+  max-height: 156px;
+  overflow-y: auto;
+  padding: 2px 5px;
   font-size: 0.875rem;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
 }
 
 .cajaBorde {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  min-height: 35px;
-  padding: 6px 15px;
-  border: 1px solid #000000;
-  border-radius: 4px;
+  min-height: 34px;
+  padding: 6px 14px;
+  color: var(--etiqueta-color, #2a7336);
+  background-color: var(--etiqueta-bg, #eaf5ec);
+  border: 1px solid var(--etiqueta-color, #2a7336);
+  border-radius: 5px;
   font-size: 0.8125rem;
+  font-weight: 500;
   cursor: pointer;
-  transition: transform 0.25s ease;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
 }
 
 .cajaBorde:hover {
   transform: translateY(-2px);
 }
 
-.cajaBorde--verdura {
-  color: #2a7336;
-  background-color: #eaf5ec;
-  border-color: #2a7336;
-}
-
-.cajaBorde--pava {
-  color: #890f94;
-  background-color: #f3e6f9;
-  border-color: #940f87;
-}
-
-.cajaBorde--diario {
-  color: #b86a00;
-  background-color: #fff5e5;
-  border-color: #b86a00;
+.mensaje-sin-etiquetas-horario {
+  margin: 4px 0;
+  color: #64748b;
+  font-size: 0.78rem;
+  text-align: center;
 }
 
 .activo {
@@ -782,54 +779,30 @@
   background: #dc2626;
 }
 /* =========================================================
-   Bordes y etiquetas de días
+   Bordes y etiquetas dinámicas de días
    ========================================================= */
-.borde-verduras,
-.borde-pava,
-.borde-diario {
+.dia.con-etiqueta-dia {
   position: relative;
 }
 
-.borde-verduras {
-  border: 1.5px dashed #2a7336;
-}
-
-.borde-pava {
-  border: 1px dashed #890f94;
-}
-
-.borde-diario {
-  border: 1px dashed #b86a00;
-}
-
-/* Etiquetas */
-.borde-verduras::before,
-.borde-pava::before,
-.borde-diario::before {
+.badge-etiqueta-dia {
   position: absolute;
   top: 4px;
-  right: 3px;
+  right: 4px;
   padding: 2px 7px;
   border-radius: 8px;
   font-size: 9px;
-  font-weight: bold;
-  letter-spacing: 1px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
   color: #ffffff;
-}
-
-.borde-verduras::before {
-  content: "VERDURAS";
-  background: #2a7336;
-}
-
-.borde-pava::before {
-  content: "PAVA";
-  background: #890f94;
-}
-
-.borde-diario::before {
-  content: "DIARIO";
-  background: #b86a00;
+  line-height: 1.2;
+  max-width: calc(100% - 34px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
 }
 
 /* =========================================================

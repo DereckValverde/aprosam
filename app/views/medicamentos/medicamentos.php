@@ -169,7 +169,7 @@
                 <div class="modal-fichas-header">
                     <div>
                         <h2 id="tituloModalListaFichas">Fichas listas para guardar en PDF</h2>
-                        <p id="subtituloModalListaFichas">Cada ficha se generará en su propia hoja individual.</p>
+                        <p id="subtituloModalListaFichas">Cada usuario se genera con 2 copias en la misma hoja (frente y reverso).</p>
                     </div>
                     <button type="button" class="btn-cerrar-modal-fichas" id="btnCerrarModalFichas" aria-label="Cerrar">
                         <i class="bi bi-x-lg" aria-hidden="true"></i>

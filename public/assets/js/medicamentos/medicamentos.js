@@ -753,7 +753,24 @@ async function manejarGuardarFichaMedica() {
       nombreArchivo = `Fichas Medicas APROSAM - ${fechaArchivo}.pdf`;
     }
 
-    descargarPdfFichaMedica(blob, nombreArchivo);
+    const guardado = await descargarPdfFichaMedica(blob, nombreArchivo);
+
+    if (guardado && typeof Swal !== "undefined") {
+      const totalFichas = fichasEnLista.length;
+      const detalleArchivo =
+        totalFichas === 1
+          ? `Se generó "${nombreArchivo}" con 2 copias en la misma hoja.`
+          : `Se generó "${nombreArchivo}" con ${totalFichas} fichas (2 copias por usuario en cada hoja).`;
+
+      Swal.fire({
+        icon: "success",
+        title: "PDF guardado exitosamente",
+        text: detalleArchivo,
+        confirmButtonText: "Aceptar",
+        confirmButtonColor: "#238653",
+        returnFocus: false,
+      });
+    }
   } catch (error) {
     console.error("Error al generar el PDF de fichas médicas:", error);
     mostrarMensaje(
@@ -1129,7 +1146,14 @@ function renderizarSugerencias(
     });
   }
 
-  if (permitirGuardarNuevo && textoOriginal) {
+  if (permitirGuardarNuevo && textoOriginal.length >= 2) {
+    if (coincidencias.length > 0) {
+      const separador = document.createElement("div");
+      separador.className = "sugerencia-separador-guardar";
+      separador.setAttribute("aria-hidden", "true");
+      sugerenciasMedicamento.appendChild(separador);
+    }
+
     const btnGuardarNuevo = document.createElement("button");
     btnGuardarNuevo.type = "button";
     btnGuardarNuevo.className = "sugerencia-guardar-bd";
@@ -1708,9 +1732,8 @@ function construirPdfFichasMedicas(fichas) {
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
   const marginX = 16;
-  const marginTop = 18;
-  const marginBottom = 20;
   const contentWidth = pageWidth - marginX * 2; // 178 mm
+  const mitadHojaY = pageHeight / 2; // 148.5 mm
 
   // Suma exacta = 56 + 24 + 32 + 36 + 30 = 178 mm
   const columnas = [
@@ -1728,15 +1751,229 @@ function construirPdfFichasMedicas(fichas) {
     cursorX += col.ancho;
   });
 
-  const altoHeaderTabla = 9.5;
-  const altoFilaBase = 10;
   const fechaEmision = formatearFechaActualDMY();
 
-  fichas.forEach((datos, indiceFicha) => {
-    if (indiceFicha > 0) {
-      doc.addPage();
-    }
+  // Medidas para modo 2 copias por hoja (frente y reverso en la misma hoja A4)
+  const margenSupMitad = 10;
+  const margenInfMitad = 7;
+  const altoDisponibleMitad = mitadHojaY - margenSupMitad - margenInfMitad; // ~131.5 mm
+  const altoHeaderTablaCompacto = 7.2;
+  const altoFilaBaseCompacto = 7.2;
+  const pasoLineaCompacto = 3.6;
 
+  function calcularFilasMedicion(medicamentos, fontSize, altoBase, pasoLinea) {
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(fontSize);
+
+    return medicamentos.map((item) => {
+      const lineasNombre = doc.splitTextToSize(
+        String(item.nombre || ""),
+        columnas[0].ancho - 5.5,
+      );
+      const lineasCantidad = doc.splitTextToSize(
+        String(item.cantidad || ""),
+        columnas[1].ancho - 3.5,
+      );
+      const lineasLote = doc.splitTextToSize(
+        String(item.lote || ""),
+        columnas[4].ancho - 4.5,
+      );
+
+      const maxLineas = Math.max(
+        lineasNombre.length,
+        lineasCantidad.length,
+        lineasLote.length,
+      );
+      const altoFila = Math.max(altoBase, maxLineas * pasoLinea + 3.4);
+
+      return {
+        item,
+        lineasNombre,
+        lineasCantidad,
+        lineasLote,
+        altoFila,
+      };
+    });
+  }
+
+  function dibujarCopiaCompactaEnMitad(datos, filasMedidas, yInicio) {
+    let y = yInicio;
+
+    // Encabezado compacto
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(12.5);
+    doc.setTextColor(30, 41, 59);
+    doc.text("APROSAM", marginX, y + 3.5);
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(11);
+    doc.setTextColor(30, 41, 59);
+    doc.text("Ficha Médica de Medicamentos", pageWidth - marginX, y + 3.2, {
+      align: "right",
+    });
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7.8);
+    doc.setTextColor(100, 116, 139);
+    doc.text(
+      `Fecha de emisión: ${fechaEmision}`,
+      pageWidth - marginX,
+      y + 7.2,
+      { align: "right" },
+    );
+
+    y += 9;
+    doc.setDrawColor(226, 232, 240);
+    doc.setLineWidth(0.3);
+    doc.line(marginX, y, pageWidth - marginX, y);
+    y += 3.5;
+
+    // Bloque de usuario y responsable
+    const mitadAncho = contentWidth / 2;
+    const altoBloque = 12.2;
+
+    doc.setFillColor(248, 250, 252);
+    doc.setDrawColor(226, 232, 240);
+    doc.setLineWidth(0.22);
+    doc.roundedRect(marginX, y, contentWidth, altoBloque, 1.8, 1.8, "FD");
+    doc.line(
+      marginX + mitadAncho,
+      y + 2,
+      marginX + mitadAncho,
+      y + altoBloque - 2,
+    );
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(6.8);
+    doc.setTextColor(100, 116, 139);
+    doc.text("USUARIO", marginX + 3.5, y + 4.1);
+    doc.text("RESPONSABLE", marginX + mitadAncho + 3.5, y + 4.1);
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9.8);
+    doc.setTextColor(15, 23, 42);
+    const textoUsuario = doc.splitTextToSize(
+      String(datos.usuario || ""),
+      mitadAncho - 7,
+    );
+    const textoResponsable = doc.splitTextToSize(
+      String(datos.responsable || ""),
+      mitadAncho - 7,
+    );
+    doc.text(textoUsuario[0] || "", marginX + 3.5, y + 9.2);
+    doc.text(textoResponsable[0] || "", marginX + mitadAncho + 3.5, y + 9.2);
+
+    y += altoBloque + 4;
+
+    // Encabezado de tabla
+    doc.setFillColor(241, 245, 249);
+    doc.setDrawColor(203, 213, 225);
+    doc.setLineWidth(0.22);
+    doc.rect(marginX, y, contentWidth, altoHeaderTablaCompacto, "FD");
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8.2);
+    doc.setTextColor(30, 41, 59);
+
+    columnas.forEach((col, idx) => {
+      if (idx > 0) {
+        doc.line(colX[idx], y, colX[idx], y + altoHeaderTablaCompacto);
+      }
+
+      if (col.align === "center") {
+        doc.text(col.titulo, colX[idx] + col.ancho / 2, y + 4.8, {
+          align: "center",
+        });
+      } else {
+        doc.text(col.titulo, colX[idx] + 2.8, y + 4.8);
+      }
+    });
+
+    y += altoHeaderTablaCompacto;
+
+    // Filas de medicamentos
+    filasMedidas.forEach((fila, indice) => {
+      const { item, lineasNombre, lineasCantidad, lineasLote, altoFila } = fila;
+
+      if (indice % 2 === 1) {
+        doc.setFillColor(250, 251, 252);
+        doc.rect(marginX, y, contentWidth, altoFila, "F");
+      }
+
+      doc.setDrawColor(226, 232, 240);
+      doc.setLineWidth(0.2);
+      doc.rect(marginX, y, contentWidth, altoFila, "S");
+
+      for (let c = 1; c < columnas.length; c++) {
+        doc.line(colX[c], y, colX[c], y + altoFila);
+      }
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8.5);
+      doc.setTextColor(15, 23, 42);
+      const offsetNombreY =
+        y + (altoFila - lineasNombre.length * pasoLineaCompacto) / 2 + 2.8;
+      doc.text(lineasNombre, colX[0] + 2.8, offsetNombreY);
+
+      doc.setFontSize(8.3);
+      doc.setTextColor(30, 41, 59);
+      const offsetCantidadY =
+        y + (altoFila - lineasCantidad.length * pasoLineaCompacto) / 2 + 2.8;
+      doc.text(lineasCantidad, colX[1] + columnas[1].ancho / 2, offsetCantidadY, {
+        align: "center",
+      });
+
+      const centroY = y + altoFila / 2 + 1;
+      doc.text(
+        String(item.fechaIngreso || ""),
+        colX[2] + columnas[2].ancho / 2,
+        centroY,
+        { align: "center" },
+      );
+      doc.text(
+        String(item.fechaVencimiento || ""),
+        colX[3] + columnas[3].ancho / 2,
+        centroY,
+        { align: "center" },
+      );
+
+      const offsetLoteY =
+        y + (altoFila - lineasLote.length * pasoLineaCompacto) / 2 + 2.8;
+      doc.text(lineasLote, colX[4] + columnas[4].ancho / 2, offsetLoteY, {
+        align: "center",
+      });
+
+      y += altoFila;
+    });
+
+    // Resumen discreto al pie de la copia
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7.6);
+    doc.setTextColor(100, 116, 139);
+    doc.text(
+      `Total de medicamentos: ${datos.medicamentos.length}`,
+      marginX,
+      y + 4.4,
+    );
+  }
+
+  function dibujarLineaCorteMitad() {
+    doc.setDrawColor(180, 190, 204);
+    doc.setLineWidth(0.25);
+    if (typeof doc.setLineDashPattern === "function") {
+      doc.setLineDashPattern([2.5, 2], 0);
+    }
+    doc.line(marginX, mitadHojaY, pageWidth - marginX, mitadHojaY);
+    if (typeof doc.setLineDashPattern === "function") {
+      doc.setLineDashPattern([], 0);
+    }
+  }
+
+  function dibujarCopiaCompletaEnPaginas(datos) {
+    const marginTop = 18;
+    const marginBottom = 20;
+    const altoHeaderTabla = 9.5;
+    const altoFilaBase = 10;
     const paginaInicioFicha = doc.getNumberOfPages();
     let y = marginTop;
 
@@ -1767,7 +2004,6 @@ function construirPdfFichasMedicas(fichas) {
       doc.line(marginX, y, pageWidth - marginX, y);
       y += 6;
 
-      // Bloque de datos del usuario y responsable
       const mitadAncho = contentWidth / 2;
       const altoBloque = 16;
 
@@ -1775,8 +2011,6 @@ function construirPdfFichasMedicas(fichas) {
       doc.setDrawColor(226, 232, 240);
       doc.setLineWidth(0.25);
       doc.roundedRect(marginX, y, contentWidth, altoBloque, 2, 2, "FD");
-
-      doc.setDrawColor(226, 232, 240);
       doc.line(
         marginX + mitadAncho,
         y + 2.5,
@@ -1887,7 +2121,6 @@ function construirPdfFichasMedicas(fichas) {
         doc.line(colX[c], y, colX[c], y + altoFila);
       }
 
-      // Columna 1: Medicamento
       doc.setFont("helvetica", "normal");
       doc.setFontSize(9.8);
       doc.setTextColor(15, 23, 42);
@@ -1895,8 +2128,6 @@ function construirPdfFichasMedicas(fichas) {
         y + (altoFila - lineasNombre.length * 4.6) / 2 + 3.5;
       doc.text(lineasNombre, colX[0] + 3.2, offsetNombreY);
 
-      // Columna 2: Cantidad
-      doc.setFont("helvetica", "normal");
       doc.setFontSize(9.6);
       doc.setTextColor(30, 41, 59);
       const offsetCantidadY =
@@ -1905,19 +2136,13 @@ function construirPdfFichasMedicas(fichas) {
         align: "center",
       });
 
-      // Columna 3: Fecha de ingreso
       const centroY = y + altoFila / 2 + 1.2;
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9.6);
-      doc.setTextColor(30, 41, 59);
       doc.text(
         String(item.fechaIngreso || ""),
         colX[2] + columnas[2].ancho / 2,
         centroY,
         { align: "center" },
       );
-
-      // Columna 4: Fecha de vencimiento
       doc.text(
         String(item.fechaVencimiento || ""),
         colX[3] + columnas[3].ancho / 2,
@@ -1925,7 +2150,6 @@ function construirPdfFichasMedicas(fichas) {
         { align: "center" },
       );
 
-      // Columna 5: Lote
       const offsetLoteY = y + (altoFila - lineasLote.length * 4.6) / 2 + 3.5;
       doc.text(lineasLote, colX[4] + columnas[4].ancho / 2, offsetLoteY, {
         align: "center",
@@ -1934,11 +2158,9 @@ function construirPdfFichasMedicas(fichas) {
       y += altoFila;
     });
 
-    // Pie de página independiente por ficha (cada usuario conserva su propia numeración)
     const paginaFinFicha = doc.getNumberOfPages();
     const totalPaginasFicha = paginaFinFicha - paginaInicioFicha + 1;
-    const totalMeds = datos.medicamentos.length;
-    const textoTotal = `Total de medicamentos: ${totalMeds}`;
+    const textoTotal = `Total de medicamentos: ${datos.medicamentos.length}`;
 
     for (let p = paginaInicioFicha; p <= paginaFinFicha; p++) {
       doc.setPage(p);
@@ -1959,20 +2181,111 @@ function construirPdfFichasMedicas(fichas) {
     }
 
     doc.setPage(paginaFinFicha);
+  }
+
+  // Cada ficha se imprime 2 veces en la misma hoja (arriba y abajo con línea de corte).
+  // Si una ficha es muy extensa y no cabe en media hoja, automáticamente pasa a 2 hojas completas.
+  fichas.forEach((datos, indiceFicha) => {
+    if (indiceFicha > 0) {
+      doc.addPage();
+    }
+
+    const filasCompactas = calcularFilasMedicion(
+      datos.medicamentos,
+      8.5,
+      altoFilaBaseCompacto,
+      pasoLineaCompacto,
+    );
+    const altoFilas = filasCompactas.reduce((acc, f) => acc + f.altoFila, 0);
+    // Encabezado (12.5) + bloque usuario (16.2) + header tabla (7.2) + filas + pie (5.5)
+    const altoTotalCopia = 12.5 + 16.2 + altoHeaderTablaCompacto + altoFilas + 5.5;
+
+    if (altoTotalCopia <= altoDisponibleMitad) {
+      dibujarCopiaCompactaEnMitad(datos, filasCompactas, margenSupMitad);
+      dibujarLineaCorteMitad();
+      dibujarCopiaCompactaEnMitad(
+        datos,
+        filasCompactas,
+        mitadHojaY + margenSupMitad,
+      );
+    } else {
+      dibujarCopiaCompletaEnPaginas(datos);
+      doc.addPage();
+      dibujarCopiaCompletaEnPaginas(datos);
+    }
   });
 
   return doc.output("blob");
 }
 
-function descargarPdfFichaMedica(blob, nombreArchivo) {
-  const url = URL.createObjectURL(blob);
-  const enlace = document.createElement("a");
-  enlace.href = url;
-  enlace.download = nombreArchivo;
-  document.body.appendChild(enlace);
-  enlace.click();
-  enlace.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+async function descargarPdfFichaMedica(blob, nombreArchivo) {
+  // 1. Si el navegador/webview soporta File System Access API, esperar realmente
+  //    hasta que el usuario guarde el archivo en disco (y detectar si cancela).
+  if (typeof window.showSaveFilePicker === "function") {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: nombreArchivo,
+        types: [
+          {
+            description: "Documento PDF",
+            accept: { "application/pdf": [".pdf"] },
+          },
+        ],
+      });
+      const writable = await handle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+      return true;
+    } catch (error) {
+      if (error && error.name === "AbortError") {
+        return false;
+      }
+      // Si el picker falla por restricciones del entorno, usar descarga tradicional
+    }
+  }
+
+  // 2. Respaldo para entornos sin showSaveFilePicker (ej. PHPDesktop CEF antiguo):
+  //    esperar a que se cierre el diálogo nativo de Windows (blur -> focus).
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(blob);
+    const enlace = document.createElement("a");
+    enlace.href = url;
+    enlace.download = nombreArchivo;
+    document.body.appendChild(enlace);
+
+    let dialogoAbierto = false;
+    let resuelto = false;
+
+    function finalizar() {
+      if (resuelto) return;
+      resuelto = true;
+      window.removeEventListener("blur", alPerderFoco);
+      window.removeEventListener("focus", alRecuperarFoco);
+      clearTimeout(temporizadorSinDialogo);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      resolve(true);
+    }
+
+    function alPerderFoco() {
+      dialogoAbierto = true;
+      clearTimeout(temporizadorSinDialogo);
+    }
+
+    function alRecuperarFoco() {
+      if (dialogoAbierto) {
+        setTimeout(finalizar, 150);
+      }
+    }
+
+    window.addEventListener("blur", alPerderFoco);
+    window.addEventListener("focus", alRecuperarFoco);
+
+    // Si el navegador descarga directo sin abrir ventana de "Guardar como"
+    const temporizadorSinDialogo = setTimeout(finalizar, 900);
+
+    enlace.click();
+    enlace.remove();
+  });
 }
 
 /* =========================================================

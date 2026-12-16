@@ -499,10 +499,27 @@ async function imprimirHorario() {
       .from(contenedor.hoja)
       .outputPdf("blob");
 
+    let guardado = false;
     if (esDispositivoMovil()) {
-      await compartirPdf(blob, nombreArchivo, "Horario APROSAM");
+      guardado = await compartirPdf(blob, nombreArchivo, "Horario APROSAM");
     } else {
-      descargarPdf(blob, nombreArchivo);
+      guardado = await descargarPdf(blob, nombreArchivo);
+    }
+
+    if (zona) {
+      zona.remove();
+      zona = null;
+    }
+
+    if (guardado && typeof Swal !== "undefined") {
+      Swal.fire({
+        icon: "success",
+        title: "Horario guardado exitosamente",
+        text: `Se generó "${nombreArchivo}".`,
+        confirmButtonText: "Aceptar",
+        confirmButtonColor: "#238653",
+        returnFocus: false,
+      });
     }
   } catch (error) {
     console.error("No se pudo generar el PDF del horario:", error);
@@ -680,15 +697,68 @@ function pintarFondoDia(dia) {
 const ANCHO_CONTENIDO_IMPRESION = 1494;
 const RATIO_A4_HORIZONTAL_SEGURO = 0.678;
 
-function descargarPdf(blob, nombreArchivo) {
-  const url = URL.createObjectURL(blob);
-  const enlace = document.createElement("a");
-  enlace.href = url;
-  enlace.download = nombreArchivo;
-  document.body.appendChild(enlace);
-  enlace.click();
-  enlace.remove();
-  URL.revokeObjectURL(url);
+async function descargarPdf(blob, nombreArchivo) {
+  if (typeof window.showSaveFilePicker === "function") {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: nombreArchivo,
+        types: [
+          {
+            description: "Documento PDF",
+            accept: { "application/pdf": [".pdf"] },
+          },
+        ],
+      });
+      const writable = await handle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+      return true;
+    } catch (error) {
+      if (error && error.name === "AbortError") {
+        return false;
+      }
+    }
+  }
+
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(blob);
+    const enlace = document.createElement("a");
+    enlace.href = url;
+    enlace.download = nombreArchivo;
+    document.body.appendChild(enlace);
+
+    let dialogoAbierto = false;
+    let resuelto = false;
+
+    function finalizar() {
+      if (resuelto) return;
+      resuelto = true;
+      window.removeEventListener("blur", alPerderFoco);
+      window.removeEventListener("focus", alRecuperarFoco);
+      clearTimeout(temporizadorSinDialogo);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      resolve(true);
+    }
+
+    function alPerderFoco() {
+      dialogoAbierto = true;
+      clearTimeout(temporizadorSinDialogo);
+    }
+
+    function alRecuperarFoco() {
+      if (dialogoAbierto) {
+        setTimeout(finalizar, 150);
+      }
+    }
+
+    window.addEventListener("blur", alPerderFoco);
+    window.addEventListener("focus", alRecuperarFoco);
+
+    const temporizadorSinDialogo = setTimeout(finalizar, 900);
+
+    enlace.click();
+    enlace.remove();
+  });
 }
 
 async function compartirPdf(blob, nombreArchivo, titulo) {
@@ -701,16 +771,16 @@ async function compartirPdf(blob, nombreArchivo, titulo) {
         title: titulo,
         text: titulo,
       });
-      return;
+      return true;
     } catch (error) {
       if (error && error.name === "AbortError") {
-        return;
+        return false;
       }
       console.warn("No se pudo compartir el PDF, se usará la descarga.", error);
     }
   }
 
-  descargarPdf(blob, nombreArchivo);
+  return descargarPdf(blob, nombreArchivo);
 }
 
 function opcionesPdf(anchoHoja, altoHoja) {

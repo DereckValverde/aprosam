@@ -701,7 +701,6 @@ body {
   background-color: #fafbfd;
 }
 
-
 .tabla-medicamentos .col-nombre {
   width: 26%;
 }
@@ -766,7 +765,6 @@ body {
   border-color: #fecaca;
 }
 
-
 /* =========================================================
    Autocompletado de medicamentos
    ========================================================= */
@@ -785,7 +783,7 @@ body {
   left: 0;
   right: 0;
   z-index: 20;
-  max-height: 220px;
+  max-height: 260px;
   overflow-y: auto;
   background-color: #ffffff;
   border: 1px solid #dbe2ea;
@@ -821,6 +819,12 @@ body {
   padding: 8px 12px;
   font-size: 0.78rem;
   color: #94a3b8;
+}
+
+.sugerencia-separador-guardar {
+  height: 38px;
+  border-top: 1px solid #f1f5f9;
+  pointer-events: none;
 }
 
 .sugerencia-guardar-bd {
@@ -939,7 +943,6 @@ body {
 .input-tabla-medicamento::placeholder {
   color: #9ca3af;
 }
-
 
 .input-tabla-medicamento:hover {
   border-bottom-color: #d1d5db;

@@ -186,22 +186,12 @@ html[data-tema="oscuro"] .cajaColor.color-seleccionado::after {
   border-color: var(--dm-surface-alt);
 }
 
-html[data-tema="oscuro"] .cajaBorde--verdura {
-  color: #86efac;
-  background-color: rgba(34, 197, 94, 0.14);
-  border-color: #22c55e;
+html[data-tema="oscuro"] .cajaBorde {
+  filter: brightness(1.45) saturate(1.1);
 }
 
-html[data-tema="oscuro"] .cajaBorde--pava {
-  color: #e879f9;
-  background-color: rgba(192, 38, 211, 0.16);
-  border-color: #c026d3;
-}
-
-html[data-tema="oscuro"] .cajaBorde--diario {
-  color: #fcd34d;
-  background-color: rgba(245, 158, 11, 0.15);
-  border-color: #f59e0b;
+html[data-tema="oscuro"] .mensaje-sin-etiquetas-horario {
+  color: var(--dm-text-muted);
 }
 
 html[data-tema="oscuro"] .activo {
@@ -1387,6 +1377,7 @@ html[data-tema="oscuro"] .tab-config-btn.activa .tab-contador {
 }
 
 html[data-tema="oscuro"] .contenedor-colaboradoras,
+html[data-tema="oscuro"] .contenedor-etiquetas,
 html[data-tema="oscuro"] .contenedor-categorias,
 html[data-tema="oscuro"] .contenedor-proveedores,
 html[data-tema="oscuro"] .contenedor-productos,
@@ -1400,6 +1391,7 @@ html[data-tema="oscuro"] .contenedor-respaldos {
 }
 
 html[data-tema="oscuro"] .colaboradoras-header h2,
+html[data-tema="oscuro"] .etiquetas-header h2,
 html[data-tema="oscuro"] .categorias-header h2,
 html[data-tema="oscuro"] .proveedores-header h2,
 html[data-tema="oscuro"] .productos-header h2,
@@ -1411,6 +1403,7 @@ html[data-tema="oscuro"] .respaldos-titulo-grupo h2 {
 }
 
 html[data-tema="oscuro"] .colaboradoras-header p,
+html[data-tema="oscuro"] .etiquetas-header p,
 html[data-tema="oscuro"] .categorias-header p,
 html[data-tema="oscuro"] .proveedores-header p,
 html[data-tema="oscuro"] .productos-header p,
@@ -1419,6 +1412,7 @@ html[data-tema="oscuro"] .usuarios-config-header p,
 html[data-tema="oscuro"] .actualizaciones-meta-linea,
 html[data-tema="oscuro"] .respaldos-meta-linea,
 html[data-tema="oscuro"] .colaboradoras-footer,
+html[data-tema="oscuro"] .etiquetas-footer,
 html[data-tema="oscuro"] .categorias-footer,
 html[data-tema="oscuro"] .proveedores-footer,
 html[data-tema="oscuro"] .productos-footer,
@@ -1432,6 +1426,7 @@ html[data-tema="oscuro"] .mensaje-lista-vacia {
 }
 
 html[data-tema="oscuro"] .colaboradoras-footer,
+html[data-tema="oscuro"] .etiquetas-footer,
 html[data-tema="oscuro"] .categorias-footer,
 html[data-tema="oscuro"] .proveedores-footer,
 html[data-tema="oscuro"] .productos-footer,
@@ -1822,6 +1817,7 @@ html[data-tema="oscuro"] .lista-productos::-webkit-scrollbar-thumb:hover {
 
 html[data-tema="oscuro"] .lista-usuarios,
 html[data-tema="oscuro"] .lista-colaboradoras,
+html[data-tema="oscuro"] .lista-etiquetas-config,
 html[data-tema="oscuro"] .lista-categorias,
 html[data-tema="oscuro"] .lista-proveedores,
 html[data-tema="oscuro"] .lista-productos,
@@ -2010,4 +2006,57 @@ html[data-tema="oscuro"] .pill-tipo-respaldo.automatico {
 html[data-tema="oscuro"] .pill-tipo-respaldo.manual {
   background-color: var(--dm-surface-alt);
   color: var(--dm-text-muted);
+}
+
+/* Configuraciones: Etiquetas del horario en modo oscuro */
+html[data-tema="oscuro"] .etiqueta-item {
+  background-color: var(--dm-surface-alt);
+  border-color: var(--dm-border-subtle);
+}
+
+html[data-tema="oscuro"] .etiqueta-item:hover {
+  background-color: var(--dm-surface-hover);
+  border-color: var(--dm-border);
+}
+
+html[data-tema="oscuro"] .nombre-etiqueta-config {
+  color: var(--dm-text);
+}
+
+html[data-tema="oscuro"] .etiqueta-muestra-borde {
+  filter: brightness(1.35) saturate(1.1);
+}
+
+html[data-tema="oscuro"] .modal-overlay-etiqueta,
+html[data-tema="oscuro"] .modal-overlay-eliminar-etiqueta {
+  background-color: rgba(2, 6, 23, 0.72);
+}
+
+html[data-tema="oscuro"] .modal-etiqueta,
+html[data-tema="oscuro"] .modal-eliminar-etiqueta {
+  background-color: var(--dm-surface);
+  border: 1px solid var(--dm-border);
+}
+
+html[data-tema="oscuro"] .modal-etiqueta label {
+  color: var(--dm-text-secondary);
+}
+
+html[data-tema="oscuro"] .modal-etiqueta input[type="text"] {
+  color: var(--dm-text);
+  background-color: var(--dm-input);
+  border-color: var(--dm-border);
+}
+
+html[data-tema="oscuro"] .vista-previa-etiqueta-wrap {
+  background-color: var(--dm-surface-alt);
+  border-color: var(--dm-border);
+}
+
+html[data-tema="oscuro"] .vista-previa-label {
+  color: var(--dm-text-muted);
+}
+
+html[data-tema="oscuro"] .swatch-color-etiqueta.seleccionado {
+  box-shadow: 0 0 0 2px var(--dm-surface), 0 0 0 4px #e2e8f0;
 }

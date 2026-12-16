@@ -8,6 +8,10 @@ $router->get('', ['HorarioController', 'index']);
 
 //Rutas para el módulo de Horario
 $router->get('horario', ['HorarioController', 'index']);
+$router->get('etiquetas-horario', ['HorarioController', 'apiObtenerEtiquetas']);
+$router->post('etiqueta-horario/crear', ['HorarioController', 'apiCrearEtiqueta']);
+$router->post('etiquetas-horario/actualizar', ['HorarioController', 'apiActualizarEtiqueta']);
+$router->post('etiquetas-horario/eliminar', ['HorarioController', 'apiEliminarEtiqueta']);
 
 //Rutas para el módulo de Inventario
 $router->get('inventario', ['InventarioController', 'index']);

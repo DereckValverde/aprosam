@@ -72,6 +72,7 @@ function init() {
   registrarEventosModalEliminarColaboradora();
   registrarValidacionCamposRequired();
   mostrarColaboradoras();
+  initEtiquetasHorario();
 }
 
 /* =========================================================
@@ -586,6 +587,338 @@ function alertaErrorCrearColaboradora(nombreColaboradora) {
     title: "Error",
     text: `Hubo un error al añadir a "${nombreColaboradora}".`,
   });
+}
+
+/* =========================================================
+   CRUD de Etiquetas del horario
+   ========================================================= */
+const PALETA_ETIQUETAS = [
+  { hex: "#2a7336", nombre: "Verde" },
+  { hex: "#890f94", nombre: "Morado" },
+  { hex: "#b86a00", nombre: "Ámbar" },
+  { hex: "#1d4ed8", nombre: "Azul" },
+  { hex: "#b91c1c", nombre: "Rojo" },
+  { hex: "#0f766e", nombre: "Turquesa" },
+  { hex: "#be185d", nombre: "Rosa" },
+  { hex: "#4338ca", nombre: "Índigo" },
+  { hex: "#7c2d12", nombre: "Terracota" },
+  { hex: "#334155", nombre: "Pizarra" },
+];
+
+let arrayListaEtiquetas = [];
+let idEtiquetaEditar = null;
+let colorEtiquetaSeleccionado = PALETA_ETIQUETAS[0].hex;
+let resolverConfirmacionEliminarEtiqueta = null;
+
+function initEtiquetasHorario() {
+  renderizarSelectorColoresEtiqueta();
+  registrarEventosEtiquetas();
+  mostrarEtiquetasHorario();
+}
+
+function hexARgbaSuave(hex, alpha = 0.12) {
+  const limpio = String(hex ?? "#2a7336").replace("#", "");
+  if (limpio.length !== 6) return `rgba(42, 115, 54, ${alpha})`;
+  const r = parseInt(limpio.slice(0, 2), 16);
+  const g = parseInt(limpio.slice(2, 4), 16);
+  const b = parseInt(limpio.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function escapeHtmlEtiqueta(texto) {
+  const div = document.createElement("div");
+  div.textContent = String(texto ?? "");
+  return div.innerHTML;
+}
+
+function renderizarSelectorColoresEtiqueta() {
+  const contenedor = document.getElementById("selectorColoresEtiqueta");
+  if (!contenedor) return;
+
+  contenedor.innerHTML = PALETA_ETIQUETAS.map(
+    (c) => `
+      <button
+        type="button"
+        class="swatch-color-etiqueta${c.hex === colorEtiquetaSeleccionado ? " seleccionado" : ""}"
+        data-color="${c.hex}"
+        style="background-color: ${c.hex};"
+        title="${c.nombre}"
+        aria-label="${c.nombre}"
+      >
+        ${c.hex === colorEtiquetaSeleccionado ? '<i class="bi bi-check2"></i>' : ""}
+      </button>
+    `,
+  ).join("");
+
+  actualizarVistaPreviaEtiqueta();
+}
+
+function actualizarVistaPreviaEtiqueta() {
+  const badge = document.getElementById("vistaPreviaEtiqueta");
+  const input = document.getElementById("inputNombreEtiqueta");
+  if (!badge) return;
+
+  const texto = (input?.value || "").trim() || "ETIQUETA";
+  badge.textContent = texto.toUpperCase();
+  badge.style.backgroundColor = colorEtiquetaSeleccionado;
+}
+
+function registrarEventosEtiquetas() {
+  const btnAnadir = document.querySelector(".btn-anadir-nueva-etiqueta");
+  if (btnAnadir) {
+    btnAnadir.addEventListener("click", () => abrirModalEtiqueta(null));
+  }
+
+  const lista = document.querySelector(".lista-etiquetas-config");
+  if (lista) {
+    lista.addEventListener("click", (event) => {
+      const btn = event.target.closest(".btn-editar-etiqueta, .btn-eliminar-etiqueta");
+      if (!btn) return;
+      const item = btn.closest(".etiqueta-item");
+      if (!item) return;
+
+      const id = Number(item.dataset.id);
+      if (btn.classList.contains("btn-editar-etiqueta")) {
+        abrirModalEtiqueta(id);
+      } else {
+        eliminarEtiquetaHorario(id);
+      }
+    });
+  }
+
+  const selectorColores = document.getElementById("selectorColoresEtiqueta");
+  if (selectorColores) {
+    selectorColores.addEventListener("click", (event) => {
+      const swatch = event.target.closest(".swatch-color-etiqueta");
+      if (!swatch) return;
+      colorEtiquetaSeleccionado = swatch.dataset.color || PALETA_ETIQUETAS[0].hex;
+      renderizarSelectorColoresEtiqueta();
+    });
+  }
+
+  const inputNombre = document.getElementById("inputNombreEtiqueta");
+  if (inputNombre) {
+    inputNombre.addEventListener("input", actualizarVistaPreviaEtiqueta);
+  }
+
+  const modalEtiqueta = document.querySelector(".modal-overlay-etiqueta");
+  if (modalEtiqueta) {
+    modalEtiqueta.addEventListener("click", (event) => {
+      if (event.target.closest(".closeModal, .btn-cancelar")) {
+        cerrarModalEtiqueta();
+      }
+    });
+  }
+
+  const formEtiqueta = document.getElementById("formEtiquetaHorario");
+  if (formEtiqueta) {
+    formEtiqueta.addEventListener("submit", manejarSubmitEtiqueta);
+  }
+
+  const modalEliminar = document.querySelector(".modal-overlay-eliminar-etiqueta");
+  if (modalEliminar) {
+    modalEliminar.addEventListener("click", (event) => {
+      const btnCerrar = event.target.closest(".closeModal, .btn-cancelar");
+      const btnConfirmar = event.target.closest(".btn-confirmar-eliminar-etiqueta");
+      if (!btnCerrar && !btnConfirmar) return;
+
+      modalEliminar.style.display = "none";
+      if (resolverConfirmacionEliminarEtiqueta) {
+        resolverConfirmacionEliminarEtiqueta(Boolean(btnConfirmar));
+        resolverConfirmacionEliminarEtiqueta = null;
+      }
+    });
+  }
+}
+
+function abrirModalEtiqueta(id) {
+  const modal = document.querySelector(".modal-overlay-etiqueta");
+  const titulo = document.getElementById("tituloModalEtiqueta");
+  const input = document.getElementById("inputNombreEtiqueta");
+  const btnSubmit = document.getElementById("btnSubmitEtiqueta");
+  if (!modal || !input) return;
+
+  if (id !== null) {
+    const etiqueta = arrayListaEtiquetas.find((e) => Number(e.idEtiqueta) === Number(id));
+    if (!etiqueta) return;
+
+    idEtiquetaEditar = Number(etiqueta.idEtiqueta);
+    titulo.textContent = "Editar etiqueta";
+    btnSubmit.textContent = "Guardar cambios";
+    input.value = etiqueta.nombre || "";
+    colorEtiquetaSeleccionado = etiqueta.color || PALETA_ETIQUETAS[0].hex;
+  } else {
+    idEtiquetaEditar = null;
+    titulo.textContent = "Añadir etiqueta";
+    btnSubmit.textContent = "Añadir etiqueta";
+    input.value = "";
+    colorEtiquetaSeleccionado = PALETA_ETIQUETAS[arrayListaEtiquetas.length % PALETA_ETIQUETAS.length].hex;
+  }
+
+  renderizarSelectorColoresEtiqueta();
+  modal.style.display = "flex";
+  input.focus();
+}
+
+function cerrarModalEtiqueta() {
+  const modal = document.querySelector(".modal-overlay-etiqueta");
+  if (!modal) return;
+  modal.style.display = "none";
+  const form = document.getElementById("formEtiquetaHorario");
+  if (form) form.reset();
+  idEtiquetaEditar = null;
+}
+
+async function manejarSubmitEtiqueta(event) {
+  event.preventDefault();
+  const input = document.getElementById("inputNombreEtiqueta");
+  const nombre = (input?.value || "").trim().replace(/\s+/g, " ");
+  if (!nombre) return;
+
+  const esEdicion = idEtiquetaEditar !== null;
+  const url = esEdicion
+    ? `${BASE_URL}etiquetas-horario/actualizar/${idEtiquetaEditar}`
+    : `${BASE_URL}etiqueta-horario/crear`;
+
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nombre,
+        color: colorEtiquetaSeleccionado,
+      }),
+    });
+
+    const resultado = await response.json();
+    if (!response.ok || !resultado.success) {
+      throw new Error(resultado.message || "No se pudo guardar la etiqueta.");
+    }
+
+    await mostrarEtiquetasHorario();
+    cerrarModalEtiqueta();
+
+    Swal.fire({
+      toast: true,
+      position: "bottom-right",
+      icon: "success",
+      title: esEdicion
+        ? `Etiqueta "${nombre}" actualizada.`
+        : `Etiqueta "${nombre}" creada.`,
+      showConfirmButton: false,
+      timer: 3200,
+      timerProgressBar: true,
+    });
+  } catch (error) {
+    Swal.fire({
+      icon: "warning",
+      title: "No se pudo guardar",
+      text: error.message || "Intenta de nuevo.",
+      confirmButtonColor: "#2c4d79",
+    });
+  }
+}
+
+async function eliminarEtiquetaHorario(id) {
+  const etiqueta = arrayListaEtiquetas.find((e) => Number(e.idEtiqueta) === Number(id));
+  const nombre = etiqueta?.nombre || "esta etiqueta";
+
+  const modal = document.querySelector(".modal-overlay-eliminar-etiqueta");
+  const mensaje = document.getElementById("mensajeEliminarEtiqueta");
+  mensaje.textContent = `¿Quiere eliminar la etiqueta "${nombre}"? Ya no aparecerá disponible en el módulo de Horario.`;
+  modal.style.display = "flex";
+
+  const confirmado = await new Promise((resolve) => {
+    resolverConfirmacionEliminarEtiqueta = resolve;
+  });
+
+  if (!confirmado) return;
+
+  try {
+    const response = await fetch(`${BASE_URL}etiquetas-horario/eliminar/${id}`, {
+      method: "POST",
+    });
+    const resultado = await response.json();
+    if (!response.ok || !resultado.success) {
+      throw new Error(resultado.message || "No se pudo eliminar la etiqueta.");
+    }
+
+    await mostrarEtiquetasHorario();
+
+    Swal.fire({
+      toast: true,
+      position: "bottom-right",
+      icon: "success",
+      title: `Se eliminó la etiqueta "${nombre}".`,
+      showConfirmButton: false,
+      timer: 3200,
+      timerProgressBar: true,
+    });
+  } catch (error) {
+    Swal.fire({
+      icon: "error",
+      title: "Error",
+      text: error.message || "No se pudo eliminar la etiqueta.",
+    });
+  }
+}
+
+async function mostrarEtiquetasHorario() {
+  const contenedor = document.querySelector(".lista-etiquetas-config");
+  if (!contenedor) return;
+
+  try {
+    const response = await fetch(`${BASE_URL}etiquetas-horario`, { cache: "no-store" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const resultado = await response.json();
+    if (!resultado.success || !Array.isArray(resultado.data)) {
+      throw new Error("Respuesta inválida");
+    }
+
+    arrayListaEtiquetas = resultado.data;
+    contenedor.innerHTML = "";
+
+    if (arrayListaEtiquetas.length === 0) {
+      contenedor.innerHTML = `<p class="mensaje-etiquetas-vacio">No hay etiquetas registradas. Añade una nueva para usarla en el calendario.</p>`;
+    } else {
+      arrayListaEtiquetas.forEach((etiqueta) => {
+        const div = document.createElement("div");
+        div.className = "etiqueta-item";
+        div.dataset.id = etiqueta.idEtiqueta;
+        const color = etiqueta.color || "#2a7336";
+        const bg = hexARgbaSuave(color, 0.13);
+
+        div.innerHTML = `
+          <div class="etiqueta-info">
+            <span
+              class="etiqueta-muestra-borde"
+              style="--etiqueta-color: ${escapeHtmlEtiqueta(color)}; --etiqueta-bg: ${bg};"
+            >
+              ${escapeHtmlEtiqueta(etiqueta.nombre)}
+            </span>
+            <span class="nombre-etiqueta-config">${escapeHtmlEtiqueta(etiqueta.nombre)}</span>
+          </div>
+          <div class="acciones-etiqueta">
+            <button type="button" class="btn-editar btn-editar-etiqueta" title="Editar etiqueta">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button type="button" class="btn-eliminar btn-eliminar-etiqueta" title="Eliminar etiqueta">
+              <i class="bi bi-trash3"></i>
+            </button>
+          </div>
+        `;
+        contenedor.appendChild(div);
+      });
+    }
+
+    const footer = document.querySelector(".footer-total-etiquetas");
+    if (footer) {
+      const n = arrayListaEtiquetas.length;
+      footer.textContent = n === 1 ? "1 etiqueta registrada" : `${n} etiquetas registradas`;
+    }
+  } catch (error) {
+    console.error("Error al cargar etiquetas del horario:", error);
+  }
 }
 
 /* =========================================================

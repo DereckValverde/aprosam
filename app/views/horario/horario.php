@@ -63,17 +63,7 @@
                         <hr style="margin: 0 5px;">
 
                         <section id="listaBordes" class="inter-normal">
-                            <div class="cajaBorde cajaBorde--verdura">
-                                <span class="textoBorde">Verduras</span>
-                            </div>
-
-                            <div class="cajaBorde cajaBorde--pava">
-                                <span class="textoBorde">Pava</span>
-                            </div>
-
-                            <div class="cajaBorde cajaBorde--diario">
-                                <span class="textoBorde">Diario</span>
-                            </div>
+                            <!-- Etiquetas cargadas dinámicamente desde JS -->
                         </section>
                     </div>
                 </section>

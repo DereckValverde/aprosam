@@ -23,4 +23,9 @@ class ConfiguracionesController
     {
         view('configuraciones/configuraciones-inventario');
     }
+
+    public function actualizaciones()
+    {
+        view('configuraciones/configuraciones-actualizaciones');
+    }
 }

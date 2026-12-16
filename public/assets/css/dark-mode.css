@@ -1154,6 +1154,10 @@ html[data-tema="oscuro"] .sugerencia-medicamento.activa {
   color: var(--dm-accent);
 }
 
+html[data-tema="oscuro"] .sugerencia-separador-guardar {
+  border-top-color: var(--dm-border-subtle);
+}
+
 html[data-tema="oscuro"] .sugerencia-guardar-bd {
   border-top-color: var(--dm-border-subtle);
   background-color: rgba(16, 185, 129, 0.12);
@@ -1350,7 +1354,8 @@ html[data-tema="oscuro"] .contenedor-categorias,
 html[data-tema="oscuro"] .contenedor-proveedores,
 html[data-tema="oscuro"] .contenedor-productos,
 html[data-tema="oscuro"] .contenedor-medicamentos-config,
-html[data-tema="oscuro"] .contenedor-usuarios-config {
+html[data-tema="oscuro"] .contenedor-usuarios-config,
+html[data-tema="oscuro"] .contenedor-actualizaciones {
   background-color: var(--dm-surface);
   border-color: var(--dm-border-subtle);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
@@ -1361,7 +1366,8 @@ html[data-tema="oscuro"] .categorias-header h2,
 html[data-tema="oscuro"] .proveedores-header h2,
 html[data-tema="oscuro"] .productos-header h2,
 html[data-tema="oscuro"] .medicamentos-config-header h2,
-html[data-tema="oscuro"] .usuarios-config-header h2 {
+html[data-tema="oscuro"] .usuarios-config-header h2,
+html[data-tema="oscuro"] .actualizaciones-titulo-grupo h2 {
   color: var(--dm-text);
 }
 
@@ -1371,12 +1377,14 @@ html[data-tema="oscuro"] .proveedores-header p,
 html[data-tema="oscuro"] .productos-header p,
 html[data-tema="oscuro"] .medicamentos-config-header p,
 html[data-tema="oscuro"] .usuarios-config-header p,
+html[data-tema="oscuro"] .actualizaciones-meta-linea,
 html[data-tema="oscuro"] .colaboradoras-footer,
 html[data-tema="oscuro"] .categorias-footer,
 html[data-tema="oscuro"] .proveedores-footer,
 html[data-tema="oscuro"] .productos-footer,
 html[data-tema="oscuro"] .medicamentos-config-footer,
 html[data-tema="oscuro"] .usuarios-config-footer,
+html[data-tema="oscuro"] .actualizaciones-footer,
 html[data-tema="oscuro"] .mensaje-sin-seleccion,
 html[data-tema="oscuro"] .mensaje-lista-vacia {
   color: var(--dm-text-muted);
@@ -1387,7 +1395,8 @@ html[data-tema="oscuro"] .categorias-footer,
 html[data-tema="oscuro"] .proveedores-footer,
 html[data-tema="oscuro"] .productos-footer,
 html[data-tema="oscuro"] .medicamentos-config-footer,
-html[data-tema="oscuro"] .usuarios-config-footer {
+html[data-tema="oscuro"] .usuarios-config-footer,
+html[data-tema="oscuro"] .actualizaciones-footer {
   border-top-color: var(--dm-border-subtle);
 }
 
@@ -1775,6 +1784,75 @@ html[data-tema="oscuro"] .lista-categorias,
 html[data-tema="oscuro"] .lista-proveedores,
 html[data-tema="oscuro"] .lista-productos,
 html[data-tema="oscuro"] .lista-medicamentos-config,
-html[data-tema="oscuro"] .lista-usuarios-config {
+html[data-tema="oscuro"] .lista-usuarios-config,
+html[data-tema="oscuro"] .lista-historial-actualizaciones {
   scrollbar-color: #475569 transparent;
+}
+
+/* Configuraciones: Actualizaciones en modo oscuro */
+html[data-tema="oscuro"] .actualizaciones-header {
+  border-bottom-color: var(--dm-border-subtle);
+}
+
+html[data-tema="oscuro"] .aviso-actualizacion.estado-al-dia {
+  background-color: rgba(34, 197, 94, 0.11);
+  border-color: rgba(34, 197, 94, 0.3);
+}
+
+html[data-tema="oscuro"] .estado-al-dia .aviso-icono,
+html[data-tema="oscuro"] .historial-estado {
+  color: #4ade80;
+}
+
+html[data-tema="oscuro"] .aviso-actualizacion.estado-disponible {
+  background-color: rgba(59, 130, 246, 0.13);
+  border-color: rgba(96, 165, 250, 0.32);
+}
+
+html[data-tema="oscuro"] .estado-disponible .aviso-icono,
+html[data-tema="oscuro"] .novedad-punto {
+  color: #60a5fa;
+}
+
+html[data-tema="oscuro"] .aviso-actualizacion.estado-sin-conexion,
+html[data-tema="oscuro"] .aviso-actualizacion.estado-error {
+  background-color: rgba(245, 158, 11, 0.11);
+  border-color: rgba(251, 191, 36, 0.3);
+}
+
+html[data-tema="oscuro"] .estado-sin-conexion .aviso-icono,
+html[data-tema="oscuro"] .estado-error .aviso-icono {
+  color: #fbbf24;
+}
+
+html[data-tema="oscuro"] .aviso-texto h3,
+html[data-tema="oscuro"] .historial-mensaje {
+  color: var(--dm-text);
+}
+
+html[data-tema="oscuro"] .aviso-texto p,
+html[data-tema="oscuro"] .novedad-pendiente-item {
+  color: var(--dm-text-secondary);
+}
+
+html[data-tema="oscuro"] .novedad-pendiente-fecha,
+html[data-tema="oscuro"] .historial-titulo-fila h3,
+html[data-tema="oscuro"] .historial-fecha,
+html[data-tema="oscuro"] .historial-subnovedad-linea,
+html[data-tema="oscuro"] .estado-vacio-historial,
+html[data-tema="oscuro"] .estado-vacio-historial p {
+  color: var(--dm-text-muted);
+}
+
+html[data-tema="oscuro"] .contador-historial {
+  background-color: var(--dm-surface-alt);
+  color: var(--dm-text-muted);
+}
+
+html[data-tema="oscuro"] .historial-fila {
+  border-bottom-color: var(--dm-border-subtle);
+}
+
+html[data-tema="oscuro"] .historial-subnovedades {
+  border-left-color: var(--dm-border);
 }

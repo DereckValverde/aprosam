@@ -29,6 +29,11 @@
                     <i class="bi bi-box-seam"></i>Inventario
                 </a>
             </li>
+            <li>
+                <a<?= $seccionConfiguracion === 'actualizaciones' ? ' class="active" aria-current="page"' : '' ?> href="<?= BASE_URL . 'configuraciones/actualizaciones' ?>">
+                    <i class="bi bi-arrow-repeat"></i>Actualizaciones
+                </a>
+            </li>
         </ul>
     </nav>
 

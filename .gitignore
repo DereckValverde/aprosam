@@ -13,6 +13,10 @@
 # Esquema con datos reales (solo local)
 app/database/schema.sql
 
+# Estado y respaldos locales del actualizador
+app/database/actualizaciones_estado.json
+app/database/backups/
+
 # Logs y archivos temporales
 *.log
 *.tmp

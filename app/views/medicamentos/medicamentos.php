@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <?php require_once LAYOUT_PATH . 'pwa.php'; ?>
     <link rel="stylesheet" href="<?= BASE_URL . 'public/assets/css/header.css' ?>"> <!-- hoja de estilos del header -->
     <link rel="stylesheet" href="<?= BASE_URL . 'public/assets/bootstrap-icons/bootstrap-icons.min.css' ?>"> <!-- Iconos de bootstrap -->
@@ -25,11 +25,20 @@
         <header class="medicamentos-header">
             <h1 class="inter-semibold">Control de Medicamentos</h1>
 
+            <div class="acciones-header-medicamentos">
+                <button id="btnVerListaFichas" class="btn-ver-lista-fichas" type="button" title="Ver y editar las fichas añadidas a la lista">
+                    <i class="bi bi-card-checklist" aria-hidden="true"></i>
+                    <span>Fichas en lista</span>
+                    <span class="badge-contador-fichas" id="contadorListaFichas">0</span>
+                </button>
 
-            <button id="btnGuardarFichaMedica" type="button">
-                <span>Guardar ficha médica</span>
-            </button>
-
+                <button id="btnGuardarFichaMedica" type="button" disabled>
+                    <span class="btn-guardar-contenido">
+                        <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+                        <span id="textoBtnGuardarPdf">Guardar PDF</span>
+                    </span>
+                </button>
+            </div>
         </header>
 
         <div class="caja-principal">
@@ -55,7 +64,6 @@
                         spellcheck="false">
                 </label>
 
-
                 <div class="lista-usuarios">
                     <!-- usuarios inyectados desde JS -->
                 </div>
@@ -71,7 +79,10 @@
                         </div>
 
                         <div class="header-nombre-usuario">
-                            <span class="pill-ficha-medica inter-semibold">Ficha médica</span>
+                            <div class="pills-ficha-row">
+                                <span class="pill-ficha-medica inter-semibold">Ficha médica</span>
+                                <span class="pill-editando-ficha inter-semibold oculto" id="pillEditandoFicha">Guardado</span>
+                            </div>
                             <span class="nombre-usuario inter-semibold"></span>
                         </div>
                     </div>
@@ -96,10 +107,11 @@
                     <table class="tabla-medicamentos">
                         <thead>
                             <tr>
-                                <th>Nombre del medicamento</th>
-                                <th>Fecha de ingreso</th>
-                                <th>Fecha de vencimiento</th>
-                                <th>Lote</th>
+                                <th class="col-nombre">Nombre del medicamento</th>
+                                <th class="col-cantidad">Cantidad</th>
+                                <th class="col-fecha">Fecha de ingreso</th>
+                                <th class="col-fecha-venc">Fecha de vencimiento</th>
+                                <th class="col-lote">Lote</th>
                                 <th class="col-acciones">Acciones</th>
                             </tr>
                         </thead>
@@ -113,6 +125,10 @@
                                     <span class="error-campo-medicamento" data-error-para="nombreMedicamento" role="alert"></span>
                                 </td>
                                 <td>
+                                    <input type="text" id="cantidadMedicamento" class="input-tabla-medicamento" placeholder="Ej. 30" maxlength="40" aria-label="Cantidad" autocomplete="off">
+                                    <span class="error-campo-medicamento" data-error-para="cantidadMedicamento" role="alert"></span>
+                                </td>
+                                <td>
                                     <input type="text" id="fechaIngresoMedicamento" class="input-tabla-medicamento input-fecha-medicamento" placeholder="Fecha de ingreso" aria-label="Fecha de ingreso">
                                     <span class="error-campo-medicamento" data-error-para="fechaIngresoMedicamento" role="alert"></span>
                                 </td>
@@ -121,11 +137,11 @@
                                     <span class="error-campo-medicamento" data-error-para="fechaVencimientoMedicamento" role="alert"></span>
                                 </td>
                                 <td>
-                                    <input type="text" id="loteMedicamento" class="input-tabla-medicamento" placeholder="Lote" aria-label="Lote">
+                                    <input type="text" id="loteMedicamento" class="input-tabla-medicamento" placeholder="Lote" aria-label="Lote" autocomplete="off">
                                     <span class="error-campo-medicamento" data-error-para="loteMedicamento" role="alert"></span>
                                 </td>
                                 <td class="celda-acciones-medicamento">
-                                    <button type="button" id="btnAgregarALista" class="btn-agregar-fila-medicamento" aria-label="Añadir a la lista del mes" title="Añadir a la lista del mes">
+                                    <button type="button" id="btnAgregarALista" class="btn-agregar-fila-medicamento" aria-label="Añadir medicamento a la tabla" title="Añadir medicamento">
                                         <i class="bi bi-plus-lg" aria-hidden="true"></i>
                                         <span>Añadir</span>
                                     </button>
@@ -134,7 +150,51 @@
                         </tbody>
                     </table>
                 </div>
+
+                <footer class="ficha-medica-footer oculto" id="fichaMedicaFooter">
+                    <span class="resumen-ficha-actual" id="resumenFichaActual">0 medicamentos en esta ficha</span>
+                    <div class="acciones-ficha-footer">
+                        <button type="button" id="btnAnadirFichaALista" class="btn-anadir-ficha-lista" disabled>
+                            <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                            <span id="textoBtnAnadirFicha">Añadir ficha a la lista</span>
+                        </button>
+                    </div>
+                </footer>
             </section>
+        </div>
+
+        <!-- Modal: Lista de fichas preparadas para PDF -->
+        <div class="modal-overlay-fichas" id="modalListaFichas" aria-hidden="true">
+            <div class="modal-lista-fichas" role="dialog" aria-modal="true" aria-labelledby="tituloModalListaFichas">
+                <div class="modal-fichas-header">
+                    <div>
+                        <h2 id="tituloModalListaFichas">Fichas listas para guardar en PDF</h2>
+                        <p id="subtituloModalListaFichas">Cada ficha se generará en su propia hoja individual.</p>
+                    </div>
+                    <button type="button" class="btn-cerrar-modal-fichas" id="btnCerrarModalFichas" aria-label="Cerrar">
+                        <i class="bi bi-x-lg" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <div class="modal-fichas-cuerpo" id="cuerpoListaFichas">
+                    <!-- Fichas en cola inyectadas desde JS -->
+                </div>
+
+                <div class="modal-fichas-footer">
+                    <button type="button" class="btn-vaciar-lista-fichas" id="btnVaciarListaFichas">
+                        <i class="bi bi-trash3" aria-hidden="true"></i>
+                        <span>Vaciar lista</span>
+                    </button>
+
+                    <div class="modal-fichas-footer-derecha">
+                        <button type="button" class="btn-cerrar-secundario" id="btnCerrarModalFichasSec">Cerrar</button>
+                        <button type="button" class="btn-guardar-modal-pdf" id="btnGuardarPdfDesdeModal" disabled>
+                            <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+                            <span>Guardar PDF</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
 
     </main>

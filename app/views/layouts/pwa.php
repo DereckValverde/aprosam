@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-title" content="APROSAM">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="<?= BASE_URL . 'public/assets/css/dark-mode.css' ?>">
+<script src="<?= BASE_URL . 'public/assets/js/main.js' ?>" defer></script>
 
 <script>
   (function () {

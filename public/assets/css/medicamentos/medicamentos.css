@@ -25,27 +25,96 @@ body {
   font-size: 1.875rem;
 }
 
+.acciones-header-medicamentos {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-ver-lista-fichas {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  color: #334155;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.btn-ver-lista-fichas:hover {
+  background-color: #f8fafc;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.btn-ver-lista-fichas.con-fichas {
+  border-color: #93c5fd;
+  background-color: #f0f7ff;
+  color: #1e40af;
+}
+
+.btn-ver-lista-fichas.con-fichas:hover {
+  background-color: #e0efff;
+  border-color: #60a5fa;
+}
+
+.badge-contador-fichas {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 21px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background-color: #e2e8f0;
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.btn-ver-lista-fichas.con-fichas .badge-contador-fichas {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
 #btnGuardarFichaMedica {
   position: relative;
   display: inline-flex;
   justify-content: center;
   align-items: center;
   gap: 6px;
-  width: 160px;
-  height: 35px;
-  padding: 0 8px;
+  min-width: 150px;
+  height: 36px;
+  padding: 0 14px;
   overflow: hidden;
   color: #047857;
   background-color: #ffffff;
   border: 1px solid #047857;
-  border-radius: 4px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
   cursor: pointer;
   transition: color 0.35s ease;
 }
 
-#btnGuardarFichaMedica span {
+#btnGuardarFichaMedica .btn-guardar-contenido {
   position: relative;
   z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 #btnGuardarFichaMedica::after {
@@ -89,10 +158,11 @@ body {
    ========================================================= */
 .caja-principal {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: minmax(255px, 295px) minmax(0, 1fr);
+  gap: 18px;
   flex: 1;
   min-height: 0;
-  margin: 20px 15px;
+  margin: 0 15px 15px;
   user-select: none;
 }
 
@@ -314,14 +384,25 @@ body {
   text-overflow: ellipsis;
 }
 
+.badge-en-lista {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background-color: #dcfce7;
+  color: #15803d;
+  font-size: 0.8rem;
+}
+
 /* =========================================================
    Ficha médica y selector de encargada
    ========================================================= */
 .seccion-ficha-medica {
   display: flex;
   flex-direction: column;
-  margin-left: 20px;
-  grid-column: 2/7;
   min-width: 0;
   min-height: 0;
   background-color: #ffffff;
@@ -392,6 +473,13 @@ body {
   content: "\00a0";
 }
 
+.pills-ficha-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 .pill-ficha-medica {
   display: inline-block;
   width: fit-content;
@@ -402,6 +490,28 @@ body {
   border-radius: 999px;
   font-size: 10px;
   letter-spacing: 0.02em;
+}
+
+.pill-editando-ficha {
+  display: inline-block;
+  width: fit-content;
+  padding: 2px 8px;
+  background-color: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+  border-radius: 999px;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.pill-editando-ficha.estado-guardado {
+  background-color: #dcfce7;
+  color: #15803d;
+  border-color: #bbf7d0;
 }
 
 /* Selector de encargada */
@@ -505,7 +615,7 @@ body {
   width: 100%;
   min-height: 0;
   padding: 20px 20px 230px;
-  overflow-x: hidden;
+  overflow-x: auto;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: #cbd5e1 transparent;
@@ -530,6 +640,7 @@ body {
 
 .tabla-medicamentos {
   width: 100%;
+  min-width: 720px;
   border-collapse: separate;
   border-spacing: 0;
   table-layout: fixed;
@@ -591,9 +702,29 @@ body {
 }
 
 
+.tabla-medicamentos .col-nombre {
+  width: 26%;
+}
+
+.tabla-medicamentos .col-cantidad {
+  width: 13%;
+}
+
+.tabla-medicamentos .col-fecha {
+  width: 16%;
+}
+
+.tabla-medicamentos .col-fecha-venc {
+  width: 18%;
+}
+
+.tabla-medicamentos .col-lote {
+  width: 15%;
+}
+
 .tabla-medicamentos .col-acciones,
 .tabla-medicamentos td.celda-acciones-medicamento {
-  width: 130px;
+  width: 112px;
   text-align: center;
 }
 
@@ -687,9 +818,54 @@ body {
 }
 
 .sugerencia-vacia {
-  padding: 9px 12px;
-  font-size: 0.8125rem;
+  padding: 8px 12px;
+  font-size: 0.78rem;
   color: #94a3b8;
+}
+
+.sugerencia-guardar-bd {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  border-top: 1px solid #edf0f4;
+  background-color: #f4fbf7;
+  color: #15803d;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.sugerencia-guardar-bd:first-child {
+  border-top: none;
+}
+
+.sugerencia-guardar-bd:hover:not(:disabled) {
+  background-color: #e4f6ec;
+  color: #166534;
+}
+
+.sugerencia-guardar-bd:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.sugerencia-guardar-bd i {
+  flex-shrink: 0;
+  font-size: 0.85rem;
+}
+
+.sugerencia-guardar-bd span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* =========================================================
@@ -828,8 +1004,428 @@ body {
 }
 
 /* =========================================================
-   Responsive
+   Footer de la ficha médica (Añadir ficha a la lista)
    ========================================================= */
+.ficha-medica-footer {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  background-color: #ffffff;
+  border-top: 1px solid #eef1f6;
+  border-radius: 0 0 14px 14px;
+}
+
+.resumen-ficha-actual {
+  color: #64748b;
+  font-size: 0.825rem;
+}
+
+.acciones-ficha-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-anadir-ficha-lista {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 16px;
+  color: #ffffff;
+  background-color: #2563eb;
+  border: none;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.btn-anadir-ficha-lista:hover {
+  background-color: #1d4ed8;
+}
+
+.btn-anadir-ficha-lista.modo-actualizar {
+  background-color: #047857;
+}
+
+.btn-anadir-ficha-lista.modo-actualizar:hover {
+  background-color: #065f46;
+}
+
+.btn-anadir-ficha-lista:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background-color: #94a3b8;
+}
+
+/* =========================================================
+   Modal: Lista de fichas preparadas
+   ========================================================= */
+.modal-overlay-fichas {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background-color: rgba(15, 23, 42, 0.52);
+  user-select: none;
+}
+
+.modal-overlay-fichas.abierto {
+  display: flex;
+}
+
+.modal-lista-fichas {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 620px;
+  max-height: 82vh;
+  background-color: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
+  overflow: hidden;
+  animation: modalFichasIn 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes modalFichasIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.modal-fichas-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 22px;
+  border-bottom: 1px solid #eef1f6;
+}
+
+.modal-fichas-header h2 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.modal-fichas-header p {
+  margin: 4px 0 0;
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+.btn-cerrar-modal-fichas {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #64748b;
+  font-size: 1rem;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.btn-cerrar-modal-fichas:hover {
+  background-color: #fee2e2;
+  color: #dc2626;
+}
+
+.modal-fichas-cuerpo {
+  flex: 1 1 auto;
+  min-height: 120px;
+  overflow-y: auto;
+  padding: 16px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.modal-fichas-vacio {
+  padding: 36px 16px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.ficha-en-lista-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 13px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.ficha-en-lista-item:hover {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.ficha-en-lista-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.avatar-ficha-lista {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background-color: var(--avatar-bg, #e8f4ec);
+  color: var(--avatar-color, #238653);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.datos-ficha-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nombre-ficha-lista {
+  color: #1e293b;
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta-ficha-lista {
+  color: #64748b;
+  font-size: 0.76rem;
+}
+
+.acciones-ficha-lista {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-editar-ficha-lista,
+.btn-quitar-ficha-lista {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.btn-editar-ficha-lista {
+  color: #1d4ed8;
+  background-color: #eff6ff;
+  border: 1px solid #bfdbfe;
+}
+
+.btn-editar-ficha-lista:hover {
+  background-color: #dbeafe;
+  border-color: #93c5fd;
+}
+
+.btn-quitar-ficha-lista {
+  color: #dc2626;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+.btn-quitar-ficha-lista:hover {
+  background-color: #fee2e2;
+  border-color: #fca5a5;
+}
+
+.modal-fichas-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 22px;
+  border-top: 1px solid #eef1f6;
+  background-color: #f8fafc;
+}
+
+.modal-fichas-footer-derecha {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-vaciar-lista-fichas {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  color: #dc2626;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.btn-vaciar-lista-fichas:hover:not(:disabled) {
+  background-color: #fef2f2;
+  border-color: #fecaca;
+}
+
+.btn-vaciar-lista-fichas:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-cerrar-secundario {
+  height: 34px;
+  padding: 0 14px;
+  color: #475569;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+.btn-cerrar-secundario:hover {
+  background-color: #f1f5f9;
+}
+
+.btn-guardar-modal-pdf {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  color: #ffffff;
+  background-color: #047857;
+  border: none;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+.btn-guardar-modal-pdf:hover:not(:disabled) {
+  background-color: #065f46;
+}
+
+.btn-guardar-modal-pdf:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* =========================================================
+   Responsive (alturas reducidas / escalado de Windows y pantallas angostas)
+   ========================================================= */
+@media (max-height: 820px) and (min-width: 641px) {
+  .medicamentos-header {
+    margin: 12px 15px;
+  }
+
+  .medicamentos-header h1 {
+    font-size: 1.55rem;
+  }
+
+  .caja-principal {
+    margin: 0 15px 10px;
+  }
+
+  .usuarios-header {
+    margin: 14px 14px 0;
+  }
+
+  .seccion-usuarios {
+    gap: 10px;
+  }
+
+  .lista-usuarios {
+    gap: 10px;
+  }
+
+  .ficha-medica-header {
+    min-height: 66px;
+    padding: 10px 18px;
+  }
+
+  .avatar-usuario-header {
+    width: 44px;
+    height: 44px;
+    font-size: 1rem;
+  }
+
+  .header-nombre-usuario {
+    min-height: 44px;
+  }
+
+  .caja-tabla {
+    padding: 14px 18px 180px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .caja-principal {
+    grid-template-columns: minmax(230px, 260px) minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+
 @media (max-width: 640px) {
   .buscador-usuarios {
     height: 46px;

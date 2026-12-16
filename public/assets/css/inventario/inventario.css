@@ -4,9 +4,11 @@
 #inventarioHeader {
   display: flex;
   flex-shrink: 0;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  margin: 20px 15px;
+  gap: 12px;
+  margin: 16px 15px 0;
   user-select: none;
 }
 
@@ -52,19 +54,24 @@
    ========================================================= */
 .barra-filtros-inventario {
   display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
+  gap: 12px;
   background-color: #ffffff;
-  margin: 20px 15px;
-  padding: 14px;
+  margin: 14px 15px 0;
+  padding: 12px 14px;
   border-radius: 14px;
   user-select: none;
 }
 
 .filtros-categorias {
   display: flex;
-  justify-content: center;
+  flex-wrap: wrap;
+  justify-content: flex-start;
   align-items: center;
-  gap: 15px;
+  gap: 10px;
 }
 
 .filtros-categorias button {
@@ -133,13 +140,14 @@
    ========================================================= */
 .header-lista-produtos {
   display: flex;
+  flex-shrink: 0;
   flex-direction: row;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 18px;
-  margin: 20px 15px;
+  padding: 14px 18px;
+  margin: 14px 15px 0;
   background-color: #ffffff;
   border-radius: 14px 14px 0 0;
   user-select: none;
@@ -338,14 +346,34 @@ en lugar de desbordar horizontalmente */
    Tabla de productos
    ========================================================= */
 .contenedor-tabla-productos {
-  max-height: calc(100vh - 330px);
-  min-height: 240px;
-  margin: 0 15px 30px;
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0 15px 14px;
   overflow: auto;
   background-color: #ffffff;
   border: 1px solid #e9edf4;
   border-top: none;
   border-radius: 0 0 14px 14px;
+}
+
+@media (max-height: 820px) and (min-width: 641px) {
+  #inventarioHeader {
+    margin-top: 12px;
+  }
+
+  #inventarioHeader h1 {
+    font-size: 1.55rem;
+  }
+
+  .barra-filtros-inventario {
+    margin-top: 10px;
+    padding: 10px 12px;
+  }
+
+  .header-lista-produtos {
+    margin-top: 10px;
+    padding: 11px 16px;
+  }
 }
 
 .mensaje-inventario-sin-distribuidora {
@@ -695,6 +723,7 @@ en lugar de desbordar horizontalmente */
    en la primera fila, proveedor debajo y stock/acciones al final. */
 @media screen and (max-width: 640px) {
   .contenedor-tabla-productos {
+    flex: 0 0 auto;
     max-height: none;
     margin: 0 12px 20px;
     overflow: visible;
@@ -1084,12 +1113,12 @@ en lugar de desbordar horizontalmente */
    ========================================================= */
 @media (min-width: 641px) and (max-width: 1024px) {
   #inventarioHeader {
-    margin: 16px 12px;
+    margin: 14px 12px 0;
   }
 
   .barra-filtros-inventario,
   .header-lista-produtos {
-    margin: 14px 12px;
+    margin: 12px 12px 0;
   }
 
   .barra-filtros-inventario {
@@ -1112,8 +1141,7 @@ en lugar de desbordar horizontalmente */
   }
 
   .contenedor-tabla-productos {
-    max-height: calc(100vh - 300px);
-    margin: 0 12px 24px;
+    margin: 0 12px 14px;
   }
 
   .tabla-productos {

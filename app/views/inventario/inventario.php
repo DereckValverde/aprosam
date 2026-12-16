@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <?php require_once LAYOUT_PATH . 'pwa.php'; ?>
     <link rel="stylesheet" href="<?= BASE_URL . 'public/assets/css/header.css' ?>"> <!-- hoja de estilos del header -->
     <link rel="stylesheet" href="<?= BASE_URL . 'public/assets/bootstrap-icons/bootstrap-icons.min.css' ?>"> <!-- Iconos de bootstrap -->
@@ -231,7 +231,6 @@
 
     <script src="<?= BASE_URL ?>public/assets/js/sweetalert2.all.min.js"></script>
     <script src="<?= BASE_URL ?>public/assets/js/jspdf.umd.min.js"></script>
-    <script src="<?= BASE_URL . 'public/assets/js/main.js' ?>"></script>
     <script>
         const BASE_URL = "<?= BASE_URL ?>";
     </script>

@@ -753,6 +753,163 @@ html[data-tema="oscuro"] .medicamentos-header h1 {
   color: var(--dm-text);
 }
 
+html[data-tema="oscuro"] .btn-ver-lista-fichas {
+  background-color: var(--dm-surface);
+  border-color: var(--dm-border);
+  color: var(--dm-text-secondary);
+}
+
+html[data-tema="oscuro"] .btn-ver-lista-fichas:hover {
+  background-color: var(--dm-surface-hover);
+  border-color: #475569;
+  color: var(--dm-text);
+}
+
+html[data-tema="oscuro"] .btn-ver-lista-fichas.con-fichas {
+  background-color: rgba(59, 130, 246, 0.16);
+  border-color: rgba(96, 165, 250, 0.45);
+  color: #93c5fd;
+}
+
+html[data-tema="oscuro"] .btn-ver-lista-fichas.con-fichas:hover {
+  background-color: rgba(59, 130, 246, 0.24);
+}
+
+html[data-tema="oscuro"] .badge-contador-fichas {
+  background-color: var(--dm-surface-alt);
+  color: var(--dm-text-muted);
+}
+
+html[data-tema="oscuro"] .btn-ver-lista-fichas.con-fichas .badge-contador-fichas {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+html[data-tema="oscuro"] .badge-en-lista {
+  background-color: rgba(34, 197, 94, 0.2);
+  color: #4ade80;
+}
+
+html[data-tema="oscuro"] .pill-editando-ficha {
+  background-color: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+html[data-tema="oscuro"] .pill-editando-ficha.estado-guardado {
+  background-color: rgba(34, 197, 94, 0.18);
+  color: #4ade80;
+  border-color: rgba(34, 197, 94, 0.4);
+}
+
+html[data-tema="oscuro"] .ficha-medica-footer {
+  background-color: var(--dm-surface);
+  border-top-color: var(--dm-border-subtle);
+}
+
+html[data-tema="oscuro"] .resumen-ficha-actual {
+  color: var(--dm-text-muted);
+}
+
+html[data-tema="oscuro"] .btn-anadir-ficha-lista:disabled {
+  background-color: #334155;
+  color: #94a3b8;
+}
+
+html[data-tema="oscuro"] .modal-overlay-fichas {
+  background-color: rgba(2, 6, 23, 0.72);
+}
+
+html[data-tema="oscuro"] .modal-lista-fichas {
+  background-color: var(--dm-surface);
+  border: 1px solid var(--dm-border);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+}
+
+html[data-tema="oscuro"] .modal-fichas-header,
+html[data-tema="oscuro"] .modal-fichas-footer {
+  border-color: var(--dm-border-subtle);
+}
+
+html[data-tema="oscuro"] .modal-fichas-footer {
+  background-color: var(--dm-surface-alt);
+}
+
+html[data-tema="oscuro"] .modal-fichas-header h2,
+html[data-tema="oscuro"] .nombre-ficha-lista {
+  color: var(--dm-text);
+}
+
+html[data-tema="oscuro"] .modal-fichas-header p,
+html[data-tema="oscuro"] .meta-ficha-lista,
+html[data-tema="oscuro"] .modal-fichas-vacio {
+  color: var(--dm-text-muted);
+}
+
+html[data-tema="oscuro"] .btn-cerrar-modal-fichas {
+  color: var(--dm-text-muted);
+}
+
+html[data-tema="oscuro"] .btn-cerrar-modal-fichas:hover {
+  background-color: rgba(239, 68, 68, 0.18);
+  color: #f87171;
+}
+
+html[data-tema="oscuro"] .ficha-en-lista-item {
+  background-color: var(--dm-surface-alt);
+  border-color: var(--dm-border-subtle);
+}
+
+html[data-tema="oscuro"] .ficha-en-lista-item:hover {
+  background-color: var(--dm-surface-hover);
+  border-color: var(--dm-border);
+}
+
+html[data-tema="oscuro"] .avatar-ficha-lista {
+  background-color: var(--avatar-bg-dark, rgba(35, 134, 83, 0.22));
+  color: var(--avatar-color-dark, #4ade80);
+}
+
+html[data-tema="oscuro"] .btn-editar-ficha-lista {
+  background-color: rgba(59, 130, 246, 0.18);
+  border-color: rgba(96, 165, 250, 0.35);
+  color: #93c5fd;
+}
+
+html[data-tema="oscuro"] .btn-editar-ficha-lista:hover {
+  background-color: rgba(59, 130, 246, 0.28);
+}
+
+html[data-tema="oscuro"] .btn-quitar-ficha-lista {
+  background-color: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #fca5a5;
+}
+
+html[data-tema="oscuro"] .btn-quitar-ficha-lista:hover {
+  background-color: rgba(239, 68, 68, 0.26);
+}
+
+html[data-tema="oscuro"] .btn-cerrar-secundario {
+  background-color: var(--dm-surface);
+  border-color: var(--dm-border);
+  color: var(--dm-text-secondary);
+}
+
+html[data-tema="oscuro"] .btn-cerrar-secundario:hover {
+  background-color: var(--dm-surface-hover);
+  color: var(--dm-text);
+}
+
+html[data-tema="oscuro"] .btn-vaciar-lista-fichas {
+  color: #f87171;
+}
+
+html[data-tema="oscuro"] .btn-vaciar-lista-fichas:hover:not(:disabled) {
+  background-color: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
 html[data-tema="oscuro"] #btnGuardarFichaMedica {
   color: #34d399;
   background-color: var(--dm-surface);
@@ -995,6 +1152,17 @@ html[data-tema="oscuro"] .sugerencia-medicamento:hover,
 html[data-tema="oscuro"] .sugerencia-medicamento.activa {
   background-color: var(--dm-accent-bg);
   color: var(--dm-accent);
+}
+
+html[data-tema="oscuro"] .sugerencia-guardar-bd {
+  border-top-color: var(--dm-border-subtle);
+  background-color: rgba(16, 185, 129, 0.12);
+  color: #4ade80;
+}
+
+html[data-tema="oscuro"] .sugerencia-guardar-bd:hover:not(:disabled) {
+  background-color: rgba(16, 185, 129, 0.22);
+  color: #86efac;
 }
 
 /* Flatpickr en modo oscuro */

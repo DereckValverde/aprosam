@@ -62,7 +62,7 @@
                     <div class="etiquetas-header">
                         <div>
                             <h2>Etiquetas del horario</h2>
-                            <p>Marcas visuales para señalar días especiales (ej. Verduras, As de Pava, Diario).</p>
+                            <p>Marcas visuales para señalar días especiales (ej. Verduras, Pava, Diario).</p>
                         </div>
 
                         <button type="button" class="btn-anadir-nueva-etiqueta">
@@ -190,7 +190,7 @@
                             id="inputNombreEtiqueta"
                             name="nombre"
                             maxlength="24"
-                            placeholder="Ej: As de Pava, Verduras, Feriado..."
+                            placeholder="Ej: Pava, Verduras, Feriado..."
                             required>
                     </div>
 

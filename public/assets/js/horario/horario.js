@@ -2,6 +2,7 @@
    Configuración
    ========================================================= */
 const MAX_POR_TURNO = 2;
+const STORAGE_HORARIO_KEY = "aprosam_horario_actual_v1";
 const DIAS_SEMANA = ["LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB", "DOM"];
 const COLORES_COLABORADORAS = [
   { fondo: "#fcf4d8", texto: "#8e571f", fondoOscuro: "rgba(217, 119, 6, 0.22)", textoOscuro: "#fcd34d" },
@@ -36,6 +37,7 @@ var itemColaboradoraParaSustituir = null;
 var listaColaboradorasCache = [];
 var mesHorarioActivo = "";
 var anioHorarioActivo = "";
+var restaurandoHorario = false;
 
 /* =========================================================
    Referencias al DOM
@@ -47,12 +49,11 @@ const btnGuardarHorario = document.getElementById("btnGuardarHorario");
 /* =========================================================
    Punto de entrada
    ========================================================= */
-function init() {
+async function init() {
   registrarEventos();
-  cargarListaColaboradoras();
-  cargarListaEtiquetas();
+  await Promise.all([cargarListaColaboradoras(), cargarListaEtiquetas()]);
+  restaurarHorarioGuardado();
   actualizarEstadoBtnImprimir();
-  verificarSeleccionHorario();
 }
 
 /* =========================================================
@@ -361,6 +362,223 @@ function asignarSustituta(itemColaboradora, nombreSustituta) {
     "Clic derecho para eliminar sustitución | Doble clic para cambiar";
 
   refrescarFiltroActivo();
+  guardarHorarioActualEnStorage();
+}
+
+/* =========================================================
+   Persistencia automática del horario único en la sesión (sessionStorage)
+   ========================================================= */
+function leerEstadoHorarioStorage() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_HORARIO_KEY);
+    if (!raw) return { mes: "", anio: "", dias: {} };
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") {
+      return { mes: "", anio: "", dias: {} };
+    }
+    return {
+      mes: parsed.mes ? String(parsed.mes) : "",
+      anio: parsed.anio ? String(parsed.anio) : "",
+      dias: parsed.dias && typeof parsed.dias === "object" ? parsed.dias : {},
+    };
+  } catch (e) {
+    return { mes: "", anio: "", dias: {} };
+  }
+}
+
+function escribirEstadoHorarioStorage(estado) {
+  try {
+    sessionStorage.setItem(STORAGE_HORARIO_KEY, JSON.stringify(estado));
+  } catch (e) {
+    console.warn("No se pudo guardar el horario en sessionStorage:", e);
+  }
+}
+
+function extraerTurnosContenedor(contenedor) {
+  if (!contenedor) return [];
+  const lista = [];
+  contenedor.querySelectorAll(".itemColaboradora").forEach((item) => {
+    const elTitular = item.querySelector(".nombreColaboradora");
+    if (!elTitular) return;
+    const titular = (elTitular.dataset.nombre || elTitular.textContent || "").trim();
+    if (!titular) return;
+    const elSustituta = item.querySelector(".nombreSustituta");
+    const sustituta = elSustituta
+      ? (elSustituta.dataset.nombre || elSustituta.textContent || "").replace(/[()]/g, "").trim()
+      : "";
+    lista.push(sustituta ? { titular, sustituta } : { titular });
+  });
+  return lista;
+}
+
+function serializarHorarioActual() {
+  const dias = {};
+  document.querySelectorAll("#cajaDias .dia:not(.espacioDia)").forEach((dia) => {
+    const header = dia.querySelector(".diaHeader");
+    const numDia = header ? header.textContent.trim() : "";
+    if (!numDia) return;
+
+    const manana = extraerTurnosContenedor(dia.querySelector(".turnoManana .nombresTurno"));
+    const tarde = extraerTurnosContenedor(dia.querySelector(".turnoTarde .nombresTurno"));
+    const color = dia.dataset.colorDia || "";
+    const etiquetaNombre = dia.dataset.etiquetaDia || "";
+    const etiquetaColor = dia.dataset.etiquetaColor || "";
+
+    if (manana.length === 0 && tarde.length === 0 && !color && !etiquetaNombre) {
+      return;
+    }
+
+    const registro = {};
+    if (manana.length > 0) registro.manana = manana;
+    if (tarde.length > 0) registro.tarde = tarde;
+    if (color) registro.color = color;
+    if (etiquetaNombre) {
+      registro.etiqueta = {
+        nombre: etiquetaNombre,
+        color: etiquetaColor || "#2a7336",
+      };
+    }
+    dias[numDia] = registro;
+  });
+  return dias;
+}
+
+function guardarHorarioActualEnStorage() {
+  if (restaurandoHorario || !mesHorarioActivo || !anioHorarioActivo) return;
+
+  escribirEstadoHorarioStorage({
+    mes: String(mesHorarioActivo),
+    anio: String(anioHorarioActivo),
+    dias: serializarHorarioActual(),
+  });
+}
+
+function recalcularContadoresTurnos() {
+  reiniciarContadoresTurnos();
+  const horarioVista = document.getElementById("horarioVista");
+  if (!horarioVista) return;
+
+  horarioVista.querySelectorAll(".itemColaboradora").forEach((item) => {
+    const sustituta = item.querySelector(".nombreSustituta");
+    const titular = item.querySelector(".nombreColaboradora");
+    const nombreActivo = sustituta
+      ? (sustituta.dataset.nombre || sustituta.textContent || "").replace(/[()]/g, "").trim()
+      : titular
+        ? (titular.dataset.nombre || titular.textContent || "").trim()
+        : "";
+    if (nombreActivo) {
+      actualizarContadorTurnos(nombreActivo, 1);
+    }
+  });
+}
+
+function restaurarTurnoEnContenedor(contenedor, listaTurnos) {
+  if (!contenedor || !Array.isArray(listaTurnos)) return;
+  listaTurnos.slice(0, MAX_POR_TURNO).forEach((entry, idx) => {
+    const nombreTitular = typeof entry === "string" ? entry : entry?.titular;
+    if (!nombreTitular) return;
+
+    if (idx > 0) {
+      contenedor.appendChild(crearSeparadorY());
+    }
+    const item = crearNombreColaboradora(nombreTitular);
+    contenedor.appendChild(item);
+
+    const nombreSustituta = typeof entry === "object" ? entry?.sustituta : "";
+    if (nombreSustituta) {
+      const spanSustituta = document.createElement("span");
+      spanSustituta.classList.add("nombreSustituta");
+      spanSustituta.dataset.nombre = nombreSustituta;
+      spanSustituta.textContent = `(${nombreSustituta})`;
+      spanSustituta.title = "Clic derecho para eliminar sustitución | Doble clic para cambiar";
+      item.appendChild(spanSustituta);
+    }
+  });
+}
+
+function restaurarDiasEnCalendario(diasGuardados) {
+  if (!diasGuardados || typeof diasGuardados !== "object") {
+    recalcularContadoresTurnos();
+    return;
+  }
+
+  restaurandoHorario = true;
+  try {
+    const mapaDias = new Map();
+    document.querySelectorAll("#cajaDias .dia:not(.espacioDia)").forEach((dia) => {
+      const num = dia.querySelector(".diaHeader")?.textContent.trim();
+      if (num) mapaDias.set(num, dia);
+    });
+
+    Object.entries(diasGuardados).forEach(([numDia, datos]) => {
+      const dia = mapaDias.get(String(numDia));
+      if (!dia || !datos || typeof datos !== "object") return;
+
+      const tieneTurnos =
+        (Array.isArray(datos.manana) && datos.manana.length > 0) ||
+        (Array.isArray(datos.tarde) && datos.tarde.length > 0);
+
+      if (tieneTurnos) {
+        const divisor = dia.querySelector(".divisorTurnos");
+        if (divisor) divisor.classList.add("divisorVisible");
+
+        restaurarTurnoEnContenedor(
+          dia.querySelector(".turnoManana .nombresTurno"),
+          datos.manana,
+        );
+        restaurarTurnoEnContenedor(
+          dia.querySelector(".turnoTarde .nombresTurno"),
+          datos.tarde,
+        );
+      }
+
+      if (datos.color) {
+        aplicarColorFondoDia(dia, datos.color);
+      }
+
+      if (datos.etiqueta && datos.etiqueta.nombre) {
+        const nombreEtiqueta = String(datos.etiqueta.nombre).trim();
+        const encontrada = listaEtiquetasCache.find(
+          (e) => String(e.nombre || "").trim().toLowerCase() === nombreEtiqueta.toLowerCase(),
+        );
+        const colorFinal = encontrada?.color || datos.etiqueta.color || "#2a7336";
+        aplicarEtiquetaDia(dia, nombreEtiqueta, colorFinal);
+      }
+    });
+  } finally {
+    restaurandoHorario = false;
+  }
+
+  recalcularContadoresTurnos();
+}
+
+function restaurarHorarioGuardado() {
+  const guardado = leerEstadoHorarioStorage();
+  if (!guardado.mes || !guardado.anio) {
+    verificarSeleccionHorario();
+    return;
+  }
+
+  const tieneMes = Array.from(selectMes.options).some((o) => o.value === guardado.mes);
+  const tieneAnio = Array.from(selectAnio.options).some((o) => o.value === guardado.anio);
+
+  if (tieneMes && tieneAnio) {
+    selectMes.value = guardado.mes;
+    selectAnio.value = guardado.anio;
+    mesHorarioActivo = guardado.mes;
+    anioHorarioActivo = guardado.anio;
+
+    const mesNum = Number(guardado.mes);
+    const anioNum = Number(guardado.anio);
+
+    colocarTituloHorario(mesNum, anioNum);
+    actualizarHorario(mesNum, anioNum);
+    restaurarDiasEnCalendario(guardado.dias);
+    actualizarEstadoBtnImprimir();
+    return;
+  }
+
+  verificarSeleccionHorario();
 }
 
 /* =========================================================
@@ -439,8 +657,8 @@ async function verificarSeleccionHorario() {
   const anioSeleccionado = Number(selectAnio.value);
 
   colocarTituloHorario(mesSeleccionado, anioSeleccionado);
-
   actualizarHorario(mesSeleccionado, anioSeleccionado);
+  guardarHorarioActualEnStorage();
   actualizarEstadoBtnImprimir();
 }
 
@@ -678,21 +896,31 @@ const COLORES_DIA = {
   Blanco: "--color-dia-blanco",
 };
 
-function pintarFondoDia(dia) {
-  if (!dia) return;
+function aplicarColorFondoDia(dia, nombreColor) {
+  if (!dia || dia.classList.contains("espacioDia")) return;
 
-  if (colorSeleccionado === "Blanco") {
+  const claveNormalizada = String(nombreColor || "").trim().toLowerCase();
+  if (!claveNormalizada || claveNormalizada === "blanco") {
     dia.style.backgroundColor = "";
     delete dia.dataset.colorDia;
     return;
   }
 
-  const variable = COLORES_DIA[colorSeleccionado];
+  const claveCapitalizada =
+    claveNormalizada.charAt(0).toUpperCase() + claveNormalizada.slice(1);
+  const variable = COLORES_DIA[claveCapitalizada];
   if (!variable) return;
-  dia.dataset.colorDia = colorSeleccionado.toLowerCase();
+
+  dia.dataset.colorDia = claveNormalizada;
   dia.style.backgroundColor = getComputedStyle(document.documentElement)
     .getPropertyValue(variable)
     .trim();
+}
+
+function pintarFondoDia(dia) {
+  if (!dia || dia.classList.contains("espacioDia")) return;
+  aplicarColorFondoDia(dia, colorSeleccionado);
+  guardarHorarioActualEnStorage();
 }
 
 /* =========================================================
@@ -955,6 +1183,7 @@ function agregarColaboradora(caja, nombreColaboradora) {
   actualizarContadorTurnos(nombreColaboradora, 1);
 
   refrescarFiltroActivo();
+  guardarHorarioActualEnStorage();
 }
 
 function quitarSustituta(elementoSustituta) {
@@ -980,6 +1209,7 @@ function quitarSustituta(elementoSustituta) {
 
   cerrarModalSustitucion();
   refrescarFiltroActivo();
+  guardarHorarioActualEnStorage();
 }
 
 function quitarColaboradora(elementoNombre) {
@@ -1014,34 +1244,48 @@ function quitarColaboradora(elementoNombre) {
   }
 
   refrescarFiltroActivo();
+  guardarHorarioActualEnStorage();
 }
 
-function quitarEtiquetaDia(dia) {
+function quitarEtiquetaDia(dia, omitirGuardado = false) {
   if (!dia) return;
+  const teniaEtiqueta = Boolean(dia.dataset.etiquetaDia);
   dia.classList.remove("con-etiqueta-dia");
   dia.style.border = "";
   delete dia.dataset.etiquetaDia;
+  delete dia.dataset.etiquetaColor;
   dia.querySelectorAll(".badge-etiqueta-dia").forEach((el) => el.remove());
+
+  if (teniaEtiqueta && !omitirGuardado) {
+    guardarHorarioActualEnStorage();
+  }
+}
+
+function aplicarEtiquetaDia(dia, nombre, color) {
+  if (!dia || dia.classList.contains("espacioDia")) return;
+  const nombreLimpio = String(nombre || "").trim();
+  if (!nombreLimpio) return;
+
+  const colorFinal = color || "#2a7336";
+  quitarEtiquetaDia(dia, true);
+
+  dia.classList.add("con-etiqueta-dia");
+  dia.dataset.etiquetaDia = nombreLimpio;
+  dia.dataset.etiquetaColor = colorFinal;
+  dia.style.border = `1.5px dashed ${colorFinal}`;
+
+  const badge = document.createElement("span");
+  badge.className = "badge-etiqueta-dia";
+  badge.textContent = nombreLimpio.toUpperCase();
+  badge.style.backgroundColor = colorFinal;
+  dia.appendChild(badge);
 }
 
 function pintarBordeDia(dia) {
   if (!dia || dia.classList.contains("espacioDia") || !bordeSeleccionado) return;
 
-  quitarEtiquetaDia(dia);
-
-  const color = bordeSeleccionado.color || "#2a7336";
-  const nombre = String(bordeSeleccionado.nombre || "").trim();
-  if (!nombre) return;
-
-  dia.classList.add("con-etiqueta-dia");
-  dia.dataset.etiquetaDia = nombre;
-  dia.style.border = `1.5px dashed ${color}`;
-
-  const badge = document.createElement("span");
-  badge.className = "badge-etiqueta-dia";
-  badge.textContent = nombre.toUpperCase();
-  badge.style.backgroundColor = color;
-  dia.appendChild(badge);
+  aplicarEtiquetaDia(dia, bordeSeleccionado.nombre, bordeSeleccionado.color || "#2a7336");
+  guardarHorarioActualEnStorage();
 }
 
 function reiniciarColoresYBordes() {

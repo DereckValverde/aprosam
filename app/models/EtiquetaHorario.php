@@ -43,7 +43,7 @@ class EtiquetaHorario
 
             $iniciales = [
                 ['Verduras', '#2a7336'],
-                ['As de Pava', '#890f94'],
+                ['Pava', '#890f94'],
                 ['Diario', '#b86a00'],
             ];
 

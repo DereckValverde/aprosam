@@ -13,6 +13,9 @@
 # Esquema con datos reales (solo local)
 app/database/schema.sql
 
+# Manual interno con ejemplos de APROSAM (solo local)
+Manual_de_Usuario_APROSAM.pdf
+
 # Estado y respaldos locales del actualizador y copias en Telegram
 app/database/actualizaciones_estado.json
 app/database/respaldos_config.json

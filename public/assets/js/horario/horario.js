@@ -872,15 +872,15 @@ function pintarFondoDia(dia) {
 }
 
 /* =========================================================
-   Impresión vectorial directa con jsPDF (independiente de escala/resolución)
+   Impresión vectorial directa con jsPDF (fiel a la vista original e independiente de escala/resolución)
    ========================================================= */
 const COLORES_DIA_PDF = {
-  rojo: [245, 198, 203],
-  morado: [217, 201, 240],
-  amarillo: [249, 226, 169],
-  azul: [195, 217, 242],
-  verde: [191, 229, 207],
-  blanco: [255, 255, 255],
+  rojo: [245, 198, 203],     // #f5c6cb (--color-dia-rojo)
+  morado: [217, 201, 240],   // #d9c9f0 (--color-dia-morado)
+  amarillo: [249, 226, 169], // #f9e2a9 (--color-dia-amarillo)
+  azul: [195, 217, 242],     // #c3d9f2 (--color-dia-azul)
+  verde: [191, 229, 207],    // #bfe5cf (--color-dia-verde)
+  blanco: [255, 255, 255],   // #ffffff (--color-dia-blanco)
 };
 
 function hexARgbPdf(hex) {
@@ -897,27 +897,78 @@ function hexARgbPdf(hex) {
 
 function dibujarIconoSolPdf(doc, cx, cy) {
   doc.setDrawColor(217, 119, 6);
-  doc.setFillColor(217, 119, 6);
-  doc.setLineWidth(0.24);
-  doc.circle(cx, cy, 0.78, "S");
+  doc.setLineWidth(0.17);
+  doc.circle(cx, cy, 0.58, "S");
 
-  const rIn = 1.08;
-  const rOut = 1.55;
+  const rIn = 0.86;
+  const rOut = 1.22;
   for (let i = 0; i < 8; i++) {
     const ang = (i * Math.PI) / 4;
-    const x1 = cx + Math.cos(ang) * rIn;
-    const y1 = cy + Math.sin(ang) * rIn;
-    const x2 = cx + Math.cos(ang) * rOut;
-    const y2 = cy + Math.sin(ang) * rOut;
-    doc.line(x1, y1, x2, y2);
+    doc.line(
+      cx + Math.cos(ang) * rIn,
+      cy + Math.sin(ang) * rIn,
+      cx + Math.cos(ang) * rOut,
+      cy + Math.sin(ang) * rOut,
+    );
   }
 }
 
-function dibujarIconoLunaPdf(doc, cx, cy, fondoRgb) {
-  doc.setFillColor(79, 70, 229);
-  doc.circle(cx, cy, 1.18, "F");
-  doc.setFillColor(fondoRgb[0], fondoRgb[1], fondoRgb[2]);
-  doc.circle(cx + 0.52, cy - 0.32, 0.98, "F");
+function dibujarIconoLunaPdf(doc, cx, cy) {
+  // Media luna de contorno fino cerrada con intersección exacta de dos círculos (estilo bi-moon)
+  doc.setDrawColor(79, 70, 229);
+  doc.setLineWidth(0.17);
+
+  const R = 1.05;
+  const r = 0.86;
+  const D = 0.62;
+  const phi = -0.48; // Dirección del recorte (arriba-derecha)
+
+  const icx = cx + D * Math.cos(phi);
+  const icy = cy + D * Math.sin(phi);
+
+  const alpha = Math.acos((R * R + D * D - r * r) / (2 * R * D));
+  const angBotOuter = phi + alpha;
+  const angTopOuter = phi - alpha + 2 * Math.PI;
+
+  const puntos = [];
+  const pasosOuter = 20;
+  for (let i = 0; i <= pasosOuter; i++) {
+    const ang = angBotOuter + ((angTopOuter - angBotOuter) * i) / pasosOuter;
+    puntos.push([cx + R * Math.cos(ang), cy + R * Math.sin(ang)]);
+  }
+
+  const pTop = puntos[puntos.length - 1];
+  const pBot = puntos[0];
+  let angTopInner = Math.atan2(pTop[1] - icy, pTop[0] - icx);
+  let angBotInner = Math.atan2(pBot[1] - icy, pBot[0] - icx);
+
+  // Recorrer el arco cóncavo que queda del lado izquierdo (pasando por phi + PI)
+  let delta = angBotInner - angTopInner;
+  while (delta > Math.PI) delta -= 2 * Math.PI;
+  while (delta < -Math.PI) delta += 2 * Math.PI;
+  const midInner = angTopInner + delta / 2;
+  const midX = icx + r * Math.cos(midInner);
+  const midY = icy + r * Math.sin(midInner);
+  if (Math.hypot(midX - cx, midY - cy) > R) {
+    delta = delta > 0 ? delta - 2 * Math.PI : delta + 2 * Math.PI;
+  }
+
+  const pasosInner = 16;
+  for (let i = 1; i < pasosInner; i++) {
+    const ang = angTopInner + (delta * i) / pasosInner;
+    puntos.push([icx + r * Math.cos(ang), icy + r * Math.sin(ang)]);
+  }
+
+  const deltas = [];
+  for (let i = 1; i < puntos.length; i++) {
+    deltas.push([puntos[i][0] - puntos[i - 1][0], puntos[i][1] - puntos[i - 1][1]]);
+  }
+
+  if (typeof doc.setLineJoin === "function") doc.setLineJoin("round");
+  if (typeof doc.setLineCap === "function") doc.setLineCap("round");
+  doc.lines(deltas, puntos[0][0], puntos[0][1], [1, 1], "S", true);
+  if (typeof doc.setLineJoin === "function") doc.setLineJoin("miter");
+  if (typeof doc.setLineCap === "function") doc.setLineCap("butt");
 }
 
 function formatearPersonaTurnoPdf(entry) {
@@ -933,13 +984,13 @@ function ajustarTextoUnaLineaPdf(doc, texto, maxAncho, tamBase, tamMin) {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(tam);
   while (tam > tamMin && doc.getTextWidth(texto) > maxAncho) {
-    tam = Number((tam - 0.35).toFixed(2));
+    tam = Number((tam - 0.3).toFixed(2));
     doc.setFontSize(tam);
   }
   return tam;
 }
 
-function dibujarBloqueTurnoPdf(doc, listaTurnos, xCentro, yInicio, altoZona, maxAnchoTexto) {
+function dibujarBloqueTurnoPdf(doc, listaTurnos, xCentro, yInicio, altoZona, maxAnchoCentrado) {
   if (!Array.isArray(listaTurnos) || listaTurnos.length === 0) return;
 
   const personas = listaTurnos
@@ -952,21 +1003,21 @@ function dibujarBloqueTurnoPdf(doc, listaTurnos, xCentro, yInicio, altoZona, max
   doc.setTextColor(31, 41, 55);
 
   if (personas.length === 1) {
-    const tamBase = altoZona < 12 ? 7.6 : 8.4;
+    const tamBase = altoZona < 12 ? 7.3 : 7.9;
     const texto = personas[0];
-    const tamFinal = ajustarTextoUnaLineaPdf(doc, texto, maxAnchoTexto, tamBase, 6.2);
+    const tamFinal = ajustarTextoUnaLineaPdf(doc, texto, maxAnchoCentrado, tamBase, 5.9);
 
-    if (doc.getTextWidth(texto) <= maxAnchoTexto) {
+    if (doc.getTextWidth(texto) <= maxAnchoCentrado) {
       doc.setFont("helvetica", "normal");
       doc.setFontSize(tamFinal);
       const yBase = yInicio + altoZona / 2 + tamFinal * 0.12;
       doc.text(texto, xCentro, yBase, { align: "center" });
     } else {
       doc.setFont("helvetica", "normal");
-      doc.setFontSize(6.4);
-      const lineas = doc.splitTextToSize(texto, maxAnchoTexto).slice(0, 2);
-      const paso = 2.7;
-      const yPrimera = yInicio + altoZona / 2 - ((lineas.length - 1) * paso) / 2 + 0.8;
+      doc.setFontSize(6.2);
+      const lineas = doc.splitTextToSize(texto, maxAnchoCentrado).slice(0, 2);
+      const paso = 2.6;
+      const yPrimera = yInicio + altoZona / 2 - ((lineas.length - 1) * paso) / 2 + 0.75;
       lineas.forEach((l, idx) => {
         doc.text(l, xCentro, yPrimera + idx * paso, { align: "center" });
       });
@@ -974,23 +1025,23 @@ function dibujarBloqueTurnoPdf(doc, listaTurnos, xCentro, yInicio, altoZona, max
     return;
   }
 
-  // Dos colaboradoras en el mismo turno: Nombre 1 / "y" / Nombre 2
-  const tamBase = altoZona < 12.5 ? 6.8 : 7.6;
-  const pasoLinea = altoZona < 12.5 ? 2.85 : 3.35;
+  // Dos colaboradoras en el mismo turno: Nombre 1 / "y" / Nombre 2 (centradas en toda la celda)
+  const tamBase = altoZona < 12 ? 6.6 : 7.4;
+  const pasoLinea = altoZona < 12 ? 2.75 : 3.3;
   const yCentro = yInicio + altoZona / 2;
 
-  const t1 = ajustarTextoUnaLineaPdf(doc, personas[0], maxAnchoTexto, tamBase, 5.7);
+  const t1 = ajustarTextoUnaLineaPdf(doc, personas[0], maxAnchoCentrado, tamBase, 5.5);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(t1);
-  doc.text(personas[0], xCentro, yCentro - pasoLinea + 0.7, { align: "center" });
+  doc.text(personas[0], xCentro, yCentro - pasoLinea + 0.75, { align: "center" });
 
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(Math.max(5.5, tamBase - 1.1));
+  doc.setFontSize(Math.max(5.5, tamBase - 0.9));
   doc.setTextColor(75, 85, 99);
   doc.text("y", xCentro, yCentro + 0.75, { align: "center" });
 
   doc.setTextColor(31, 41, 55);
-  const t2 = ajustarTextoUnaLineaPdf(doc, personas[1], maxAnchoTexto, tamBase, 5.7);
+  const t2 = ajustarTextoUnaLineaPdf(doc, personas[1], maxAnchoCentrado, tamBase, 5.5);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(t2);
   doc.text(personas[1], xCentro, yCentro + pasoLinea + 0.8, { align: "center" });
@@ -1029,168 +1080,184 @@ function construirPdfHorario() {
 
   const anchoPagina = 297;
   const altoPagina = 210;
-  const margenX = 9;
-  const yTitulo = 14.5;
-  const yHeaderSemana = 19.5;
-  const altoHeaderSemana = 8.5;
-  const yGridInicio = yHeaderSemana + altoHeaderSemana;
-  const margenInferior = 9;
+  const margenX = 12;
+  const margenSuperior = 12;
+  const margenInferior = 11;
 
   const anchoTabla = anchoPagina - margenX * 2;
   const anchoCol = anchoTabla / 7;
+  const altoHeaderSemana = 9.2;
+  const yTitulo = margenSuperior + 4.5;
+  const yHeaderSemana = yTitulo + 6.5;
+  const yGridInicio = yHeaderSemana + altoHeaderSemana;
   const altoGridTotal = altoPagina - yGridInicio - margenInferior;
   const altoFila = altoGridTotal / numFilas;
+  const radioMarco = 2.6;
 
-  // Fondo blanco puro
+  // Fondo blanco puro de la hoja
   doc.setFillColor(255, 255, 255);
   doc.rect(0, 0, anchoPagina, altoPagina, "F");
 
-  // Título centrado (Mes Año)
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(17.5);
+  // Título centrado (estilo fiel a #horarioTitulo)
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(16.5);
   doc.setTextColor(17, 24, 39);
   doc.text(titulo, anchoPagina / 2, yTitulo, { align: "center" });
 
-  // Encabezado azul de días de la semana (LUN - DOM)
-  doc.setFillColor(0, 119, 182);
-  doc.roundedRect(margenX, yHeaderSemana, anchoTabla, altoHeaderSemana, 2, 2, "F");
-  // Cuadrar esquinas inferiores del header para unir limpio con la grilla
-  doc.rect(margenX, yHeaderSemana + altoHeaderSemana - 2.2, anchoTabla, 2.2, "F");
+  // Fondo general del calendario (#eaeaec con esquinas redondeadas, igual a #horarioVista)
+  doc.setFillColor(234, 234, 236);
+  doc.roundedRect(
+    margenX,
+    yHeaderSemana,
+    anchoTabla,
+    altoHeaderSemana + altoGridTotal,
+    radioMarco,
+    radioMarco,
+    "F",
+  );
+
+  // Encabezado azul exacto (#0284c7) con separadores blancos finos (igual a #nombreSemana)
+  doc.setFillColor(2, 132, 199);
+  doc.roundedRect(margenX, yHeaderSemana, anchoTabla, altoHeaderSemana, radioMarco, radioMarco, "F");
+  // Esquinas inferiores rectas en la barra de días de la semana
+  doc.rect(margenX, yHeaderSemana + altoHeaderSemana - radioMarco, anchoTabla, radioMarco, "F");
 
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(9.5);
+  doc.setFontSize(8.8);
   doc.setTextColor(255, 255, 255);
-  doc.setDrawColor(56, 152, 206);
-  doc.setLineWidth(0.22);
+  doc.setDrawColor(255, 255, 255);
+  doc.setLineWidth(0.3);
 
   DIAS_SEMANA.forEach((diaNombre, idx) => {
     const xCol = margenX + idx * anchoCol;
     if (idx > 0) {
-      doc.line(xCol, yHeaderSemana + 1.2, xCol, yHeaderSemana + altoHeaderSemana - 1.2);
+      doc.line(xCol, yHeaderSemana, xCol, yHeaderSemana + altoHeaderSemana);
     }
-    doc.text(diaNombre, xCol + anchoCol / 2, yHeaderSemana + 5.7, { align: "center" });
+    doc.text(diaNombre, xCol + anchoCol / 2, yHeaderSemana + 5.9, { align: "center" });
   });
 
-  // Celdas del mes
+  // Celdas del mes (gap sutil de #eaeaec igual a .dia { margin: 1px })
+  const gapCelda = 0.22;
   const totalSlots = numFilas * 7;
+
   for (let slot = 0; slot < totalSlots; slot++) {
     const fila = Math.floor(slot / 7);
     const col = slot % 7;
-    const x = margenX + col * anchoCol;
-    const y = yGridInicio + fila * altoFila;
+    const xCell = margenX + col * anchoCol;
+    const yCell = yGridInicio + fila * altoFila;
     const numDia = slot - espaciosInicio + 1;
     const esDiaValido = numDia >= 1 && numDia <= totalDias;
 
     if (!esDiaValido) {
+      // Igual a .espacioDia { background-color: #e7ebf0; border: 1px solid #ffffff; }
       doc.setFillColor(231, 235, 240);
-      doc.setDrawColor(214, 220, 228);
+      doc.setDrawColor(255, 255, 255);
       doc.setLineWidth(0.24);
-      doc.rect(x, y, anchoCol, altoFila, "FD");
+      doc.rect(xCell, yCell, anchoCol, altoFila, "FD");
       continue;
     }
+
+    const x = xCell + gapCelda;
+    const y = yCell + gapCelda;
+    const w = anchoCol - gapCelda * 2;
+    const h = altoFila - gapCelda * 2;
 
     const infoDia = datosDias[String(numDia)] || {};
     const claveColor = String(infoDia.color || "").toLowerCase();
     const fondoRgb = COLORES_DIA_PDF[claveColor] || COLORES_DIA_PDF.blanco;
 
+    // Fondo exacto de la celda (sin borde gris oscuro; la separación la da #eaeaec)
     doc.setFillColor(fondoRgb[0], fondoRgb[1], fondoRgb[2]);
-    doc.setDrawColor(209, 213, 219);
-    doc.setLineWidth(0.24);
-    doc.rect(x, y, anchoCol, altoFila, "FD");
+    doc.rect(x, y, w, h, "F");
 
-    // Borde punteado e insignia si el día tiene etiqueta
+    // Borde punteado fino e insignia compacta si el día tiene etiqueta (igual a 1.5px dashed y .badge-etiqueta-dia)
     if (infoDia.etiqueta && infoDia.etiqueta.nombre) {
       const rgbEtiq = hexARgbPdf(infoDia.etiqueta.color);
-      const inset = 0.6;
+      const inset = 0.18;
       doc.setDrawColor(rgbEtiq[0], rgbEtiq[1], rgbEtiq[2]);
-      doc.setLineWidth(0.42);
+      doc.setLineWidth(0.24);
       if (typeof doc.setLineDashPattern === "function") {
-        doc.setLineDashPattern([1.5, 1.05], 0);
+        doc.setLineDashPattern([0.95, 0.85], 0);
       }
-      doc.rect(x + inset, y + inset, anchoCol - inset * 2, altoFila - inset * 2, "S");
+      doc.rect(x + inset, y + inset, w - inset * 2, h - inset * 2, "S");
       if (typeof doc.setLineDashPattern === "function") {
         doc.setLineDashPattern([], 0);
       }
 
       const textoEtiq = String(infoDia.etiqueta.nombre).trim().toUpperCase();
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(5.4);
-      const maxAnchoBadge = anchoCol - 8.5;
+      doc.setFontSize(4.7);
+      const maxAnchoBadge = w - 8.0;
       let textoMostrado = textoEtiq;
-      while (textoMostrado.length > 3 && doc.getTextWidth(textoMostrado) + 2.8 > maxAnchoBadge) {
+      while (textoMostrado.length > 3 && doc.getTextWidth(textoMostrado) + 2.4 > maxAnchoBadge) {
         textoMostrado = textoMostrado.slice(0, -1);
       }
       if (textoMostrado !== textoEtiq) {
         textoMostrado = `${textoMostrado.slice(0, -1)}…`;
       }
 
-      const badgeW = Math.min(maxAnchoBadge, doc.getTextWidth(textoMostrado) + 2.8);
-      const badgeH = 3.6;
-      const badgeX = x + anchoCol - badgeW - 1.1;
-      const badgeY = y + 1.1;
+      const badgeW = Math.min(maxAnchoBadge, doc.getTextWidth(textoMostrado) + 2.4);
+      const badgeH = 3.0;
+      const badgeX = x + w - badgeW - 0.9;
+      const badgeY = y + 0.85;
 
       doc.setFillColor(rgbEtiq[0], rgbEtiq[1], rgbEtiq[2]);
-      doc.roundedRect(badgeX, badgeY, badgeW, badgeH, 0.9, 0.9, "F");
+      doc.roundedRect(badgeX, badgeY, badgeW, badgeH, 1.35, 1.35, "F");
       doc.setTextColor(255, 255, 255);
-      doc.text(textoMostrado, badgeX + badgeW / 2, badgeY + 2.55, { align: "center" });
+      doc.text(textoMostrado, badgeX + badgeW / 2, badgeY + 2.1, { align: "center" });
     }
 
-    // Número de día en esquina superior izquierda
+    // Número de día en esquina superior izquierda (igual a .diaHeader)
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(7.6);
-    doc.setTextColor(55, 65, 81);
-    doc.text(String(numDia), x + 1.7, y + 4.0);
+    doc.setFontSize(6.8);
+    doc.setTextColor(31, 41, 55);
+    doc.text(String(numDia), x + 1.35, y + 3.4);
 
     // Turnos de mañana y tarde
     const manana = Array.isArray(infoDia.manana) ? infoDia.manana : [];
     const tarde = Array.isArray(infoDia.tarde) ? infoDia.tarde : [];
 
     if (manana.length > 0 || tarde.length > 0) {
-      const yTurnosInicio = y + 5.0;
-      const altoTurnosTotal = altoFila - 5.8;
+      const yTurnosInicio = y + 4.3;
+      const altoTurnosTotal = h - 4.9;
       const altoMitad = altoTurnosTotal / 2;
       const yDivisor = yTurnosInicio + altoMitad;
 
-      // Línea divisora horizontal entre mañana y tarde
+      // Línea divisora horizontal entre mañana y tarde (igual a .divisorTurnos)
       doc.setDrawColor(142, 142, 143);
-      doc.setLineWidth(0.24);
-      doc.line(x + 2.6, yDivisor, x + anchoCol - 2.6, yDivisor);
+      doc.setLineWidth(0.2);
+      doc.line(x + 2.1, yDivisor, x + w - 2.1, yDivisor);
 
-      const xIcono = x + 3.2;
-      const xTextoInicio = x + 5.6;
-      const anchoTexto = anchoCol - 7.0;
-      const xCentroTexto = xTextoInicio + anchoTexto / 2;
+      // Ícono sutil a la izquierda; texto EXACTAMENTE centrado en el centro real de la celda
+      const xIcono = x + 2.25;
+      const xCentroCelda = x + w / 2;
+      const maxAnchoCentrado = w - 9.0; // Mantiene espacio limpio sin tocar el ícono izquierdo ni el borde derecho
 
       if (manana.length > 0) {
         dibujarIconoSolPdf(doc, xIcono, yTurnosInicio + altoMitad / 2);
         dibujarBloqueTurnoPdf(
           doc,
           manana,
-          xCentroTexto,
+          xCentroCelda,
           yTurnosInicio,
           altoMitad,
-          anchoTexto,
+          maxAnchoCentrado,
         );
       }
 
       if (tarde.length > 0) {
-        dibujarIconoLunaPdf(doc, xIcono, yDivisor + altoMitad / 2, fondoRgb);
+        dibujarIconoLunaPdf(doc, xIcono, yDivisor + altoMitad / 2);
         dibujarBloqueTurnoPdf(
           doc,
           tarde,
-          xCentroTexto,
+          xCentroCelda,
           yDivisor,
           altoMitad,
-          anchoTexto,
+          maxAnchoCentrado,
         );
       }
     }
   }
-
-  // Marco exterior limpio
-  doc.setDrawColor(180, 189, 200);
-  doc.setLineWidth(0.32);
-  doc.rect(margenX, yGridInicio, anchoTabla, altoGridTotal, "S");
 
   return doc.output("blob");
 }

@@ -606,7 +606,7 @@ async function confirmarCambioHorario() {
 
   const resultado = await Swal.fire({
     title: "¿Cambiar de mes o año?",
-    text: "Se perderán los turnos y marcas actuales del horario.",
+    text: "Se limpiarán los turnos y marcas actuales.",
     icon: "warning",
     showCancelButton: true,
     confirmButtonColor: "#0284c7",
@@ -686,8 +686,8 @@ async function imprimirHorario() {
     if (guardado && typeof Swal !== "undefined") {
       Swal.fire({
         icon: "success",
-        title: "Horario guardado exitosamente",
-        text: `Se generó "${nombreArchivo}".`,
+        title: "PDF guardado",
+        text: `Se guardó "${nombreArchivo}".`,
         confirmButtonText: "Aceptar",
         confirmButtonColor: "#238653",
         returnFocus: false,
@@ -1358,7 +1358,7 @@ function mostrarAlertaPdfFallido() {
     toast: true,
     position: "bottom",
     icon: "error",
-    title: "No se pudo generar el PDF",
+    title: "No se pudo generar el PDF.",
     showConfirmButton: false,
     timer: 3000,
     timerProgressBar: true,
@@ -1802,7 +1802,7 @@ function mostrarAlertaColaboradoraRepetida() {
     toast: true,
     position: "bottom",
     icon: "error",
-    title: "Esa colaboradora ya está en ese turno",
+    title: "Esta colaboradora ya está en este turno.",
     showConfirmButton: false,
     timer: 3000,
     timerProgressBar: true,

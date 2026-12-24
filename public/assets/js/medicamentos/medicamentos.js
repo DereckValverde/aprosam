@@ -370,8 +370,8 @@ async function confirmarCambioUsuario() {
     usuarioSeleccionado && buscarFichaEnLista(usuarioSeleccionado),
   );
   const textoAlerta = estaEnLista
-    ? "Tienes cambios sin actualizar en esta ficha. Si cambias de usuario se perderán los cambios no guardados en la lista."
-    : "Tienes medicamentos sin añadir a la lista. Si cambias de usuario se limpiará la tabla.";
+    ? "Hay cambios sin guardar en esta ficha. Si cambias de usuario, se perderán."
+    : "Hay medicamentos sin añadir a la lista. Si cambias de usuario, se limpiará la tabla.";
 
   if (typeof Swal === "undefined") {
     return window.confirm(`${textoAlerta} ¿Continuar?`);
@@ -575,9 +575,7 @@ function manejarAgregarALista() {
   const lote = inputLote.value.trim();
 
   if (!usuarioSeleccionado) {
-    mostrarMensaje(
-      "Seleccione un usuario antes de agregar un medicamento.",
-    );
+    mostrarMensaje("Selecciona un usuario antes de agregar un medicamento.");
     return;
   }
 
@@ -603,9 +601,7 @@ function extraerYValidarMedicamentosTabla() {
   );
 
   if (filas.length === 0) {
-    mostrarMensaje(
-      "Agrega al menos un medicamento antes de añadir la ficha a la lista.",
-    );
+    mostrarMensaje("Agrega al menos un medicamento a la ficha.");
     return null;
   }
 
@@ -630,9 +626,7 @@ function extraerYValidarMedicamentosTabla() {
       !fechaVencimientoTexto ||
       !lote
     ) {
-      mostrarMensaje(
-        `Completa todos los campos de la fila ${i + 1} antes de añadir la ficha.`,
-      );
+      mostrarMensaje(`Completa todos los campos de la fila ${i + 1}.`);
       return null;
     }
 
@@ -640,15 +634,13 @@ function extraerYValidarMedicamentosTabla() {
     const fechaVencimientoDate = parsearFechaDMY(fechaVencimientoTexto);
 
     if (!fechaIngresoDate || !fechaVencimientoDate) {
-      mostrarMensaje(
-        `Las fechas de la fila ${i + 1} deben tener el formato dd/mm/aaaa válido.`,
-      );
+      mostrarMensaje(`La fecha de la fila ${i + 1} no es válida (usa dd/mm/aaaa).`);
       return null;
     }
 
     if (fechaVencimientoDate < fechaIngresoDate) {
       mostrarMensaje(
-        `En la fila ${i + 1} ("${nombre}"), el medicamento vence antes de su fecha de ingreso.`,
+        `La fecha de vencimiento en la fila ${i + 1} no puede ser anterior al ingreso.`,
       );
       return null;
     }
@@ -670,9 +662,7 @@ function manejarAnadirFichaALista() {
   const nombreCompletoUsuario = (nombreUsuario?.textContent || "").trim();
 
   if (!usuarioSeleccionado || !encargada) {
-    mostrarMensaje(
-      "Seleccione un usuario y una encargada antes de añadir la ficha a la lista.",
-    );
+    mostrarMensaje("Selecciona un usuario y una encargada.");
     return;
   }
 
@@ -706,7 +696,7 @@ function manejarAnadirFichaALista() {
 
   mostrarToast(
     esActualizacion
-      ? `Ficha de "${nuevaFicha.usuario}" actualizada en la lista.`
+      ? `Ficha de "${nuevaFicha.usuario}" actualizada.`
       : `Ficha de "${nuevaFicha.usuario}" añadida a la lista.`,
   );
 }
@@ -715,16 +705,14 @@ async function manejarGuardarFichaMedica() {
   if (guardandoFicha) return;
 
   if (fichasEnLista.length === 0) {
-    mostrarMensaje(
-      "Añade al menos una ficha a la lista antes de guardar el PDF.",
-    );
+    mostrarMensaje("Añade al menos una ficha a la lista antes de guardar.");
     return;
   }
 
   if (hayCambiosSinGuardarEnFicha() && typeof Swal !== "undefined") {
     const res = await Swal.fire({
-      title: "Hay cambios sin guardar en la lista",
-      text: "La ficha que tienes abierta tiene cambios que aún no se han añadido o actualizado en la lista. ¿Deseas guardar el PDF solo con las fichas que ya están en la lista?",
+      title: "Cambios sin guardar",
+      text: "La ficha actual no está guardada en la lista. ¿Deseas generar el PDF solo con las fichas ya guardadas?",
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#047857",
@@ -756,16 +744,10 @@ async function manejarGuardarFichaMedica() {
     const guardado = await descargarPdfFichaMedica(blob, nombreArchivo);
 
     if (guardado && typeof Swal !== "undefined") {
-      const totalFichas = fichasEnLista.length;
-      const detalleArchivo =
-        totalFichas === 1
-          ? `Se generó "${nombreArchivo}" con 2 copias en la misma hoja.`
-          : `Se generó "${nombreArchivo}" con ${totalFichas} fichas (2 copias por usuario en cada hoja).`;
-
       Swal.fire({
         icon: "success",
-        title: "PDF guardado exitosamente",
-        text: detalleArchivo,
+        title: "PDF guardado",
+        text: `Se guardó "${nombreArchivo}".`,
         confirmButtonText: "Aceptar",
         confirmButtonColor: "#238653",
         returnFocus: false,
@@ -908,7 +890,7 @@ async function quitarFichaDeLista(idUsuario) {
   if (typeof Swal !== "undefined") {
     const res = await Swal.fire({
       title: "¿Quitar ficha de la lista?",
-      text: `Se quitará la ficha de "${ficha.usuario}" (${textoMeds}). Esta acción no se puede deshacer.`,
+      text: `Se quitará la ficha de "${ficha.usuario}".`,
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#dc2626",
@@ -935,7 +917,7 @@ async function quitarFichaDeLista(idUsuario) {
   actualizarEstadoFooterFicha();
   renderizarModalListaFichas();
 
-  mostrarToast(`Se quitó la ficha de "${ficha.usuario}" de la lista.`);
+  mostrarToast(`Ficha de "${ficha.usuario}" quitada.`);
 }
 
 async function manejarVaciarListaFichas() {
@@ -945,7 +927,7 @@ async function manejarVaciarListaFichas() {
   if (typeof Swal !== "undefined") {
     const res = await Swal.fire({
       title: "¿Vaciar lista de fichas?",
-      text: `Se quitarán las ${fichasEnLista.length} ${fichasEnLista.length === 1 ? "ficha preparada" : "fichas preparadas"} de la lista.`,
+      text: "Se quitarán todas las fichas preparadas de la lista.",
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#dc2626",
@@ -967,7 +949,7 @@ async function manejarVaciarListaFichas() {
   actualizarControlesListaFichas();
   actualizarEstadoFooterFicha();
   renderizarModalListaFichas();
-  mostrarToast("Se vació la lista de fichas.");
+  mostrarToast("Lista de fichas vaciada.");
 }
 
 function manejarAutocompletadoMedicamento() {
@@ -1209,12 +1191,12 @@ async function guardarNuevoMedicamentoEnBD(nombre, boton) {
     inputNombreMedicamento.value = nuevoMed.nombre || nombre;
     limpiarErrorCampoMedicamento(inputNombreMedicamento);
     ocultarSugerenciasMedicamento();
-    mostrarToast(`"${nuevoMed.nombre || nombre}" guardado en la base de datos.`);
+    mostrarToast(`Medicamento "${nuevoMed.nombre || nombre}" guardado.`);
     inputCantidad.focus();
   } catch (error) {
     console.error("Error al guardar nuevo medicamento:", error);
     mostrarMensaje(
-      error.message || "No se pudo guardar el medicamento en la base de datos.",
+      error.message || "No se pudo guardar el medicamento.",
       "error",
     );
     ocultarSugerenciasMedicamento();
@@ -1367,7 +1349,7 @@ function validarCamposAgregarMedicamento() {
       "Vence antes del ingreso",
     );
     cerrarCalendariosAbiertos();
-    mostrarMensaje("El medicamento vence antes de su fecha de ingreso.");
+    mostrarMensaje("La fecha de vencimiento no puede ser anterior al ingreso.");
     return false;
   }
 

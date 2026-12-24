@@ -114,7 +114,7 @@ async function guardarConfiguracionTelegram(event) {
     alternarPanelConfig(false);
     ocultarAviso();
 
-    mostrarToast("Configuración guardada correctamente", "success");
+    mostrarToast("Configuración guardada.", "success");
   } catch (error) {
     mostrarAlerta(error.message || "No se pudo guardar la configuración.", "warning");
   } finally {
@@ -169,13 +169,13 @@ async function confirmarYRespaldarAhora() {
   let confirmado = true;
   if (typeof Swal !== "undefined") {
     const res = await Swal.fire({
-      title: "¿Enviar copia de seguridad ahora?",
-      text: "Se creará una copia de la base de datos actual y se enviará al chat de Telegram configurado.",
+      title: "¿Crear respaldo ahora?",
+      text: "Se enviará una copia de la base de datos a Telegram.",
       icon: "question",
       showCancelButton: true,
       confirmButtonColor: "#2c4d79",
       cancelButtonColor: "#64748b",
-      confirmButtonText: "Sí, respaldar ahora",
+      confirmButtonText: "Sí, respaldar",
       cancelButtonText: "Cancelar",
       reverseButtons: true,
     });
@@ -207,7 +207,7 @@ async function confirmarYRespaldarAhora() {
     }
 
     mostrarAviso("Respaldo enviado correctamente al chat de Telegram.", "ok");
-    mostrarToast("Copia de seguridad enviada a Telegram", "success");
+    mostrarToast("Respaldo enviado a Telegram.", "success");
   } catch (error) {
     console.error("Error al crear respaldo:", error);
     mostrarAviso(error.message || "No se pudo enviar el respaldo a Telegram.", "error");

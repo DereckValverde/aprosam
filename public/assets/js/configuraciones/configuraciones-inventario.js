@@ -1728,7 +1728,7 @@ function alertaCategoriaEliminada(nombreCategoria) {
     toast: true,
     position: "bottom-right",
     icon: "success",
-    title: `Se eliminó la categoría "${nombreCategoria}".`,
+    title: `Categoría "${nombreCategoria}" eliminada.`,
     showConfirmButton: false,
     timer: 4000,
     timerProgressBar: true,
@@ -1748,7 +1748,7 @@ function alertaCategoriaActualizada(nombreCategoria) {
     toast: true,
     position: "bottom-right",
     icon: "success",
-    title: `Se actualizó la categoría "${nombreCategoria}" correctamente.`,
+    title: `Categoría "${nombreCategoria}" actualizada.`,
     showConfirmButton: false,
     timer: 4000,
     timerProgressBar: true,
@@ -1768,7 +1768,7 @@ function alertaCategoriaCreada(nombreCategoria) {
     toast: true,
     position: "bottom-right",
     icon: "success",
-    title: `Se creó correctamente la categoría "${nombreCategoria}".`,
+    title: `Categoría "${nombreCategoria}" creada.`,
     showConfirmButton: false,
     timer: 4000,
     timerProgressBar: true,
@@ -1779,7 +1779,7 @@ function alertaErrorCrearCategoria(nombreCategoria) {
   Swal.fire({
     icon: "error",
     title: "Error",
-    text: `Hubo un error al añadir la categoría "${nombreCategoria}".`,
+    text: `No se pudo crear la categoría "${nombreCategoria}".`,
   });
 }
 
@@ -1788,7 +1788,7 @@ function alertaProductoCreado(nombreProducto) {
     toast: true,
     position: "bottom-right",
     icon: "success",
-    title: `Se creó el producto "${nombreProducto}".`,
+    title: `Producto "${nombreProducto}" creado.`,
     showConfirmButton: false,
     timer: 4000,
     timerProgressBar: true,
@@ -1808,7 +1808,7 @@ function alertaProductoActualizado(nombreProducto) {
     toast: true,
     position: "bottom-right",
     icon: "success",
-    title: `Se actualizó el producto "${nombreProducto}" correctamente.`,
+    title: `Producto "${nombreProducto}" actualizado.`,
     showConfirmButton: false,
     timer: 4000,
     timerProgressBar: true,
@@ -1828,7 +1828,7 @@ function alertaProductoEliminado(nombreProducto) {
     toast: true,
     position: "bottom-right",
     icon: "success",
-    title: `Se eliminó el producto "${nombreProducto}".`,
+    title: `Producto "${nombreProducto}" eliminado.`,
     showConfirmButton: false,
     timer: 4000,
     timerProgressBar: true,
@@ -1856,7 +1856,7 @@ function alertaProveedorCreado(nombreProveedor) {
     toast: true,
     position: "bottom-right",
     icon: "success",
-    title: `Se creó el proveedor "${nombreProveedor}".`,
+    title: `Proveedor "${nombreProveedor}" creado.`,
     showConfirmButton: false,
     timer: 4000,
     timerProgressBar: true,
@@ -1867,7 +1867,7 @@ function alertaErrorCrearProveedor(nombreProveedor) {
   Swal.fire({
     icon: "error",
     title: "Error",
-    text: `No se pudo añadir el proveedor "${nombreProveedor}".`,
+    text: `No se pudo crear el proveedor "${nombreProveedor}".`,
   });
 }
 
@@ -1876,7 +1876,7 @@ function alertaProveedorActualizado(nombreProveedor) {
     toast: true,
     position: "bottom-right",
     icon: "success",
-    title: `Se actualizó el proveedor "${nombreProveedor}" correctamente.`,
+    title: `Proveedor "${nombreProveedor}" actualizado.`,
     showConfirmButton: false,
     timer: 4000,
     timerProgressBar: true,
@@ -1896,7 +1896,7 @@ function alertaProveedorEliminado(nombreProveedor) {
     toast: true,
     position: "bottom-right",
     icon: "success",
-    title: `Se eliminó el proveedor "${nombreProveedor}".`,
+    title: `Proveedor "${nombreProveedor}" eliminado.`,
     showConfirmButton: false,
     timer: 4000,
     timerProgressBar: true,

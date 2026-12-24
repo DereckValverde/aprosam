@@ -327,7 +327,7 @@ async function manejarSubmitCrear(event) {
     cerrarModal("modal-overlay-create", () => formCrearMedicamento.reset());
     await cargarMedicamentosUsuario();
     await cargarUsuarios();
-    mostrarToast(`Se guardó "${nombre}" correctamente.`);
+    mostrarToast(`Medicamento "${nombre}" guardado.`);
   } catch (error) {
     mostrarMensaje(
       error.message || "Error al guardar el medicamento.",
@@ -382,7 +382,7 @@ async function manejarSubmitEditar(event) {
     });
 
     await cargarMedicamentosUsuario();
-    mostrarToast(`Se actualizó "${nombre}" correctamente.`);
+    mostrarToast(`Medicamento "${nombre}" actualizado.`);
   } catch (error) {
     mostrarMensaje(
       error.message || "Error al actualizar el medicamento.",
@@ -458,7 +458,7 @@ async function manejarSubmitCrearUsuario(event) {
       apellido1,
       apellido2,
     });
-    mostrarToast(`Se registró a "${nombreCompleto}" correctamente.`);
+    mostrarToast(`Usuario "${nombreCompleto}" registrado.`);
   } catch (error) {
     mostrarMensaje(error.message || "Error al crear el usuario.", "error");
   }
@@ -503,7 +503,7 @@ async function manejarSubmitEditarUsuario(event) {
       apellido1,
       apellido2,
     });
-    mostrarToast(`Se actualizó a "${nombreCompleto}" correctamente.`);
+    mostrarToast(`Usuario "${nombreCompleto}" actualizado.`);
   } catch (error) {
     mostrarMensaje(error.message || "Error al actualizar el usuario.", "error");
   }
@@ -570,7 +570,7 @@ async function confirmarEliminarMedicamento(idMedicamento) {
 
     await cargarMedicamentosUsuario();
     await cargarUsuarios();
-    mostrarToast(`Se eliminó "${medicamento.nombre}".`);
+    mostrarToast(`Medicamento "${medicamento.nombre}" eliminado.`);
   } catch (error) {
     mostrarMensaje(
       error.message || "Error al eliminar el medicamento.",
@@ -647,7 +647,7 @@ async function confirmarEliminarUsuario(idUsuario) {
 
     await cargarUsuarios();
     await cargarMedicamentosUsuario();
-    mostrarToast(`Se eliminó a "${nombreCompleto}".`);
+    mostrarToast(`Usuario "${nombreCompleto}" eliminado.`);
   } catch (error) {
     mostrarMensaje(error.message || "Error al eliminar el usuario.", "error");
   }

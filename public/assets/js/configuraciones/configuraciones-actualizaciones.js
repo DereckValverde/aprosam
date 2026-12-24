@@ -147,8 +147,8 @@ async function confirmarYAplicarActualizacion() {
   let confirmado = true;
   if (typeof Swal !== "undefined") {
     const res = await Swal.fire({
-      title: "¿Actualizar el sistema ahora?",
-      text: "Se instalarán las mejoras más recientes. Tus datos no se verán afectados.",
+      title: "¿Actualizar el sistema?",
+      text: "Se instalará la última versión disponible. Tus datos no se verán afectados.",
       icon: "question",
       showCancelButton: true,
       confirmButtonColor: "#238653",
@@ -204,7 +204,7 @@ async function confirmarYAplicarActualizacion() {
     if (typeof Swal !== "undefined") {
       await Swal.fire({
         title: "Sistema actualizado",
-        text: "Las mejoras se instalaron correctamente. La pantalla se recargará ahora.",
+        text: "La actualización se completó correctamente. La pantalla se recargará.",
         icon: "success",
         confirmButtonText: "Continuar",
         confirmButtonColor: "#238653",
@@ -249,12 +249,12 @@ async function confirmarYRevertirActualizacion() {
   if (typeof Swal !== "undefined") {
     const res = await Swal.fire({
       title: "¿Volver a la versión anterior?",
-      text: `Se restaurarán los archivos del sistema a la versión anterior${fechaTexto}. Tu base de datos y registros no se verán afectados.`,
+      text: `Se restaurará la versión anterior${fechaTexto}. Tus datos no se verán afectados.`,
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#d97706",
       cancelButtonColor: "#64748b",
-      confirmButtonText: "Sí, volver a la anterior",
+      confirmButtonText: "Sí, restaurar",
       cancelButtonText: "Cancelar",
       reverseButtons: true,
     });
@@ -300,7 +300,7 @@ async function confirmarYRevertirActualizacion() {
     if (typeof Swal !== "undefined") {
       await Swal.fire({
         title: "Versión anterior restaurada",
-        text: "El sistema volvió correctamente a la versión anterior. La pantalla se recargará ahora.",
+        text: "Se restauró la versión anterior correctamente. La pantalla se recargará.",
         icon: "success",
         confirmButtonText: "Continuar",
         confirmButtonColor: "#238653",

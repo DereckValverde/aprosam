@@ -534,7 +534,7 @@ function alertaColaboradoraEliminada(nombreColaboradora) {
     toast: true,
     position: "bottom-right",
     icon: "success",
-    title: `Se eliminó a "${nombreColaboradora}".`,
+    title: `Colaboradora "${nombreColaboradora}" eliminada.`,
     showConfirmButton: false,
     timer: 4000,
     timerProgressBar: true,
@@ -554,7 +554,7 @@ function alertaColaboradoraActualizada(nombreColaboradora) {
     toast: true,
     position: "bottom-right",
     icon: "success",
-    title: `Se actualizó a "${nombreColaboradora}" correctamente.`,
+    title: `Colaboradora "${nombreColaboradora}" actualizada.`,
     showConfirmButton: false,
     timer: 4000,
     timerProgressBar: true,
@@ -574,7 +574,7 @@ function alertaColaboradoraCreada(nombreColaboradora) {
     toast: true,
     position: "bottom-right",
     icon: "success",
-    title: `Se creó correctamente a "${nombreColaboradora}".`,
+    title: `Colaboradora "${nombreColaboradora}" creada.`,
     showConfirmButton: false,
     timer: 4000,
     timerProgressBar: true,
@@ -585,7 +585,7 @@ function alertaErrorCrearColaboradora(nombreColaboradora) {
   Swal.fire({
     icon: "error",
     title: "Error",
-    text: `Hubo un error al añadir a "${nombreColaboradora}".`,
+    text: `No se pudo añadir a "${nombreColaboradora}".`,
   });
 }
 
@@ -849,7 +849,7 @@ async function eliminarEtiquetaHorario(id) {
       toast: true,
       position: "bottom-right",
       icon: "success",
-      title: `Se eliminó la etiqueta "${nombre}".`,
+      title: `Etiqueta "${nombre}" eliminada.`,
       showConfirmButton: false,
       timer: 3200,
       timerProgressBar: true,

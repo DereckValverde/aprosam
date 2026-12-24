@@ -148,6 +148,7 @@
 
     </div>
     <script src="<?= BASE_URL ?>public/assets/js/sweetalert2.all.min.js"></script>
+    <script src="<?= BASE_URL ?>public/assets/js/jspdf.umd.min.js"></script>
     <script>
         const BASE_URL = "<?= BASE_URL ?>";
     </script>

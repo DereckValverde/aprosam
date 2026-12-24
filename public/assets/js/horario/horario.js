@@ -668,67 +668,19 @@ function esDispositivoMovil() {
   return uaMobile || iPadDesktop;
 }
 
-let promesaHtml2Pdf = null;
-
-function cargarHtml2Pdf() {
-  if (typeof window.html2pdf === "function") {
-    return Promise.resolve(window.html2pdf);
-  }
-
-  if (promesaHtml2Pdf) {
-    return promesaHtml2Pdf;
-  }
-
-  promesaHtml2Pdf = new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = `${BASE_URL}public/assets/js/html2pdf.bundle.min.js`;
-    script.onload = () => {
-      if (typeof window.html2pdf === "function") {
-        resolve(window.html2pdf);
-      } else {
-        promesaHtml2Pdf = null;
-        reject(new Error("html2pdf no está disponible después de cargar el script."));
-      }
-    };
-    script.onerror = () => {
-      promesaHtml2Pdf = null;
-      script.remove();
-      reject(new Error("No se pudo cargar html2pdf.bundle.min.js."));
-    };
-    document.head.appendChild(script);
-  });
-
-  return promesaHtml2Pdf;
-}
-
 async function imprimirHorario() {
   const horarioVista = document.getElementById("horarioVista");
-  if (horarioVista.classList.contains("horarioVacio")) return;
-
-  let zona = null;
+  if (!horarioVista || horarioVista.classList.contains("horarioVacio")) return;
 
   try {
-    await cargarHtml2Pdf();
-
-    const contenedor = crearContenedorImpresion(horarioVista);
-    zona = contenedor.zona;
-
     const nombreArchivo = nombreArchivoHorario();
-    const blob = await html2pdf()
-      .set(opcionesPdf(contenedor.anchoHoja, contenedor.altoHoja))
-      .from(contenedor.hoja)
-      .outputPdf("blob");
+    const blob = construirPdfHorario();
 
     let guardado = false;
     if (esDispositivoMovil()) {
       guardado = await compartirPdf(blob, nombreArchivo, "Horario APROSAM");
     } else {
       guardado = await descargarPdf(blob, nombreArchivo);
-    }
-
-    if (zona) {
-      zona.remove();
-      zona = null;
     }
 
     if (guardado && typeof Swal !== "undefined") {
@@ -744,10 +696,6 @@ async function imprimirHorario() {
   } catch (error) {
     console.error("No se pudo generar el PDF del horario:", error);
     mostrarAlertaPdfFallido();
-  } finally {
-    if (zona) {
-      zona.remove();
-    }
   }
 }
 
@@ -924,10 +872,328 @@ function pintarFondoDia(dia) {
 }
 
 /* =========================================================
-   Impresión
+   Impresión vectorial directa con jsPDF (independiente de escala/resolución)
    ========================================================= */
-const ANCHO_CONTENIDO_IMPRESION = 1494;
-const RATIO_A4_HORIZONTAL_SEGURO = 0.678;
+const COLORES_DIA_PDF = {
+  rojo: [245, 198, 203],
+  morado: [217, 201, 240],
+  amarillo: [249, 226, 169],
+  azul: [195, 217, 242],
+  verde: [191, 229, 207],
+  blanco: [255, 255, 255],
+};
+
+function hexARgbPdf(hex) {
+  const limpio = String(hex ?? "").trim().replace("#", "");
+  if (/^[0-9a-f]{6}$/i.test(limpio)) {
+    return [
+      parseInt(limpio.slice(0, 2), 16),
+      parseInt(limpio.slice(2, 4), 16),
+      parseInt(limpio.slice(4, 6), 16),
+    ];
+  }
+  return [42, 115, 54];
+}
+
+function dibujarIconoSolPdf(doc, cx, cy) {
+  doc.setDrawColor(217, 119, 6);
+  doc.setFillColor(217, 119, 6);
+  doc.setLineWidth(0.24);
+  doc.circle(cx, cy, 0.78, "S");
+
+  const rIn = 1.08;
+  const rOut = 1.55;
+  for (let i = 0; i < 8; i++) {
+    const ang = (i * Math.PI) / 4;
+    const x1 = cx + Math.cos(ang) * rIn;
+    const y1 = cy + Math.sin(ang) * rIn;
+    const x2 = cx + Math.cos(ang) * rOut;
+    const y2 = cy + Math.sin(ang) * rOut;
+    doc.line(x1, y1, x2, y2);
+  }
+}
+
+function dibujarIconoLunaPdf(doc, cx, cy, fondoRgb) {
+  doc.setFillColor(79, 70, 229);
+  doc.circle(cx, cy, 1.18, "F");
+  doc.setFillColor(fondoRgb[0], fondoRgb[1], fondoRgb[2]);
+  doc.circle(cx + 0.52, cy - 0.32, 0.98, "F");
+}
+
+function formatearPersonaTurnoPdf(entry) {
+  if (!entry) return "";
+  if (typeof entry === "string") return entry.trim();
+  const titular = String(entry.titular || "").trim();
+  const sustituta = String(entry.sustituta || "").trim();
+  return sustituta ? `${titular} (${sustituta})` : titular;
+}
+
+function ajustarTextoUnaLineaPdf(doc, texto, maxAncho, tamBase, tamMin) {
+  let tam = tamBase;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(tam);
+  while (tam > tamMin && doc.getTextWidth(texto) > maxAncho) {
+    tam = Number((tam - 0.35).toFixed(2));
+    doc.setFontSize(tam);
+  }
+  return tam;
+}
+
+function dibujarBloqueTurnoPdf(doc, listaTurnos, xCentro, yInicio, altoZona, maxAnchoTexto) {
+  if (!Array.isArray(listaTurnos) || listaTurnos.length === 0) return;
+
+  const personas = listaTurnos
+    .slice(0, MAX_POR_TURNO)
+    .map(formatearPersonaTurnoPdf)
+    .filter(Boolean);
+
+  if (personas.length === 0) return;
+
+  doc.setTextColor(31, 41, 55);
+
+  if (personas.length === 1) {
+    const tamBase = altoZona < 12 ? 7.6 : 8.4;
+    const texto = personas[0];
+    const tamFinal = ajustarTextoUnaLineaPdf(doc, texto, maxAnchoTexto, tamBase, 6.2);
+
+    if (doc.getTextWidth(texto) <= maxAnchoTexto) {
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(tamFinal);
+      const yBase = yInicio + altoZona / 2 + tamFinal * 0.12;
+      doc.text(texto, xCentro, yBase, { align: "center" });
+    } else {
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(6.4);
+      const lineas = doc.splitTextToSize(texto, maxAnchoTexto).slice(0, 2);
+      const paso = 2.7;
+      const yPrimera = yInicio + altoZona / 2 - ((lineas.length - 1) * paso) / 2 + 0.8;
+      lineas.forEach((l, idx) => {
+        doc.text(l, xCentro, yPrimera + idx * paso, { align: "center" });
+      });
+    }
+    return;
+  }
+
+  // Dos colaboradoras en el mismo turno: Nombre 1 / "y" / Nombre 2
+  const tamBase = altoZona < 12.5 ? 6.8 : 7.6;
+  const pasoLinea = altoZona < 12.5 ? 2.85 : 3.35;
+  const yCentro = yInicio + altoZona / 2;
+
+  const t1 = ajustarTextoUnaLineaPdf(doc, personas[0], maxAnchoTexto, tamBase, 5.7);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(t1);
+  doc.text(personas[0], xCentro, yCentro - pasoLinea + 0.7, { align: "center" });
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(Math.max(5.5, tamBase - 1.1));
+  doc.setTextColor(75, 85, 99);
+  doc.text("y", xCentro, yCentro + 0.75, { align: "center" });
+
+  doc.setTextColor(31, 41, 55);
+  const t2 = ajustarTextoUnaLineaPdf(doc, personas[1], maxAnchoTexto, tamBase, 5.7);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(t2);
+  doc.text(personas[1], xCentro, yCentro + pasoLinea + 0.8, { align: "center" });
+}
+
+function construirPdfHorario() {
+  const jsPDF = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+  if (!jsPDF) {
+    throw new Error("jsPDF no está disponible.");
+  }
+
+  const mes = Number(mesHorarioActivo || selectMes.value);
+  const anio = Number(anioHorarioActivo || selectAnio.value);
+  if (!mes || !anio) {
+    throw new Error("Selecciona un mes y un año antes de generar el PDF.");
+  }
+
+  const titulo =
+    document.querySelector(".nombreHorario")?.textContent.trim() ||
+    `${mes} ${anio}`;
+  const datosDias = serializarHorarioActual();
+
+  const espaciosInicio = (determinarPrimerDia(mes, anio) + 6) % 7;
+  const totalDias = determinarCantidadDiasMes(mes, anio);
+  const totalCeldas = espaciosInicio + totalDias;
+  const espaciosFinales = totalCeldas % 7 === 0 ? 0 : 7 - (totalCeldas % 7);
+  const numFilas = Math.ceil((totalCeldas + espaciosFinales) / 7);
+
+  // Hoja A4 horizontal (297 x 210 mm), independiente por completo de escala o pantalla
+  const doc = new jsPDF({
+    orientation: "landscape",
+    unit: "mm",
+    format: "a4",
+    compress: true,
+  });
+
+  const anchoPagina = 297;
+  const altoPagina = 210;
+  const margenX = 9;
+  const yTitulo = 14.5;
+  const yHeaderSemana = 19.5;
+  const altoHeaderSemana = 8.5;
+  const yGridInicio = yHeaderSemana + altoHeaderSemana;
+  const margenInferior = 9;
+
+  const anchoTabla = anchoPagina - margenX * 2;
+  const anchoCol = anchoTabla / 7;
+  const altoGridTotal = altoPagina - yGridInicio - margenInferior;
+  const altoFila = altoGridTotal / numFilas;
+
+  // Fondo blanco puro
+  doc.setFillColor(255, 255, 255);
+  doc.rect(0, 0, anchoPagina, altoPagina, "F");
+
+  // Título centrado (Mes Año)
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(17.5);
+  doc.setTextColor(17, 24, 39);
+  doc.text(titulo, anchoPagina / 2, yTitulo, { align: "center" });
+
+  // Encabezado azul de días de la semana (LUN - DOM)
+  doc.setFillColor(0, 119, 182);
+  doc.roundedRect(margenX, yHeaderSemana, anchoTabla, altoHeaderSemana, 2, 2, "F");
+  // Cuadrar esquinas inferiores del header para unir limpio con la grilla
+  doc.rect(margenX, yHeaderSemana + altoHeaderSemana - 2.2, anchoTabla, 2.2, "F");
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(9.5);
+  doc.setTextColor(255, 255, 255);
+  doc.setDrawColor(56, 152, 206);
+  doc.setLineWidth(0.22);
+
+  DIAS_SEMANA.forEach((diaNombre, idx) => {
+    const xCol = margenX + idx * anchoCol;
+    if (idx > 0) {
+      doc.line(xCol, yHeaderSemana + 1.2, xCol, yHeaderSemana + altoHeaderSemana - 1.2);
+    }
+    doc.text(diaNombre, xCol + anchoCol / 2, yHeaderSemana + 5.7, { align: "center" });
+  });
+
+  // Celdas del mes
+  const totalSlots = numFilas * 7;
+  for (let slot = 0; slot < totalSlots; slot++) {
+    const fila = Math.floor(slot / 7);
+    const col = slot % 7;
+    const x = margenX + col * anchoCol;
+    const y = yGridInicio + fila * altoFila;
+    const numDia = slot - espaciosInicio + 1;
+    const esDiaValido = numDia >= 1 && numDia <= totalDias;
+
+    if (!esDiaValido) {
+      doc.setFillColor(231, 235, 240);
+      doc.setDrawColor(214, 220, 228);
+      doc.setLineWidth(0.24);
+      doc.rect(x, y, anchoCol, altoFila, "FD");
+      continue;
+    }
+
+    const infoDia = datosDias[String(numDia)] || {};
+    const claveColor = String(infoDia.color || "").toLowerCase();
+    const fondoRgb = COLORES_DIA_PDF[claveColor] || COLORES_DIA_PDF.blanco;
+
+    doc.setFillColor(fondoRgb[0], fondoRgb[1], fondoRgb[2]);
+    doc.setDrawColor(209, 213, 219);
+    doc.setLineWidth(0.24);
+    doc.rect(x, y, anchoCol, altoFila, "FD");
+
+    // Borde punteado e insignia si el día tiene etiqueta
+    if (infoDia.etiqueta && infoDia.etiqueta.nombre) {
+      const rgbEtiq = hexARgbPdf(infoDia.etiqueta.color);
+      const inset = 0.6;
+      doc.setDrawColor(rgbEtiq[0], rgbEtiq[1], rgbEtiq[2]);
+      doc.setLineWidth(0.42);
+      if (typeof doc.setLineDashPattern === "function") {
+        doc.setLineDashPattern([1.5, 1.05], 0);
+      }
+      doc.rect(x + inset, y + inset, anchoCol - inset * 2, altoFila - inset * 2, "S");
+      if (typeof doc.setLineDashPattern === "function") {
+        doc.setLineDashPattern([], 0);
+      }
+
+      const textoEtiq = String(infoDia.etiqueta.nombre).trim().toUpperCase();
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(5.4);
+      const maxAnchoBadge = anchoCol - 8.5;
+      let textoMostrado = textoEtiq;
+      while (textoMostrado.length > 3 && doc.getTextWidth(textoMostrado) + 2.8 > maxAnchoBadge) {
+        textoMostrado = textoMostrado.slice(0, -1);
+      }
+      if (textoMostrado !== textoEtiq) {
+        textoMostrado = `${textoMostrado.slice(0, -1)}…`;
+      }
+
+      const badgeW = Math.min(maxAnchoBadge, doc.getTextWidth(textoMostrado) + 2.8);
+      const badgeH = 3.6;
+      const badgeX = x + anchoCol - badgeW - 1.1;
+      const badgeY = y + 1.1;
+
+      doc.setFillColor(rgbEtiq[0], rgbEtiq[1], rgbEtiq[2]);
+      doc.roundedRect(badgeX, badgeY, badgeW, badgeH, 0.9, 0.9, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.text(textoMostrado, badgeX + badgeW / 2, badgeY + 2.55, { align: "center" });
+    }
+
+    // Número de día en esquina superior izquierda
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7.6);
+    doc.setTextColor(55, 65, 81);
+    doc.text(String(numDia), x + 1.7, y + 4.0);
+
+    // Turnos de mañana y tarde
+    const manana = Array.isArray(infoDia.manana) ? infoDia.manana : [];
+    const tarde = Array.isArray(infoDia.tarde) ? infoDia.tarde : [];
+
+    if (manana.length > 0 || tarde.length > 0) {
+      const yTurnosInicio = y + 5.0;
+      const altoTurnosTotal = altoFila - 5.8;
+      const altoMitad = altoTurnosTotal / 2;
+      const yDivisor = yTurnosInicio + altoMitad;
+
+      // Línea divisora horizontal entre mañana y tarde
+      doc.setDrawColor(142, 142, 143);
+      doc.setLineWidth(0.24);
+      doc.line(x + 2.6, yDivisor, x + anchoCol - 2.6, yDivisor);
+
+      const xIcono = x + 3.2;
+      const xTextoInicio = x + 5.6;
+      const anchoTexto = anchoCol - 7.0;
+      const xCentroTexto = xTextoInicio + anchoTexto / 2;
+
+      if (manana.length > 0) {
+        dibujarIconoSolPdf(doc, xIcono, yTurnosInicio + altoMitad / 2);
+        dibujarBloqueTurnoPdf(
+          doc,
+          manana,
+          xCentroTexto,
+          yTurnosInicio,
+          altoMitad,
+          anchoTexto,
+        );
+      }
+
+      if (tarde.length > 0) {
+        dibujarIconoLunaPdf(doc, xIcono, yDivisor + altoMitad / 2, fondoRgb);
+        dibujarBloqueTurnoPdf(
+          doc,
+          tarde,
+          xCentroTexto,
+          yDivisor,
+          altoMitad,
+          anchoTexto,
+        );
+      }
+    }
+  }
+
+  // Marco exterior limpio
+  doc.setDrawColor(180, 189, 200);
+  doc.setLineWidth(0.32);
+  doc.rect(margenX, yGridInicio, anchoTabla, altoGridTotal, "S");
+
+  return doc.output("blob");
+}
 
 async function descargarPdf(blob, nombreArchivo) {
   if (typeof window.showSaveFilePicker === "function") {
@@ -1015,115 +1281,9 @@ async function compartirPdf(blob, nombreArchivo, titulo) {
   return descargarPdf(blob, nombreArchivo);
 }
 
-function opcionesPdf(anchoHoja, altoHoja) {
-  return {
-    margin: [12, 12, 12, 12],
-    filename: nombreArchivoHorario(),
-    image: { type: "png", quality: 1.0 },
-    html2canvas: {
-      scale: 2,
-      width: anchoHoja,
-      height: altoHoja,
-      windowWidth: Math.max(anchoHoja, window.innerWidth),
-      windowHeight: Math.max(altoHoja, window.innerHeight),
-      useCORS: true,
-      scrollX: 0,
-      scrollY: 0,
-      backgroundColor: "#ffffff",
-      logging: false,
-      letterRendering: true,
-    },
-    jsPDF: {
-      unit: "mm",
-      format: "a4",
-      orientation: "landscape",
-      compress: true,
-    },
-  };
-}
-
 function nombreArchivoHorario() {
   const titulo = document.querySelector(".nombreHorario").textContent.trim();
   return `Horario ${titulo}.pdf`.replace(/\s+/g, " ");
-}
-
-function crearContenedorImpresion(horarioVista) {
-  const zona = document.createElement("div");
-  zona.style.position = "fixed";
-  zona.style.left = "-10000px";
-  zona.style.top = "0";
-  zona.style.width = "0";
-  zona.style.height = "0";
-  zona.style.overflow = "hidden";
-  zona.style.opacity = "0";
-  zona.style.pointerEvents = "none";
-
-  const hoja = document.createElement("div");
-  hoja.classList.add("zona-impresion-horario");
-  hoja.style.position = "relative";
-  hoja.style.overflow = "hidden";
-  hoja.style.backgroundColor = "#ffffff";
-
-  const contenido = document.createElement("div");
-  contenido.style.width = `${ANCHO_CONTENIDO_IMPRESION}px`;
-  contenido.style.backgroundColor = "#ffffff";
-  contenido.style.fontFamily = getComputedStyle(horarioVista).fontFamily;
-  contenido.style.textRendering = "optimizeLegibility";
-  contenido.style.webkitFontSmoothing = "antialiased";
-  contenido.style.MozOsxFontSmoothing = "grayscale";
-
-  const titulo = document.getElementById("horarioTitulo").cloneNode(true);
-  titulo.removeAttribute("id");
-  titulo.style.margin = "0";
-  titulo.style.paddingBottom = "32px";
-  titulo.style.fontSize = "1.9rem";
-
-  titulo.style.width = "100%";
-  titulo.style.textAlign = "center";
-  titulo.style.display = "flex";
-  titulo.style.justifyContent = "center";
-  titulo.style.alignItems = "center";
-
-  const nombreTitulo = titulo.querySelector(".nombreHorario");
-  if (nombreTitulo) nombreTitulo.style.margin = "0";
-
-  const vista = horarioVista.cloneNode(true);
-  vista.removeAttribute("id");
-  vista.classList.remove("filtroActivo");
-  vista.style.height = "auto";
-  vista.style.marginTop = "0";
-  vista.style.overflow = "visible";
-  vista.style.flex = "0 0 auto";
-  vista.style.background = "#eaeaec";
-  vista.style.borderRadius = "14px";
-
-  vista.querySelectorAll(".dia.prueba").forEach((dia) => {
-    dia.classList.remove("prueba");
-  });
-
-  const semana = vista.querySelector("#nombreSemana");
-  if (semana) semana.style.position = "static";
-
-  contenido.append(titulo, vista);
-  hoja.appendChild(contenido);
-  zona.appendChild(hoja);
-  document.body.appendChild(zona);
-
-  const ancho = contenido.offsetWidth;
-  const alto = contenido.offsetHeight;
-
-  // Dimensionar la hoja en proporción A4 horizontal manteniendo el contenido 1:1 (sin transform: scale)
-  const anchoHoja = Math.max(ancho, Math.ceil(alto / RATIO_A4_HORIZONTAL_SEGURO));
-  const altoHoja = Math.floor(anchoHoja * RATIO_A4_HORIZONTAL_SEGURO);
-
-  hoja.style.width = `${anchoHoja}px`;
-  hoja.style.height = `${altoHoja}px`;
-
-  contenido.style.position = "absolute";
-  contenido.style.left = `${Math.max(0, (anchoHoja - ancho) / 2)}px`;
-  contenido.style.top = `${Math.max(0, (altoHoja - alto) / 2)}px`;
-
-  return { hoja, zona, anchoHoja, altoHoja };
 }
 
 function mostrarAlertaPdfFallido() {

@@ -742,15 +742,15 @@ async function manejarGuardarFichaMedica() {
   try {
     const blob = construirPdfFichasMedicas(fichasEnLista);
 
+    const fechaArchivo = formatearFechaActualDMY().replace(/\//g, "-");
     let nombreArchivo;
     if (fichasEnLista.length === 1) {
       const nombreLimpio = sanitizarNombreArchivo(
         fichasEnLista[0].usuario || "Usuario",
       );
-      nombreArchivo = `Ficha Medica - ${nombreLimpio}.pdf`;
+      nombreArchivo = `${nombreLimpio} - ${fechaArchivo} - Ficha Médica.pdf`;
     } else {
-      const fechaArchivo = formatearFechaActualDMY().replace(/\//g, "-");
-      nombreArchivo = `Fichas Medicas APROSAM - ${fechaArchivo}.pdf`;
+      nombreArchivo = `Fichas Médicas APROSAM - ${fechaArchivo}.pdf`;
     }
 
     const guardado = await descargarPdfFichaMedica(blob, nombreArchivo);

@@ -104,6 +104,45 @@
   line-height: 1.4;
 }
 
+/* Botones del encabezado */
+.actualizaciones-header-acciones {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.btn-revertir-actualizacion {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  color: #92400e;
+  background-color: #fffbeb;
+  border: 1px solid #f5d08a;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.btn-revertir-actualizacion:hover:not(:disabled) {
+  background-color: #fef3c7;
+  border-color: #d97706;
+}
+
+.btn-revertir-actualizacion:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 /* Botón buscar */
 .btn-buscar-actualizaciones {
   display: inline-flex;
@@ -447,6 +486,10 @@
   padding-top: 1px;
 }
 
+.historial-estado.estado-reversion {
+  color: #b45309;
+}
+
 /* Pie */
 .actualizaciones-footer {
   display: flex;
@@ -474,7 +517,12 @@
     padding: 18px;
   }
 
+  .actualizaciones-header-acciones {
+    width: 100%;
+  }
+
   .btn-buscar-actualizaciones,
+  .btn-revertir-actualizacion,
   .btn-aplicar-actualizacion {
     width: 100%;
     justify-content: center;

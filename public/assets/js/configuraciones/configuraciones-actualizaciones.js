@@ -5,12 +5,19 @@ let estadoLocal = null;
 let ultimaVerificacion = null;
 let buscandoActualizaciones = false;
 let aplicandoActualizacion = false;
+let revirtiendoActualizacion = false;
 
 /* =========================================================
    Referencias al DOM
    ========================================================= */
 const btnBuscarActualizaciones = document.getElementById(
   "btnBuscarActualizaciones",
+);
+const btnRevertirActualizacion = document.getElementById(
+  "btnRevertirActualizacion",
+);
+const textoBtnRevertirActualizacion = document.getElementById(
+  "textoBtnRevertirActualizacion",
 );
 const iconoBuscarActualizaciones = document.getElementById(
   "iconoBuscarActualizaciones",
@@ -44,6 +51,12 @@ function init() {
    ========================================================= */
 function registrarEventos() {
   btnBuscarActualizaciones.addEventListener("click", verificarActualizaciones);
+  if (btnRevertirActualizacion) {
+    btnRevertirActualizacion.addEventListener(
+      "click",
+      confirmarYRevertirActualizacion,
+    );
+  }
 
   panelResultadoActualizacion.addEventListener("click", (event) => {
     const btnAplicar = event.target.closest("#btnAplicarActualizacion");
@@ -81,7 +94,7 @@ async function cargarEstadoLocal() {
 }
 
 async function verificarActualizaciones() {
-  if (buscandoActualizaciones || aplicandoActualizacion) return;
+  if (buscandoActualizaciones || aplicandoActualizacion || revirtiendoActualizacion) return;
 
   buscandoActualizaciones = true;
   actualizarEstadoBotonBuscar(true);
@@ -129,7 +142,7 @@ async function verificarActualizaciones() {
 }
 
 async function confirmarYAplicarActualizacion() {
-  if (aplicandoActualizacion || !ultimaVerificacion) return;
+  if (aplicandoActualizacion || revirtiendoActualizacion || !ultimaVerificacion) return;
 
   let confirmado = true;
   if (typeof Swal !== "undefined") {
@@ -155,6 +168,7 @@ async function confirmarYAplicarActualizacion() {
 
   aplicandoActualizacion = true;
   btnBuscarActualizaciones.disabled = true;
+  if (btnRevertirActualizacion) btnRevertirActualizacion.disabled = true;
 
   const btnAplicar = document.getElementById("btnAplicarActualizacion");
   if (btnAplicar) {
@@ -212,6 +226,104 @@ async function confirmarYAplicarActualizacion() {
   } finally {
     aplicandoActualizacion = false;
     btnBuscarActualizaciones.disabled = false;
+    if (btnRevertirActualizacion) btnRevertirActualizacion.disabled = false;
+  }
+}
+
+async function confirmarYRevertirActualizacion() {
+  const prev = estadoLocal?.versionAnterior;
+  if (
+    revirtiendoActualizacion ||
+    aplicandoActualizacion ||
+    buscandoActualizaciones ||
+    !prev?.disponible
+  ) {
+    return;
+  }
+
+  const fechaTexto = prev.fechaRespaldo
+    ? ` (guardada el ${formatearFechaLocal(prev.fechaRespaldo)})`
+    : "";
+
+  let confirmado = true;
+  if (typeof Swal !== "undefined") {
+    const res = await Swal.fire({
+      title: "¿Volver a la versión anterior?",
+      text: `Se restaurarán los archivos del sistema a la versión anterior${fechaTexto}. Tu base de datos y registros no se verán afectados.`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d97706",
+      cancelButtonColor: "#64748b",
+      confirmButtonText: "Sí, volver a la anterior",
+      cancelButtonText: "Cancelar",
+      reverseButtons: true,
+    });
+    confirmado = res.isConfirmed;
+  } else {
+    confirmado = window.confirm(
+      "¿Deseas volver a la versión anterior del sistema? Tus datos no se verán afectados.",
+    );
+  }
+
+  if (!confirmado) return;
+
+  revirtiendoActualizacion = true;
+  btnBuscarActualizaciones.disabled = true;
+  if (btnRevertirActualizacion) {
+    btnRevertirActualizacion.disabled = true;
+    if (textoBtnRevertirActualizacion) {
+      textoBtnRevertirActualizacion.textContent = "Restaurando...";
+    }
+  }
+
+  try {
+    const response = await fetch(BASE_URL + "actualizaciones/revertir", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+    });
+
+    const resultado = await leerRespuestaJson(response);
+    if (!response.ok || !resultado.success) {
+      throw new Error(
+        resultado.message || "No se pudo volver a la versión anterior.",
+      );
+    }
+
+    if (resultado.estadoLocal) {
+      estadoLocal = resultado.estadoLocal;
+      renderizarEstadoLocal();
+      renderizarHistorial();
+    }
+
+    await limpiarCachesNavegador();
+
+    if (typeof Swal !== "undefined") {
+      await Swal.fire({
+        title: "Versión anterior restaurada",
+        text: "El sistema volvió correctamente a la versión anterior. La pantalla se recargará ahora.",
+        icon: "success",
+        confirmButtonText: "Continuar",
+        confirmButtonColor: "#238653",
+        allowOutsideClick: false,
+      });
+    }
+
+    window.location.reload();
+  } catch (error) {
+    console.error("Error al revertir versión:", error);
+    mostrarMensaje(
+      error.message || "No se pudo volver a la versión anterior.",
+      "error",
+    );
+  } finally {
+    revirtiendoActualizacion = false;
+    btnBuscarActualizaciones.disabled = false;
+    if (btnRevertirActualizacion) {
+      btnRevertirActualizacion.disabled = false;
+      if (textoBtnRevertirActualizacion) {
+        textoBtnRevertirActualizacion.textContent = "Volver a la versión anterior";
+      }
+    }
   }
 }
 
@@ -230,6 +342,18 @@ function renderizarEstadoLocal() {
     : "Sin revisar todavía";
 
   metaEstadoActualizaciones.textContent = `${ultimaAct} · ${ultimaRev}`;
+
+  if (btnRevertirActualizacion) {
+    const prev = estadoLocal.versionAnterior;
+    const disponible = Boolean(prev && prev.disponible);
+    btnRevertirActualizacion.classList.toggle("oculto", !disponible);
+    if (disponible) {
+      const detalleFecha = prev.fechaRespaldo
+        ? `guardada el ${formatearFechaLocal(prev.fechaRespaldo)}`
+        : "guardada antes de la última actualización";
+      btnRevertirActualizacion.title = `Restaurar versión anterior (${detalleFecha})`;
+    }
+  }
 }
 
 function mostrarResultadoAlDia(resultado) {
@@ -366,16 +490,24 @@ function renderizarHistorial() {
            </div>`
         : "";
 
+    const esReversion = entrada.tipo === "reversion";
+    const badgeEstado = esReversion
+      ? `<span class="historial-estado estado-reversion">
+          <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+          Restaurada
+        </span>`
+      : `<span class="historial-estado">
+          <i class="bi bi-check2" aria-hidden="true"></i>
+          Instalada
+        </span>`;
+
     fila.innerHTML = `
       <div class="historial-fila-izq">
         <span class="historial-mensaje">${escapeHtml(tituloAmigable)}</span>
         <span class="historial-fecha">${escapeHtml(formatearFechaLocal(entrada.fecha))}</span>
         ${subnovedadesHtml}
       </div>
-      <span class="historial-estado">
-        <i class="bi bi-check2" aria-hidden="true"></i>
-        Instalada
-      </span>
+      ${badgeEstado}
     `;
 
     listaHistorialActualizaciones.appendChild(fila);

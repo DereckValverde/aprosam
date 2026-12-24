@@ -38,6 +38,7 @@ $router->get('configuraciones/respaldos', ['ConfiguracionesController', 'respald
 $router->get('actualizaciones/estado', ['ActualizacionesController', 'apiEstado']);
 $router->get('actualizaciones/verificar', ['ActualizacionesController', 'apiVerificar']);
 $router->post('actualizaciones/aplicar', ['ActualizacionesController', 'apiAplicar']);
+$router->post('actualizaciones/revertir', ['ActualizacionesController', 'apiRevertir']);
 
 //Configuraciones: Respaldos automáticos y manuales hacia Telegram
 $router->get('respaldos/estado', ['RespaldosController', 'apiEstado']);

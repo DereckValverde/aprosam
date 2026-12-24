@@ -45,10 +45,17 @@
                             <p class="actualizaciones-meta-linea" id="metaEstadoActualizaciones">Cargando estado...</p>
                         </div>
 
-                        <button type="button" class="btn-buscar-actualizaciones" id="btnBuscarActualizaciones">
-                            <i class="bi bi-arrow-repeat" id="iconoBuscarActualizaciones" aria-hidden="true"></i>
-                            <span id="textoBtnBuscarActualizaciones">Buscar actualizaciones</span>
-                        </button>
+                        <div class="actualizaciones-header-acciones">
+                            <button type="button" class="btn-revertir-actualizacion oculto" id="btnRevertirActualizacion">
+                                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                                <span id="textoBtnRevertirActualizacion">Volver a la versión anterior</span>
+                            </button>
+
+                            <button type="button" class="btn-buscar-actualizaciones" id="btnBuscarActualizaciones">
+                                <i class="bi bi-arrow-repeat" id="iconoBuscarActualizaciones" aria-hidden="true"></i>
+                                <span id="textoBtnBuscarActualizaciones">Buscar actualizaciones</span>
+                            </button>
+                        </div>
                     </header>
 
                     <!-- Aviso dinámico solo cuando se revisa o hay actualización -->

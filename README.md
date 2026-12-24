@@ -41,7 +41,7 @@ El sistema digitaliza tres procesos operativos diarios que anteriormente se real
 - **Backend:** PHP 8 (arquitectura MVC propia con `Router` y modelos PDO, sin frameworks externos).
 - **Base de datos:** SQLite (`PDO_SQLITE`) con creación/migración segura de tablas y **base de datos de demostración anónima** (`app/database/database.demo.db`).
 - **Frontend:** HTML5, CSS3 (modo claro/oscuro y diseño responsivo), JavaScript Vanilla y Service Worker (PWA).
-- **Librerías locales (offline):** SweetAlert2, jsPDF, html2pdf.js, Flatpickr y Bootstrap Icons.
+- **Librerías locales (offline):** SweetAlert2, jsPDF, Flatpickr y Bootstrap Icons.
 - **Empaquetado de escritorio:** PHP Desktop.
 
 ```text

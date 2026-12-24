@@ -143,4 +143,39 @@ class ActualizacionesController
             ], 500);
         }
     }
+
+    public function apiRevertir()
+    {
+        $this->iniciarRespuestaJson();
+
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(180);
+        }
+        @ini_set('memory_limit', '256M');
+
+        try {
+            $resultado = $this->actualizadorModel->revertirVersionAnterior();
+
+            if (!$resultado['ok']) {
+                $this->enviarJson([
+                    'success' => false,
+                    'message' => $resultado['message'],
+                ], 500);
+                return;
+            }
+
+            $this->enviarJson([
+                'success' => true,
+                'message' => $resultado['message'],
+                'entrada' => $resultado['entrada'] ?? null,
+                'estadoLocal' => $resultado['estadoLocal'] ?? null,
+                'advertencias' => $resultado['advertencias'] ?? [],
+            ]);
+        } catch (Throwable $e) {
+            $this->enviarJson([
+                'success' => false,
+                'message' => 'Error al volver a la versión anterior: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
 }

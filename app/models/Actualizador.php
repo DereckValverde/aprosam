@@ -7,6 +7,7 @@ class Actualizador
     private const GITHUB_BRANCH = 'main';
     private const MAX_HISTORIAL = 30;
     private const MAX_RESPALDOS_AUTO = 5;
+    private const ARCHIVO_VERSION_ANTERIOR = 'version_anterior.zip';
 
     private $rootPath;
     private $estadoPath;
@@ -46,7 +47,28 @@ class Actualizador
             'ultimaComprobacion' => $estado['ultimaComprobacion'] ?? null,
             'ultimaActualizacion' => $estado['ultimaActualizacion'] ?? null,
             'origenVersion' => $origenVersion,
+            'versionAnterior' => $this->obtenerInfoVersionAnterior($estado),
             'historial' => array_values($estado['historial'] ?? []),
+        ];
+    }
+
+    private function obtenerInfoVersionAnterior(array $estado): array
+    {
+        $meta = is_array($estado['versionAnterior'] ?? null) ? $estado['versionAnterior'] : null;
+        $rutaZip = $this->backupsDir . '/' . self::ARCHIVO_VERSION_ANTERIOR;
+
+        if (!$meta || !is_file($rutaZip) || filesize($rutaZip) === 0) {
+            return ['disponible' => false];
+        }
+
+        return [
+            'disponible' => true,
+            'commit' => $meta['commit'] ?? null,
+            'commitCorto' => $meta['commitCorto'] ?? 'Anterior',
+            'mensaje' => $meta['mensaje'] ?? 'Versión anterior del sistema',
+            'fechaCommit' => $meta['fechaCommit'] ?? null,
+            'fechaRespaldo' => $meta['fechaRespaldo'] ?? null,
+            'tamanoBytes' => (int) filesize($rutaZip),
         ];
     }
 
@@ -179,6 +201,9 @@ class Actualizador
                 throw new RuntimeException('El paquete descargado desde GitHub no contiene la estructura esperada del sistema.');
             }
 
+            // 3.5 Respaldar la versión actual del código (1 solo ZIP rotativo) para permitir volver atrás si algo falla
+            $snapshotPrevio = $this->crearSnapshotVersionAnterior();
+
             // 4. Copiar archivos protegiendo database.db, backups, .env y .git
             $resultadoCopia = $this->copiarArchivosActualizados($carpetaFuente, $this->rootPath);
             if ($resultadoCopia['copiados'] === 0) {
@@ -196,6 +221,7 @@ class Actualizador
 
             $nuevaEntrada = [
                 'fecha' => $ahora,
+                'tipo' => 'actualizacion',
                 'commitAnterior' => $estadoLocalPrevio['commitCorto'] ?? 'Inicial',
                 'commitNuevo' => $remoto['shaCorto'],
                 'commitCompleto' => $remoto['sha'],
@@ -207,6 +233,17 @@ class Actualizador
 
             array_unshift($historial, $nuevaEntrada);
             $historial = array_slice($historial, 0, self::MAX_HISTORIAL);
+
+            if (!empty($snapshotPrevio['ok'])) {
+                $archivoEstado['versionAnterior'] = [
+                    'commit' => $estadoLocalPrevio['commitActual'] ?? null,
+                    'commitCorto' => $estadoLocalPrevio['commitCorto'] ?? 'Inicial',
+                    'mensaje' => $estadoLocalPrevio['mensajeCommit'] ?? 'Versión anterior del sistema',
+                    'fechaCommit' => $estadoLocalPrevio['fechaCommit'] ?? null,
+                    'fechaRespaldo' => $ahora,
+                    'archivoZip' => self::ARCHIVO_VERSION_ANTERIOR,
+                ];
+            }
 
             $archivoEstado['commitActual'] = $remoto['sha'];
             $archivoEstado['mensajeCommit'] = $remoto['mensaje'];
@@ -237,6 +274,203 @@ class Actualizador
             if (is_dir($tempBase)) {
                 $this->eliminarDirectorioRecursivo($tempBase);
             }
+        }
+    }
+
+    public function revertirVersionAnterior(): array
+    {
+        if (!is_writable($this->rootPath)) {
+            return [
+                'ok' => false,
+                'message' => 'La carpeta del proyecto no tiene permisos de escritura.',
+            ];
+        }
+
+        $archivoEstado = $this->leerArchivoEstado();
+        $infoAnterior = $this->obtenerInfoVersionAnterior($archivoEstado);
+        $rutaZip = $this->backupsDir . '/' . self::ARCHIVO_VERSION_ANTERIOR;
+
+        if (empty($infoAnterior['disponible']) || !is_file($rutaZip)) {
+            return [
+                'ok' => false,
+                'message' => 'No hay una versión anterior guardada para restaurar.',
+            ];
+        }
+
+        // Respaldo de seguridad de la base de datos antes de restaurar archivos
+        $respaldoDb = $this->crearRespaldoPrevio();
+        if (!$respaldoDb['ok']) {
+            return [
+                'ok' => false,
+                'message' => $respaldoDb['message'],
+            ];
+        }
+
+        $tempBase = $this->backupsDir . '/_tmp_rb_' . uniqid('', true);
+
+        try {
+            if (!@mkdir($tempBase, 0775, true) && !is_dir($tempBase)) {
+                throw new RuntimeException('No se pudo crear la carpeta temporal para restaurar la versión anterior.');
+            }
+
+            $extraccion = $this->descomprimirZip($rutaZip, $tempBase);
+            if (!$extraccion['ok']) {
+                throw new RuntimeException($extraccion['message']);
+            }
+
+            $carpetaFuente = $this->encontrarRaizExtraida($tempBase);
+            if (!$carpetaFuente) {
+                throw new RuntimeException('El respaldo de la versión anterior no contiene una estructura válida del sistema.');
+            }
+
+            $resultadoCopia = $this->copiarArchivosActualizados($carpetaFuente, $this->rootPath);
+            if ($resultadoCopia['copiados'] === 0) {
+                throw new RuntimeException('No se pudieron restaurar los archivos de la versión anterior.');
+            }
+
+            $ahora = date('Y-m-d H:i:s');
+            $historial = is_array($archivoEstado['historial'] ?? null) ? $archivoEstado['historial'] : [];
+
+            $descAnterior = trim((string) ($infoAnterior['mensaje'] ?? 'Versión anterior'));
+            $nuevaEntrada = [
+                'fecha' => $ahora,
+                'tipo' => 'reversion',
+                'commitAnterior' => !empty($archivoEstado['commitActual'])
+                    ? substr((string) $archivoEstado['commitActual'], 0, 7)
+                    : 'Actual',
+                'commitNuevo' => $infoAnterior['commitCorto'] ?? 'Anterior',
+                'commitCompleto' => $infoAnterior['commit'] ?? null,
+                'mensaje' => 'Restaurada versión anterior: ' . $descAnterior,
+                'commitsIncluidos' => [],
+                'archivosActualizados' => $resultadoCopia['copiados'],
+                'respaldo' => $respaldoDb['archivo'],
+            ];
+
+            array_unshift($historial, $nuevaEntrada);
+            $historial = array_slice($historial, 0, self::MAX_HISTORIAL);
+
+            $archivoEstado['commitActual'] = $infoAnterior['commit'] ?? null;
+            $archivoEstado['mensajeCommit'] = $infoAnterior['mensaje'] ?? null;
+            $archivoEstado['fechaCommit'] = $infoAnterior['fechaCommit'] ?? null;
+            $archivoEstado['ultimaActualizacion'] = $ahora;
+            $archivoEstado['historial'] = $historial;
+            unset($archivoEstado['versionAnterior']);
+
+            $this->guardarArchivoEstado($archivoEstado);
+            @unlink($rutaZip);
+
+            return [
+                'ok' => true,
+                'message' => 'Se volvió correctamente a la versión anterior.',
+                'entrada' => $nuevaEntrada,
+                'estadoLocal' => $this->obtenerEstadoLocal(),
+                'advertencias' => $resultadoCopia['errores'],
+            ];
+        } catch (Throwable $e) {
+            return [
+                'ok' => false,
+                'message' => $e->getMessage(),
+            ];
+        } finally {
+            if (is_dir($tempBase)) {
+                $this->eliminarDirectorioRecursivo($tempBase);
+            }
+        }
+    }
+
+    private function crearSnapshotVersionAnterior(): array
+    {
+        if (!is_dir($this->backupsDir) && !@mkdir($this->backupsDir, 0775, true)) {
+            return ['ok' => false, 'message' => 'No se pudo preparar la carpeta de respaldos.'];
+        }
+
+        $rutaFinal = $this->backupsDir . '/' . self::ARCHIVO_VERSION_ANTERIOR;
+        $rutaTmpZip = $this->backupsDir . '/_tmp_prev_' . uniqid('', true) . '.zip';
+
+        try {
+            if (class_exists('ZipArchive')) {
+                $zip = new ZipArchive();
+                if ($zip->open($rutaTmpZip, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+                    return ['ok' => false, 'message' => 'No se pudo crear el archivo ZIP de respaldo.'];
+                }
+
+                $iterador = new RecursiveIteratorIterator(
+                    new RecursiveDirectoryIterator($this->rootPath, RecursiveDirectoryIterator::SKIP_DOTS),
+                    RecursiveIteratorIterator::LEAVES_ONLY
+                );
+
+                $archivosAgregados = 0;
+                foreach ($iterador as $elemento) {
+                    if ($elemento->isDir()) {
+                        continue;
+                    }
+                    $rutaAbs = str_replace('\\', '/', $elemento->getPathname());
+                    $rutaRel = ltrim(substr($rutaAbs, strlen($this->rootPath)), '/');
+
+                    if ($rutaRel === '' || $this->esRutaProtegida($rutaRel)) {
+                        continue;
+                    }
+
+                    if ($zip->addFile($elemento->getPathname(), $rutaRel)) {
+                        $archivosAgregados++;
+                    }
+                }
+
+                $zip->close();
+
+                if ($archivosAgregados === 0 || !is_file($rutaTmpZip) || filesize($rutaTmpZip) === 0) {
+                    @unlink($rutaTmpZip);
+                    return ['ok' => false, 'message' => 'El respaldo de versión anterior quedó vacío.'];
+                }
+            } elseif (stripos(PHP_OS, 'WIN') === 0 && function_exists('exec')) {
+                // Respaldo con PowerShell Compress-Archive si php_zip no está habilitado
+                $staging = $this->backupsDir . '/_tmp_stage_' . uniqid('', true);
+                if (!@mkdir($staging, 0775, true)) {
+                    return ['ok' => false, 'message' => 'No se pudo preparar carpeta temporal para respaldo.'];
+                }
+                try {
+                    $copia = $this->copiarArchivosActualizados($this->rootPath, $staging);
+                    if ($copia['copiados'] === 0) {
+                        return ['ok' => false, 'message' => 'No se encontraron archivos para respaldar.'];
+                    }
+                    $srcPs = str_replace("'", "''", str_replace('/', '\\', $staging . '/*'));
+                    $dstPs = str_replace("'", "''", str_replace('/', '\\', $rutaTmpZip));
+                    $cmd = sprintf(
+                        'powershell -NoProfile -NonInteractive -Command "Compress-Archive -Path \'%s\' -DestinationPath \'%s\' -Force"',
+                        $srcPs,
+                        $dstPs
+                    );
+                    $salida = [];
+                    $codigo = 1;
+                    @exec($cmd . ' 2>&1', $salida, $codigo);
+                    if ($codigo !== 0 || !is_file($rutaTmpZip) || filesize($rutaTmpZip) === 0) {
+                        @unlink($rutaTmpZip);
+                        return ['ok' => false, 'message' => 'No se pudo comprimir la versión anterior.'];
+                    }
+                } finally {
+                    $this->eliminarDirectorioRecursivo($staging);
+                }
+            } else {
+                return ['ok' => false, 'message' => 'No hay soporte ZIP disponible para respaldar la versión anterior.'];
+            }
+
+            if (is_file($rutaFinal)) {
+                @unlink($rutaFinal);
+            }
+            if (!@rename($rutaTmpZip, $rutaFinal)) {
+                if (!@copy($rutaTmpZip, $rutaFinal)) {
+                    @unlink($rutaTmpZip);
+                    return ['ok' => false, 'message' => 'No se pudo guardar la copia de la versión anterior.'];
+                }
+                @unlink($rutaTmpZip);
+            }
+
+            return ['ok' => true, 'archivo' => self::ARCHIVO_VERSION_ANTERIOR];
+        } catch (Throwable $e) {
+            if (is_file($rutaTmpZip)) {
+                @unlink($rutaTmpZip);
+            }
+            return ['ok' => false, 'message' => $e->getMessage()];
         }
     }
 
